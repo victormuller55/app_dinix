@@ -14,11 +14,11 @@ class PatrimonioModel {
   });
 
   factory PatrimonioModel.empty() => const PatrimonioModel(
-        saldoContas: 0,
-        valorInvestimentos: 0,
-        dividas: 0,
-        patrimonio: 0,
-      );
+    saldoContas: 0,
+    valorInvestimentos: 0,
+    dividas: 0,
+    patrimonio: 0,
+  );
 
   factory PatrimonioModel.fromMap(Map<String, dynamic> json) {
     return PatrimonioModel(

@@ -1,7 +1,8 @@
 import 'package:app_dinix/app_config/app_platform.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:flutter/material.dart';
-import 'package:muller_package/muller_package.dart' hide AppRadius, AppFontSizes, AppSpacing;
+import 'package:muller_package/muller_package.dart'
+    hide AppRadius, AppFontSizes, AppSpacing;
 
 Widget dinixAddFab({
   required VoidCallback onTap,
@@ -24,8 +25,5 @@ Widget dinixAddFab({
   );
 
   if (!isIOSPlatform) return button;
-  return Padding(
-    padding: const EdgeInsets.only(bottom: 96),
-    child: button,
-  );
+  return Padding(padding: const EdgeInsets.only(bottom: 96), child: button);
 }

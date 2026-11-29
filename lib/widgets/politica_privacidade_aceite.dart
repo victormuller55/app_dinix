@@ -8,11 +8,13 @@ import 'package:flutter/services.dart';
 class PoliticaPrivacidadeAceite extends StatefulWidget {
   final bool aceito;
   final ValueChanged<bool> onChanged;
+  final Color? corTexto;
 
   const PoliticaPrivacidadeAceite({
     super.key,
     required this.aceito,
     required this.onChanged,
+    this.corTexto,
   });
 
   @override
@@ -39,43 +41,71 @@ class _PoliticaPrivacidadeAceiteState extends State<PoliticaPrivacidadeAceite> {
     super.dispose();
   }
 
+  void _alternar() {
+    HapticFeedback.selectionClick();
+    widget.onChanged(!widget.aceito);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return CheckboxListTile(
-      value: widget.aceito,
-      onChanged: (value) {
-        HapticFeedback.selectionClick();
-        widget.onChanged(value ?? false);
-      },
-      controlAffinity: ListTileControlAffinity.leading,
-      contentPadding: EdgeInsets.zero,
-      dense: true,
-      visualDensity: VisualDensity.compact,
-      tileColor: Colors.transparent,
-      activeColor: DinixColors.primary,
-      checkColor: DinixColors.onPrimary,
-      side: BorderSide(color: DinixColors.textMuted, width: 1.6),
-      title: Text.rich(
-        TextSpan(
-          style: TextStyle(
-            color: DinixColors.textMuted,
-            fontSize: AppFontSizes.verySmall,
-            fontFamily: AppFonts.family,
-            height: 1.35,
-          ),
+    // Caixa de 20px colada na borda esquerda e texto a 10px dela, no mesmo
+    // alinhamento dos campos e da lista de requisitos.
+    return InkWell(
+      onTap: _alternar,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
           children: [
-            const TextSpan(text: 'Li e aceito a '),
-            TextSpan(
-              text: 'Política de Privacidade',
-              style: TextStyle(
-                color: DinixColors.primary,
-                fontWeight: FontWeight.w600,
-                decoration: TextDecoration.underline,
-                decorationColor: DinixColors.primary,
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: Checkbox(
+                value: widget.aceito,
+                onChanged: (_) => _alternar(),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: const VisualDensity(
+                  horizontal: VisualDensity.minimumDensity,
+                  vertical: VisualDensity.minimumDensity,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(5),
+                ),
+                activeColor: DinixColors.primary,
+                checkColor: DinixColors.onPrimary,
+                side: BorderSide(
+                  color: widget.corTexto ?? DinixColors.textMuted,
+                  width: 1.6,
+                ),
               ),
-              recognizer: _linkRecognizer,
             ),
-            const TextSpan(text: ' do Dinix.'),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text.rich(
+                TextSpan(
+                  style: TextStyle(
+                    color: widget.corTexto ?? DinixColors.textMuted,
+                    fontSize: AppFontSizes.verySmall,
+                    fontFamily: AppFonts.family,
+                    height: 1.35,
+                  ),
+                  children: [
+                    const TextSpan(text: 'Li e aceito a '),
+                    TextSpan(
+                      text: 'Política de Privacidade',
+                      style: TextStyle(
+                        color: DinixColors.primary,
+                        fontWeight: FontWeight.w600,
+                        decoration: TextDecoration.underline,
+                        decorationColor: DinixColors.primary,
+                      ),
+                      recognizer: _linkRecognizer,
+                    ),
+                    const TextSpan(text: ' do Dinix.'),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

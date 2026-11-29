@@ -101,8 +101,8 @@ class _DashboardsPageState extends State<DashboardsPage> {
     for (final cartao in cartoes) {
       final limite = cartao.limite ?? 0;
       final usadoCartao = cartao.limiteUsado ?? 0;
-      final disp = cartao.limiteDisponivel ??
-          (limite - usadoCartao).clamp(0.0, limite);
+      final disp =
+          cartao.limiteDisponivel ?? (limite - usadoCartao).clamp(0.0, limite);
       total += limite;
       usado += usadoCartao;
       disponivel += disp;
@@ -115,10 +115,7 @@ class _DashboardsPageState extends State<DashboardsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SecaoTitulo(
-          'Resumo do mês',
-          icon: Phosphor.calendarBlank,
-        ),
+        SecaoTitulo('Resumo do mês', icon: Phosphor.calendarBlank),
         DashboardCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -141,12 +138,13 @@ class _DashboardsPageState extends State<DashboardsPage> {
                 valueColor: _corDespesa,
                 hint: _variacao(painel.despesas.percentualVariacao),
               ),
-              const Divider(height: 20, color: Color(0xFF2A2A2E)),
+              Divider(height: 20, color: DinixColors.border),
               MetricRow(
                 label: 'Disponível',
                 value: formataMoeda(painel.disponivel),
-                valueColor:
-                    disponivelPositivo ? DinixColors.primary : _corDespesa,
+                valueColor: disponivelPositivo
+                    ? DinixColors.primary
+                    : _corDespesa,
               ),
               appSizedBox(height: 14),
               appText(
@@ -238,14 +236,12 @@ class _DashboardsPageState extends State<DashboardsPage> {
                 value: formataMoeda(metrica.total),
                 valueColor: valorColor,
               ),
-              MetricRow(
-                label: 'Lançamentos',
-                value: '${metrica.quantidade}',
-              ),
+              MetricRow(label: 'Lançamentos', value: '${metrica.quantidade}'),
               MetricRow(
                 label: 'Variação',
-                value: _variacao(metrica.percentualVariacao)
-                    .replaceAll(' vs mês anterior', ''),
+                value: _variacao(
+                  metrica.percentualVariacao,
+                ).replaceAll(' vs mês anterior', ''),
                 valueColor: _corVariacao(
                   metrica.percentualVariacao,
                   receita: receita,
@@ -431,7 +427,7 @@ class _DashboardsPageState extends State<DashboardsPage> {
                 value: formataMoeda(p.dividas),
                 valueColor: _corDespesa,
               ),
-              const Divider(height: 20, color: Color(0xFF2A2A2E)),
+              Divider(height: 20, color: DinixColors.border),
               MetricRow(
                 label: 'Patrimônio líquido',
                 value: formataMoeda(p.patrimonio),
@@ -456,9 +452,7 @@ class _DashboardsPageState extends State<DashboardsPage> {
                 fontSize: AppFontSizes.verySmall,
               ),
               appSizedBox(height: 10),
-              GraficoEvolucaoPatrimonio(
-                historico: data.patrimonioHistorico,
-              ),
+              GraficoEvolucaoPatrimonio(historico: data.patrimonioHistorico),
             ],
           ),
         ),
@@ -493,7 +487,7 @@ class _DashboardsPageState extends State<DashboardsPage> {
                   label: 'Investimentos previstos',
                   value: formataMoeda(p.investimentosPrevistos),
                 ),
-              const Divider(height: 20, color: Color(0xFF2A2A2E)),
+              Divider(height: 20, color: DinixColors.border),
               MetricRow(
                 label: 'Disponível previsto',
                 value: formataMoeda(p.disponivelPrevisto),
@@ -561,13 +555,13 @@ class _DashboardsPageState extends State<DashboardsPage> {
       body: _loading
           ? appLoadingDinix()
           : _erro != null
-              ? appErrorState(
-                  errorModel: _erro!,
-                  subtitle:
-                      _erro!.mensagem ?? 'Não foi possível carregar os dashboards.',
-                  onRetry: () => _carregar(forceRefresh: true),
-                )
-              : _conteudo(_data!),
+          ? appErrorState(
+              errorModel: _erro!,
+              subtitle:
+                  _erro!.mensagem ?? 'Não foi possível carregar os dashboards.',
+              onRetry: () => _carregar(forceRefresh: true),
+            )
+          : _conteudo(_data!),
     );
   }
 }

@@ -58,9 +58,7 @@ Future<bool> autenticarBiometria({
           signInHint: 'Confirme sua identidade',
           cancelButton: 'Cancelar',
         ),
-        IOSAuthMessages(
-          cancelButton: 'Cancelar',
-        ),
+        IOSAuthMessages(cancelButton: 'Cancelar'),
       ],
     );
   } on LocalAuthException {

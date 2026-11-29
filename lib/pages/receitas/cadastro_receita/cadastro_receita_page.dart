@@ -45,9 +45,11 @@ class _CadastroReceitaPageState extends State<CadastroReceitaPage> {
   String? _idConta;
   late DateTime _dataRecebimento;
   bool _recorrente = false;
+
   /// Resposta do switch de um ganho de hoje. Desligado, agenda para o mesmo
   /// dia do mês seguinte.
   bool _adicionarAgora = true;
+
   /// Falso até o usuário responder, para a etapa não vir com "Não" marcado.
   bool _respondeuRepete = false;
 
@@ -135,15 +137,16 @@ class _CadastroReceitaPageState extends State<CadastroReceitaPage> {
   }
 
   void _salvarCadastro() {
-    final origem =
-        _lookups?.origens.where((c) => c.id == _idCategoria).firstOrNull;
+    final origem = _lookups?.origens
+        .where((c) => c.id == _idCategoria)
+        .firstOrNull;
     final descricao = _descricaoForm.value.trim().isNotEmpty
         ? _descricaoForm.value.trim()
         : (origem?.nome ?? 'Ganho');
 
-    final valor = parseValor(_valorController.text)!
-        .clamp(kCadastroValorMinimo, kCadastroValorMaximo)
-        .toDouble();
+    final valor = parseValor(
+      _valorController.text,
+    )!.clamp(kCadastroValorMinimo, kCadastroValorMaximo).toDouble();
 
     bloc.add(
       CadastroReceitaSaveEvent(
@@ -155,8 +158,9 @@ class _CadastroReceitaPageState extends State<CadastroReceitaPage> {
           idConta: _idConta,
           dataRecebimento: dateTimeParaIso(_dataRecebimento),
           recorrente: _recorrente,
-          observacoes:
-              _obsForm.value.trim().isEmpty ? null : _obsForm.value.trim(),
+          observacoes: _obsForm.value.trim().isEmpty
+              ? null
+              : _obsForm.value.trim(),
         ),
         creditarAgora: _isEdit || _creditarAgora,
       ),
@@ -193,8 +197,8 @@ class _CadastroReceitaPageState extends State<CadastroReceitaPage> {
         message: _isEdit
             ? 'Ganho atualizado'
             : state.creditarAgora
-                ? 'Ganho cadastrado'
-                : 'Ganho agendado para o próximo mês',
+            ? 'Ganho cadastrado'
+            : 'Ganho agendado para o próximo mês',
       );
       Navigator.of(context).pop(true);
     }
@@ -289,8 +293,9 @@ class _CadastroReceitaPageState extends State<CadastroReceitaPage> {
   }
 
   List<EtapaFluxo> _etapas() {
-    final origem =
-        _lookups?.origens.where((c) => c.id == _idCategoria).firstOrNull;
+    final origem = _lookups?.origens
+        .where((c) => c.id == _idCategoria)
+        .firstOrNull;
     final conta = _lookups?.contas.where((c) => c.id == _idConta).firstOrNull;
     final descricao = _descricaoForm.value.trim();
     final observacoes = _obsForm.value.trim();
@@ -343,8 +348,7 @@ class _CadastroReceitaPageState extends State<CadastroReceitaPage> {
         revisao: {
           'Data': isoParaBr(dateTimeParaIso(_dataRecebimento)),
           if (!_isEdit)
-            'Entrada no saldo':
-                _creditarAgora ? 'Agora' : _dataEntradaAgendada,
+            'Entrada no saldo': _creditarAgora ? 'Agora' : _dataEntradaAgendada,
         },
       ),
       EtapaFluxo(
@@ -371,8 +375,8 @@ class _CadastroReceitaPageState extends State<CadastroReceitaPage> {
           'Anotações': descricao.isNotEmpty
               ? descricao
               : observacoes.isNotEmpty
-                  ? observacoes
-                  : 'Nenhuma',
+              ? observacoes
+              : 'Nenhuma',
         },
         pulavel: !_temDetalhes,
       ),
@@ -390,8 +394,9 @@ class _CadastroReceitaPageState extends State<CadastroReceitaPage> {
       bloc: bloc,
       listener: (_, state) => _onState(state),
       builder: (context, state) {
-        final lookups =
-            state is CadastroReceitaReadyState ? state.lookups : _lookups;
+        final lookups = state is CadastroReceitaReadyState
+            ? state.lookups
+            : _lookups;
         return FluxoEtapas(
           key: _fluxo,
           titulo: _isEdit ? 'Editar ganho' : 'Novo ganho',
@@ -402,13 +407,15 @@ class _CadastroReceitaPageState extends State<CadastroReceitaPage> {
           onSalvar: _salvarCadastro,
           carregando: lookups == null,
           // O fluxo fica na tela durante o envio: um erro não perde nada.
-          salvando: state is CadastroReceitaLoadingState ||
+          salvando:
+              state is CadastroReceitaLoadingState ||
               state is CadastroReceitaSuccessState ||
               state is CadastroReceitaDeletedState,
           erro: state is CadastroReceitaErrorState && lookups == null
               ? appErrorState(
                   errorModel: state.errorModel,
-                  subtitle: state.errorModel.mensagem ??
+                  subtitle:
+                      state.errorModel.mensagem ??
                       'Não foi possível carregar as opções.',
                   onRetry: () => bloc.add(CadastroReceitaLoadEvent()),
                 )

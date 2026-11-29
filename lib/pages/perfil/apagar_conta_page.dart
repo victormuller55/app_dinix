@@ -1,3 +1,4 @@
+import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/form_validation.dart';
 import 'package:app_dinix/function/service/session_expired.dart';
@@ -43,7 +44,8 @@ class _ApagarContaPageState extends State<ApagarContaPage> {
     final confirmar = await showAppConfirmDialog(
       context,
       title: 'Apagar conta',
-      message: 'Isso encerra sua conta e você perderá o acesso aos lançamentos. Essa ação não pode ser desfeita.',
+      message:
+          'Isso encerra sua conta e você perderá o acesso aos lançamentos. Essa ação não pode ser desfeita.',
       confirmLabel: 'Apagar conta',
       destructive: true,
       icon: Phosphor.trash,
@@ -66,7 +68,7 @@ class _ApagarContaPageState extends State<ApagarContaPage> {
 
   @override
   Widget build(BuildContext context) {
-    return scaffold(
+    return dinixScaffold(
       title: 'Apagar conta',
       centerTitle: true,
       background: DinixColors.background,

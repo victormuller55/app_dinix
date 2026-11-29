@@ -8,10 +8,7 @@ Future<AppResponse> postAuthEntrar({
 }) {
   return postJson(
     endpoint: AppEndpoints.endpointAuthEntrar,
-    body: {
-      'email': email,
-      'senha': senha,
-    },
+    body: {'email': email, 'senha': senha},
   );
 }
 
@@ -22,11 +19,7 @@ Future<AppResponse> postAuthRegistrar({
 }) {
   return postJson(
     endpoint: AppEndpoints.endpointAuthRegistrar,
-    body: {
-      'nome': nome,
-      'email': email,
-      'senha': senha,
-    },
+    body: {'nome': nome, 'email': email, 'senha': senha},
   );
 }
 
@@ -43,10 +36,7 @@ Future<AppResponse> postAuthVerificarEmail({
 }) {
   return postJson(
     endpoint: AppEndpoints.endpointAuthVerificarEmail,
-    body: {
-      'email': email,
-      'codigo': codigo,
-    },
+    body: {'email': email, 'codigo': codigo},
   );
 }
 
@@ -64,10 +54,6 @@ Future<AppResponse> postAuthEsqueciSenhaRedefinir({
 }) {
   return postJson(
     endpoint: AppEndpoints.endpointAuthEsqueciSenhaRedefinir,
-    body: {
-      'email': email,
-      'codigo': codigo,
-      'senha': senha,
-    },
+    body: {'email': email, 'codigo': codigo, 'senha': senha},
   );
 }

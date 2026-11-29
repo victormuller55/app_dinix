@@ -13,13 +13,13 @@ class EntrarBloc extends Bloc<EntrarEvent, EntrarState> {
     on<EntrarLoginEvent>(_login);
   }
 
-  Future<void> _login(
-    EntrarLoginEvent event,
-    Emitter<EntrarState> emit,
-  ) async {
+  Future<void> _login(EntrarLoginEvent event, Emitter<EntrarState> emit) async {
     emit(EntrarLoadingState());
     try {
-      final usuarioModel = await loginDinix(email: event.email, senha: event.senha);
+      final usuarioModel = await loginDinix(
+        email: event.email,
+        senha: event.senha,
+      );
       if (usuarioModel.token != null && usuarioModel.token!.isNotEmpty) {
         await saveToken(usuarioModel.token!);
         await saveUsuarioLogado(usuarioModel);

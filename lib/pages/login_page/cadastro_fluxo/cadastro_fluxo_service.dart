@@ -17,7 +17,9 @@ Future<void> sincronizarContasECartoesCadastro(CadastroFluxoDados dados) async {
   await _cadastrarCartoes(dados.cartoes, idsPorBanco);
 }
 
-Future<Map<String, String>> _cadastrarContas(List<ContaFluxoDraft> contas) async {
+Future<Map<String, String>> _cadastrarContas(
+  List<ContaFluxoDraft> contas,
+) async {
   final idsPorBanco = <String, String>{};
 
   for (final draft in contas) {
@@ -51,7 +53,9 @@ Future<void> _cadastrarCartoes(
 
     final cartao = CartaoCreditoModel(
       idConta: idConta,
-      nome: draft.nome.trim().isNotEmpty ? draft.nome.trim() : 'Cartão ${draft.banco.nome}',
+      nome: draft.nome.trim().isNotEmpty
+          ? draft.nome.trim()
+          : 'Cartão ${draft.banco.nome}',
       banco: draft.banco.nome,
       limite: draft.limite,
       diaFechamento: draft.diaFechamento,

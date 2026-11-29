@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 class DinixColors {
   DinixColors._();
 
-  static DinixPalette _palette = DinixPalette.dark;
+  static DinixPalette _palette = DinixPalette.light;
 
   static DinixPalette get palette => _palette;
 
@@ -16,8 +16,9 @@ class DinixColors {
   }
 
   static void applyBrightness(Brightness brightness) {
-    _palette =
-        brightness == Brightness.dark ? DinixPalette.dark : DinixPalette.light;
+    _palette = brightness == Brightness.dark
+        ? DinixPalette.dark
+        : DinixPalette.light;
   }
 
   static Color get primary => _palette.primary;
@@ -34,5 +35,6 @@ class DinixColors {
   static Color get textPrimary => _palette.textPrimary;
   static Color get textMuted => _palette.textMuted;
   static Color get onPrimary => _palette.onPrimary;
+  static Color get border => _palette.border;
   static List<Color> get series => _palette.series;
 }

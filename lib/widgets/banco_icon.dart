@@ -116,7 +116,8 @@ Widget bancoIcon({
 }) {
   final catalogo = bancoCatalogoDe(banco, fallback: fallback);
   final cor = background ?? catalogo?.corColor;
-  final fundoGradiente = gradient ??
+  final fundoGradiente =
+      gradient ??
       (comFundo && cor != null
           ? gradienteBanco(cor, catalogo?.corSecundariaColor)
           : null);
@@ -144,22 +145,10 @@ Widget bancoIcon({
     width: size,
     height: size,
     alignment: Alignment.center,
+    // Cor chapada do banco, sem degradê, borda clara ou sombra colorida.
     decoration: BoxDecoration(
-      gradient: fundoGradiente,
+      color: cor ?? fundoGradiente.colors.first,
       borderRadius: BorderRadius.circular(AppRadius.small + 3),
-      border: Border.all(
-        color: Colors.white.withValues(alpha: 0.45),
-        width: AppBorder.thin,
-      ),
-      boxShadow: cor == null
-          ? null
-          : [
-              BoxShadow(
-                color: cor.withValues(alpha: 0.35),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
     ),
     child: child,
   );

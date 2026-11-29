@@ -36,10 +36,7 @@ Future<List<CategoriaModel>> listarOrigensGanho() async {
 Future<CadastroReceitaLookups> carregarLookupsReceita() async {
   final origens = await listarOrigensGanho();
   final contas = await listarContas(forceRefresh: false);
-  return CadastroReceitaLookups(
-    origens: origens,
-    contas: contas.itens,
-  );
+  return CadastroReceitaLookups(origens: origens, contas: contas.itens);
 }
 
 Future<void> salvarReceita(ReceitaModel receita) async {

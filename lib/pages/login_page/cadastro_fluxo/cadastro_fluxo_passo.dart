@@ -1,12 +1,4 @@
-enum CadastroFluxoPasso {
-  nome,
-  email,
-  codigo,
-  senha,
-  contas,
-  saldo,
-  cartoes,
-}
+enum CadastroFluxoPasso { nome, email, codigo, senha, contas, saldo, cartoes }
 
 extension CadastroFluxoPassoExt on CadastroFluxoPasso {
   int get indice => CadastroFluxoPasso.values.indexOf(this);
@@ -39,7 +31,7 @@ extension CadastroFluxoPassoExt on CadastroFluxoPasso {
       case CadastroFluxoPasso.codigo:
         return 'Informe o código que enviamos para o seu e-mail.';
       case CadastroFluxoPasso.senha:
-        return 'Mínimo de 8 caracteres para manter sua conta segura.';
+        return 'Siga as regras abaixo para deixar sua conta segura.';
       case CadastroFluxoPasso.contas:
         return 'Selecione os bancos que você usa no dia a dia.';
       case CadastroFluxoPasso.saldo:

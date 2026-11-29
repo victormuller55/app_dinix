@@ -4,11 +4,7 @@ class FadeSlideIn extends StatelessWidget {
   final int index;
   final Widget child;
 
-  const FadeSlideIn({
-    super.key,
-    required this.index,
-    required this.child,
-  });
+  const FadeSlideIn({super.key, required this.index, required this.child});
 
   static const _durationMs = 220;
   static const _staggerMs = 90;

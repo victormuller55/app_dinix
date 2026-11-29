@@ -39,7 +39,9 @@ class _RecebimentosMensaisPageState extends State<RecebimentosMensaisPage> {
       _erro = null;
     });
     try {
-      final pagina = await listarRecebimentosMensais(forceRefresh: forceRefresh);
+      final pagina = await listarRecebimentosMensais(
+        forceRefresh: forceRefresh,
+      );
       if (!mounted) return;
       setState(() {
         _itens = pagina.itens;
@@ -85,11 +87,7 @@ class _RecebimentosMensaisPageState extends State<RecebimentosMensaisPage> {
               color: DinixColors.primary.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
-              Phosphor.trendUp,
-              color: DinixColors.primary,
-              size: 22,
-            ),
+            child: Icon(Phosphor.trendUp, color: DinixColors.primary, size: 22),
           ),
           title: appText(
             item.nome ?? '',
@@ -122,28 +120,28 @@ class _RecebimentosMensaisPageState extends State<RecebimentosMensaisPage> {
       body: _loading
           ? appLoadingDinix()
           : _erro != null
-              ? appErrorState(
-                  errorModel: _erro!,
-                  subtitle: 'Não foi possível carregar os recebimentos.',
-                  onRetry: () => _carregar(forceRefresh: true),
-                )
-              : _itens.isEmpty
-                  ? listaRefreshVazia(
-                      context: context,
-                      onRefresh: () => _carregar(forceRefresh: true),
-                      child: emptyMessage(
-                        title: 'Nenhum recebimento mensal',
-                        subtitle:
-                            'Cadastre salário e outras entradas que se repetem todo mês.',
-                        icon: Phosphor.trendUp,
-                      ),
-                    )
-                  : listaRefreshBuilder(
-                      onRefresh: () => _carregar(forceRefresh: true),
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-                      itemCount: _itens.length,
-                      itemBuilder: (_, i) => _item(_itens[i]),
-                    ),
+          ? appErrorState(
+              errorModel: _erro!,
+              subtitle: 'Não foi possível carregar os recebimentos.',
+              onRetry: () => _carregar(forceRefresh: true),
+            )
+          : _itens.isEmpty
+          ? listaRefreshVazia(
+              context: context,
+              onRefresh: () => _carregar(forceRefresh: true),
+              child: emptyMessage(
+                title: 'Nenhum recebimento mensal',
+                subtitle:
+                    'Cadastre salário e outras entradas que se repetem todo mês.',
+                icon: Phosphor.trendUp,
+              ),
+            )
+          : listaRefreshBuilder(
+              onRefresh: () => _carregar(forceRefresh: true),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+              itemCount: _itens.length,
+              itemBuilder: (_, i) => _item(_itens[i]),
+            ),
     );
   }
 }

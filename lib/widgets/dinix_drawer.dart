@@ -431,8 +431,9 @@ class _DinixAppDrawerState extends State<DinixAppDrawer> {
               ),
             ),
           ),
-          crossFadeState:
-              aberto ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+          crossFadeState: aberto
+              ? CrossFadeState.showSecond
+              : CrossFadeState.showFirst,
           duration: const Duration(milliseconds: 180),
           sizeCurve: Curves.easeOutCubic,
         ),
@@ -493,8 +494,9 @@ class _DinixAppDrawerState extends State<DinixAppDrawer> {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: DinixColors.drawer,
-          borderRadius:
-              const BorderRadius.horizontal(right: Radius.circular(20)),
+          borderRadius: const BorderRadius.horizontal(
+            right: Radius.circular(20),
+          ),
           border: Border(
             right: BorderSide(
               color: DinixColors.onAppBar.withValues(alpha: 0.18),

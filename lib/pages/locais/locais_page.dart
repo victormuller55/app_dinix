@@ -70,7 +70,11 @@ class _LocaisPageState extends State<LocaisPage> {
             ),
             child: Icon(icone, color: DinixColors.primary, size: 22),
           ),
-          title: appText(local.nome ?? '', bold: true, color: DinixColors.textPrimary),
+          title: appText(
+            local.nome ?? '',
+            bold: true,
+            color: DinixColors.textPrimary,
+          ),
           subtitle: appText(
             local.nomeCategoria ?? local.descricao ?? '',
             color: DinixColors.textMuted,
@@ -97,7 +101,8 @@ class _LocaisPageState extends State<LocaisPage> {
           if (state is LocaisErrorState) {
             return appErrorState(
               errorModel: state.errorModel,
-              subtitle: state.errorModel.mensagem ??
+              subtitle:
+                  state.errorModel.mensagem ??
                   'Não foi possível carregar os estabelecimentos.',
               onRetry: () => bloc.add(LocaisLoadEvent(forceRefresh: true)),
             );
@@ -116,7 +121,8 @@ class _LocaisPageState extends State<LocaisPage> {
                 onRefresh: atualizar,
                 child: emptyMessage(
                   title: 'Nenhum estabelecimento',
-                  subtitle: 'Cadastre mercados, postos e lojas para usar nas compras.',
+                  subtitle:
+                      'Cadastre mercados, postos e lojas para usar nas compras.',
                   icon: Phosphor.storefront,
                 ),
               );

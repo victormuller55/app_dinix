@@ -36,7 +36,8 @@ class PrevisaoModel {
       ano: _asInt(json['ano']) ?? DateTime.now().year,
       receitasPrevistas: parseDecimal(json['receitas_previstas']) ?? 0,
       despesasComprometidas: parseDecimal(json['despesas_comprometidas']) ?? 0,
-      investimentosPrevistos: parseDecimal(json['investimentos_previstos']) ?? 0,
+      investimentosPrevistos:
+          parseDecimal(json['investimentos_previstos']) ?? 0,
       disponivelPrevisto: parseDecimal(json['disponivel_previsto']) ?? 0,
     );
   }

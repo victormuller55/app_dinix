@@ -50,11 +50,11 @@ Color corVisivelSobre(Color cor, Color fundo) {
 }
 
 /// Cor do banco para barras e legendas sobre o card.
-Color corDoBanco(String? banco, {String? fallback}) {
+Color corDoBanco(String? banco, {String? fallback, Color? fundo}) {
   final cor =
       bancoCatalogoDe(banco, fallback: fallback)?.corColor ??
       DinixColors.primary;
-  return corVisivelSobre(cor, DinixColors.surfaceElevated);
+  return corVisivelSobre(cor, fundo ?? DinixColors.surfaceElevated);
 }
 
 /// Percentual de [valor] sobre [limite] (ex.: `4,2%`). Nulo sem limite.
@@ -77,10 +77,14 @@ class _BarraSegmentada extends StatelessWidget {
   final List<({double valor, Color cor})> trechos;
   final String descricao;
 
+  /// Fundo do card onde a barra fica: o vão entre os trechos mostra essa cor.
+  final Color? fundo;
+
   const _BarraSegmentada({
     required this.limite,
     required this.trechos,
     required this.descricao,
+    this.fundo,
   });
 
   @override
@@ -88,6 +92,8 @@ class _BarraSegmentada extends StatelessWidget {
     final total = trechos.fold<double>(0, (soma, t) => soma + t.valor);
     // Acima do limite, a barra passa a representar o total usado.
     final escala = math.max(limite, total);
+    final escuro =
+        (fundo ?? DinixColors.surfaceElevated).computeLuminance() < 0.2;
 
     return Semantics(
       label: descricao,
@@ -96,7 +102,9 @@ class _BarraSegmentada extends StatelessWidget {
           borderRadius: BorderRadius.circular(_alturaBarra / 2),
           child: Container(
             height: _alturaBarra,
-            color: DinixColors.textMuted.withValues(alpha: 0.2),
+            color: escuro
+                ? Colors.white.withValues(alpha: 0.12)
+                : DinixColors.textMuted.withValues(alpha: 0.2),
             child: escala <= 0
                 ? null
                 : LayoutBuilder(
@@ -112,7 +120,7 @@ class _BarraSegmentada extends StatelessWidget {
                                 right: _espacoEntreTrechos,
                               ),
                               // O vão mostra a superfície do card, não o trilho.
-                              color: DinixColors.surfaceElevated,
+                              color: fundo ?? DinixColors.surfaceElevated,
                               child: ColoredBox(color: trecho.cor),
                             ),
                         ],
@@ -130,19 +138,23 @@ class _BarraSegmentada extends StatelessWidget {
 class BarraLimiteCartao extends StatelessWidget {
   final double limite;
   final List<FaturaCartaoModel> faturas;
+  final Color? fundo;
 
   const BarraLimiteCartao({
     super.key,
     required this.limite,
     required this.faturas,
+    this.fundo,
   });
 
   @override
   Widget build(BuildContext context) {
-    final abertas =
-        faturas.where((f) => !f.isPaga && (f.valor ?? 0) > 0).toList();
+    final abertas = faturas
+        .where((f) => !f.isPaga && (f.valor ?? 0) > 0)
+        .toList();
 
     return _BarraSegmentada(
+      fundo: fundo,
       limite: limite,
       trechos: [
         for (final fatura in abertas)
@@ -165,19 +177,23 @@ class BarraLimiteCartao extends StatelessWidget {
 class BarraLimiteBancos extends StatelessWidget {
   final double limite;
   final List<UsoBanco> usos;
+  final Color? fundo;
 
   const BarraLimiteBancos({
     super.key,
     required this.limite,
     required this.usos,
+    this.fundo,
   });
 
   @override
   Widget build(BuildContext context) {
     return _BarraSegmentada(
+      fundo: fundo,
       limite: limite,
       trechos: [
-        for (final uso in usos) (valor: uso.usado, cor: corDoBanco(uso.banco)),
+        for (final uso in usos)
+          (valor: uso.usado, cor: corDoBanco(uso.banco, fundo: fundo)),
       ],
       descricao: _descricao(),
     );

@@ -42,8 +42,6 @@ class CadastroFluxoDados {
   void sincronizarContas() {
     contas
       ..clear()
-      ..addAll(
-        bancosSelecionados.map((b) => ContaFluxoDraft(banco: b)),
-      );
+      ..addAll(bancosSelecionados.map((b) => ContaFluxoDraft(banco: b)));
   }
 }

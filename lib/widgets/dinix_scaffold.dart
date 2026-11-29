@@ -1,10 +1,8 @@
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/app_config/theme/dinix_theme_scope.dart';
-import 'package:app_dinix/widgets/app_logo.dart';
+import 'package:app_dinix/widgets/dinix_app_bar.dart';
 import 'package:app_dinix/widgets/dinix_drawer.dart';
 import 'package:flutter/material.dart';
-import 'package:muller_package/muller_package.dart'
-    hide AppRadius, AppFontSizes, AppSpacing;
 
 /// Indica se algum drawer Dinix está aberto (ex.: para esconder a CNTabBar no iOS).
 final ValueNotifier<bool> dinixDrawerAberto = ValueNotifier<bool>(false);
@@ -13,14 +11,27 @@ final ValueNotifier<bool> dinixDrawerAberto = ValueNotifier<bool>(false);
 /// drawer) ou a seta de voltar (telas abertas por atalho).
 const String kRotaDrawer = 'dinix/drawer';
 
+/// Marca as abas da tela inicial: nelas o botão da barra é sempre o menu,
+/// mesmo quando a rota da Home pode voltar (ex.: aberta depois do login).
+class DinixAbaDoMenu extends InheritedWidget {
+  const DinixAbaDoMenu({super.key, required super.child});
+
+  @override
+  bool updateShouldNotify(DinixAbaDoMenu oldWidget) => false;
+}
+
 /// Rota da tela atual veio do drawer (ou é uma aba raiz, sem para onde voltar).
 bool _abertoPeloDrawer(BuildContext context) {
+  if (context.getInheritedWidgetOfExactType<DinixAbaDoMenu>() != null) {
+    return true;
+  }
   final rota = ModalRoute.of(context);
   if (rota == null) return true;
   return rota.settings.name == kRotaDrawer || !rota.canPop;
 }
 
-/// Scaffold das abas do menu: menu drawer à esquerda, título centralizado e ações à direita.
+/// Scaffold das abas do menu: botão do menu (ou voltar) à esquerda, título
+/// e ações à direita, na barra própria do Dinix.
 Widget dinixMenuScaffold({
   required String title,
   required Widget body,
@@ -36,16 +47,15 @@ Widget dinixMenuScaffold({
     builder: (context) {
       DinixThemeScope.depend(context);
 
-      final sideActions = <Widget>[
-        ...?actions,
+      final acoes = <Widget>[
+        ...?actions?.map(dinixAcaoDaBarra),
         if (onAdd != null)
-          IconButton(
-            onPressed: onAdd,
+          DinixAppBarBotao(
+            icone: Phosphor.plus,
+            onTap: onAdd,
             tooltip: addTooltip,
-            icon: Icon(Phosphor.plus, color: DinixColors.appBarIcon, size: 26),
+            destaque: true,
           ),
-        if ((actions == null || actions.isEmpty) && onAdd == null)
-          const SizedBox(width: 72),
       ];
 
       return Scaffold(
@@ -59,78 +69,76 @@ Widget dinixMenuScaffold({
         onDrawerChanged: showDrawer
             ? (aberto) => dinixDrawerAberto.value = aberto
             : null,
-        appBar: AppBar(
-          elevation: 0,
-          backgroundColor: DinixColors.appBar,
-          foregroundColor: DinixColors.onAppBar,
-          centerTitle: true,
-          automaticallyImplyLeading: false,
-          leadingWidth: 72,
-          leading: showDrawer
-              ? Builder(
-                  builder: (context) {
-                    final isLight =
-                        Theme.of(context).brightness == Brightness.light;
-                    final peloDrawer = _abertoPeloDrawer(context);
-                    return Padding(
-                      padding: const EdgeInsets.only(left: 8),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: IconButton(
-                          onPressed: peloDrawer
-                              ? () => Scaffold.of(context).openDrawer()
-                              : () => Navigator.of(context).maybePop(),
-                          tooltip: peloDrawer ? 'Menu' : 'Voltar',
-                          icon: !peloDrawer
-                              ? Icon(
-                                  Phosphor.caretLeft,
-                                  color: DinixColors.onAppBar,
-                                  size: 26,
-                                )
-                              : isLight
-                              ? Icon(
-                                  Phosphor.list,
-                                  color: DinixColors.appBarIcon,
-                                  size: 28,
-                                )
-                              : Image.asset(
-                                  kLogoAsset,
-                                  height: 26,
-                                  fit: BoxFit.contain,
-                                  filterQuality: FilterQuality.high,
-                                ),
-                        ),
-                      ),
-                    );
-                  },
-                )
-              : Padding(
-                  padding: const EdgeInsets.only(left: 12),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Theme.of(context).brightness == Brightness.light
-                        ? Icon(
-                            Phosphor.list,
-                            color: DinixColors.appBarIcon,
-                            size: 26,
-                          )
-                        : Image.asset(
-                            kLogoAsset,
-                            height: 26,
-                            fit: BoxFit.contain,
-                            filterQuality: FilterQuality.high,
-                          ),
-                  ),
-                ),
-          title: appText(
-            title.toUpperCase(),
-            color: DinixColors.onAppBar,
-            fontSize: AppFontSizes.verySmall,
-            bold: true,
+        appBar: DinixAppBar(
+          title: title,
+          leading: Builder(
+            builder: (context) {
+              final peloDrawer = !showDrawer || _abertoPeloDrawer(context);
+              return DinixAppBarBotao(
+                icone: peloDrawer ? Phosphor.list : Phosphor.caretLeft,
+                tooltip: peloDrawer ? 'Menu' : 'Voltar',
+                onTap: !showDrawer
+                    ? null
+                    : peloDrawer
+                    ? () => Scaffold.of(context).openDrawer()
+                    : () => Navigator.of(context).maybePop(),
+              );
+            },
           ),
-          actions: sideActions,
+          actions: acoes,
         ),
-        body: SafeArea(child: body),
+        body: SafeArea(top: false, child: body),
+      );
+    },
+  );
+}
+
+/// Scaffold das telas abertas por cima (detalhes, perfil...): seta de voltar,
+/// título e ações na barra do Dinix. Aceita os mesmos parâmetros do
+/// `scaffold` do pacote para trocar um pelo outro sem mexer nas telas.
+Widget dinixScaffold({
+  required String title,
+  required Widget body,
+  List<Widget>? actions,
+  bool? hideBackIcon,
+  bool? showAppBar,
+  bool? extendBody,
+  Widget? bottomNavigationBar,
+  Widget? floatingActionButton,
+  Widget? drawer,
+  GlobalKey? key,
+  // Mantidos só por compatibilidade: a barra tem cores fixas.
+  bool? centerTitle,
+  Color? background,
+  Color? appBarColor,
+  Color? titleColor,
+  Color? drawerColor,
+}) {
+  return Builder(
+    builder: (context) {
+      final podeVoltar =
+          !(hideBackIcon ?? false) && (ModalRoute.of(context)?.canPop ?? false);
+      return Scaffold(
+        key: key,
+        backgroundColor: DinixColors.background,
+        extendBody: extendBody ?? false,
+        drawer: drawer,
+        bottomNavigationBar: bottomNavigationBar,
+        floatingActionButton: floatingActionButton,
+        appBar: (showAppBar ?? true)
+            ? DinixAppBar(
+                title: title,
+                leading: podeVoltar
+                    ? DinixAppBarBotao(
+                        icone: Phosphor.caretLeft,
+                        tooltip: 'Voltar',
+                        onTap: () => Navigator.of(context).maybePop(),
+                      )
+                    : null,
+                actions: [...?actions?.map(dinixAcaoDaBarra)],
+              )
+            : null,
+        body: SafeArea(top: !(showAppBar ?? true), child: body),
       );
     },
   );
@@ -140,9 +148,10 @@ Widget dinixAddAction({
   required VoidCallback onTap,
   String tooltip = 'Adicionar',
 }) {
-  return IconButton(
-    onPressed: onTap,
+  return DinixAppBarBotao(
+    icone: Phosphor.plus,
+    onTap: onTap,
     tooltip: tooltip,
-    icon: Icon(Phosphor.plus, color: DinixColors.appBarIcon, size: 26),
+    destaque: true,
   );
 }

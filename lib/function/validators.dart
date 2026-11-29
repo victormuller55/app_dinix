@@ -15,9 +15,42 @@ String? validateSenhaLogin(String? value) {
   return null;
 }
 
+/// Regras de senha segura. A mesma lista valida o campo e alimenta a
+/// lista de requisitos com check mostrada abaixo dele.
+final List<({String texto, String erro, bool Function(String) ok})>
+regrasSenhaSegura = [
+  (
+    texto: 'Mínimo de 8 caracteres',
+    erro: 'Use no mínimo 8 caracteres',
+    ok: (s) => s.length >= 8,
+  ),
+  (
+    texto: 'Uma letra maiúscula',
+    erro: 'Inclua uma letra maiúscula',
+    ok: (s) => RegExp(r'[A-ZÀ-Ý]').hasMatch(s),
+  ),
+  (
+    texto: 'Uma letra minúscula',
+    erro: 'Inclua uma letra minúscula',
+    ok: (s) => RegExp(r'[a-zß-ÿ]').hasMatch(s),
+  ),
+  (
+    texto: 'Um número',
+    erro: 'Inclua um número',
+    ok: (s) => RegExp(r'\d').hasMatch(s),
+  ),
+  (
+    texto: r'Um caractere especial (!@#$%...)',
+    erro: 'Inclua um caractere especial',
+    ok: (s) => RegExp(r'[^A-Za-z0-9À-ÿ\s]').hasMatch(s),
+  ),
+];
+
 String? validateSenhaCadastro(String? value) {
-  if (value == null || value.trim().isEmpty) return 'Senha é obrigatória';
-  if (value.trim().length < 8) return 'Senha deve ter no mínimo 8 caracteres';
+  if (value == null || value.isEmpty) return 'Senha é obrigatória';
+  for (final regra in regrasSenhaSegura) {
+    if (!regra.ok(value)) return regra.erro;
+  }
   return null;
 }
 

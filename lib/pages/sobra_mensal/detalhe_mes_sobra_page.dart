@@ -1,7 +1,9 @@
+import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
 import 'package:app_dinix/pages/sobra_mensal/sobra_mensal_service.dart';
 import 'package:app_dinix/widgets/fade_slide_in.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
 import 'package:flutter/material.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
@@ -22,21 +24,15 @@ class DetalheMesSobraPage extends StatelessWidget {
 
   Widget _cardSobra() {
     final positiva = mes.sobra >= 0;
-    final cor = positiva ? DinixColors.primary : _corDespesa;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: DinixColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: cor.withValues(alpha: 0.45)),
-      ),
+    final cor = positiva ? CoresDestaque.texto : _corDespesa;
+    return DinixCardDestaque(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           appText(
             'Quanto sobra em $titulo',
-            color: DinixColors.textMuted,
+            color: DinixColors.primary,
+            bold: true,
             fontSize: AppFontSizes.verySmall,
           ),
           appSizedBox(height: 8),
@@ -62,7 +58,7 @@ class DetalheMesSobraPage extends StatelessWidget {
           Expanded(
             child: appText(
               titulo,
-              color: DinixColors.textMuted,
+              color: CoresDestaque.apagado,
               fontSize: AppFontSizes.verySmall,
             ),
           ),
@@ -122,7 +118,7 @@ class DetalheMesSobraPage extends StatelessWidget {
             )
           else
             for (var i = 0; i < itens.length; i++) ...[
-              if (i > 0) Divider(height: 1, color: AppColors.grey800),
+              if (i > 0) Divider(height: 1, color: DinixColors.border),
               _item(itens[i], cor),
             ],
         ],
@@ -208,7 +204,7 @@ class DetalheMesSobraPage extends StatelessWidget {
       ),
     ];
 
-    return scaffold(
+    return dinixScaffold(
       title: titulo,
       centerTitle: true,
       background: DinixColors.background,

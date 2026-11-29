@@ -130,9 +130,9 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
   }
 
   void _salvarCadastro() {
-    final valor = parseValor(_valorController.text)!
-        .clamp(kCadastroValorMinimo, kCadastroValorMaximo)
-        .toDouble();
+    final valor = parseValor(
+      _valorController.text,
+    )!.clamp(kCadastroValorMinimo, kCadastroValorMaximo).toDouble();
 
     bloc.add(
       CadastroAssinaturaSaveEvent(
@@ -216,11 +216,13 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
   }
 
   List<EtapaFluxo> _etapas() {
-    final categoria =
-        _lookups?.categorias.where((c) => c.id == _idCategoria).firstOrNull;
+    final categoria = _lookups?.categorias
+        .where((c) => c.id == _idCategoria)
+        .firstOrNull;
     final conta = _lookups?.contas.where((c) => c.id == _idConta).firstOrNull;
-    final cartao =
-        _lookups?.cartoes.where((c) => c.id == _idCartao).firstOrNull;
+    final cartao = _lookups?.cartoes
+        .where((c) => c.id == _idCartao)
+        .firstOrNull;
 
     return [
       EtapaFluxo(
@@ -352,8 +354,9 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
       bloc: bloc,
       listener: (_, state) => _onState(state),
       builder: (context, state) {
-        final lookups =
-            state is CadastroAssinaturaReadyState ? state.lookups : _lookups;
+        final lookups = state is CadastroAssinaturaReadyState
+            ? state.lookups
+            : _lookups;
         return FluxoEtapas(
           key: _fluxo,
           titulo: _isEdit ? 'Editar assinatura' : 'Nova assinatura',
@@ -363,13 +366,15 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
           tituloSalvar: _isEdit ? AppStrings.salvar : 'Cadastrar',
           onSalvar: _salvarCadastro,
           carregando: lookups == null,
-          salvando: state is CadastroAssinaturaLoadingState ||
+          salvando:
+              state is CadastroAssinaturaLoadingState ||
               state is CadastroAssinaturaSuccessState ||
               state is CadastroAssinaturaDeletedState,
           erro: state is CadastroAssinaturaErrorState && lookups == null
               ? appErrorState(
                   errorModel: state.errorModel,
-                  subtitle: state.errorModel.mensagem ??
+                  subtitle:
+                      state.errorModel.mensagem ??
                       'Não foi possível carregar as opções.',
                   onRetry: () => bloc.add(CadastroAssinaturaLoadEvent()),
                 )

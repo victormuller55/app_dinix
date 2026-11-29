@@ -14,7 +14,10 @@ class ReceitasBloc extends Bloc<ReceitasEvent, ReceitasState> {
     on<ReceitasLoadMoreEvent>(_carregarMais);
   }
 
-  Future<void> _carregar(ReceitasLoadEvent event, Emitter<ReceitasState> emit) async {
+  Future<void> _carregar(
+    ReceitasLoadEvent event,
+    Emitter<ReceitasState> emit,
+  ) async {
     final temLista = state is ReceitasSuccessState;
 
     final cached = await ListBlocHelpers.readCachedPage(
@@ -65,12 +68,21 @@ class ReceitasBloc extends Bloc<ReceitasEvent, ReceitasState> {
     }
   }
 
-  Future<void> _carregarMais(ReceitasLoadMoreEvent event, Emitter<ReceitasState> emit) async {
+  Future<void> _carregarMais(
+    ReceitasLoadMoreEvent event,
+    Emitter<ReceitasState> emit,
+  ) async {
     final atual = state;
-    if (atual is! ReceitasSuccessState || atual.loadingMore || !atual.temProximaPagina) return;
+    if (atual is! ReceitasSuccessState ||
+        atual.loadingMore ||
+        !atual.temProximaPagina)
+      return;
     emit(atual.copyWith(loadingMore: true));
     try {
-      final pagina = await listarReceitas(forceRefresh: true, pagina: atual.numPag + 1);
+      final pagina = await listarReceitas(
+        forceRefresh: true,
+        pagina: atual.numPag + 1,
+      );
       final receitas = [...atual.receitas, ...pagina.itens];
       emit(
         atual.copyWith(

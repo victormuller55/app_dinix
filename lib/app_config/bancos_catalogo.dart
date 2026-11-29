@@ -5,11 +5,7 @@ class BancoOpcao {
   final String cor;
   final String? corSecundaria;
 
-  const BancoOpcao({
-    required this.nome,
-    required this.cor,
-    this.corSecundaria,
-  });
+  const BancoOpcao({required this.nome, required this.cor, this.corSecundaria});
 
   Color get corColor => Color(int.parse(cor.replaceFirst('#', '0xFF')));
 
@@ -26,7 +22,11 @@ class BancoOpcao {
 Color _corDerivada(Color cor, {required bool escurecer}) {
   final hsl = HSLColor.fromColor(cor);
   if (hsl.lightness < 0.12) {
-    return hsl.withLightness((hsl.lightness + (escurecer ? -0.02 : 0.22)).clamp(0.0, 1.0)).toColor();
+    return hsl
+        .withLightness(
+          (hsl.lightness + (escurecer ? -0.02 : 0.22)).clamp(0.0, 1.0),
+        )
+        .toColor();
   }
   final delta = escurecer ? -0.14 : 0.16;
   return hsl.withLightness((hsl.lightness + delta).clamp(0.05, 0.92)).toColor();
@@ -56,7 +56,11 @@ class BancosCatalogo {
     BancoOpcao(nome: 'Bradesco', cor: '#CC092F', corSecundaria: '#9A071F'),
     BancoOpcao(nome: 'Santander', cor: '#EC0000', corSecundaria: '#B80000'),
     BancoOpcao(nome: 'Caixa', cor: '#0066A1', corSecundaria: '#004F7C'),
-    BancoOpcao(nome: 'Banco do Brasil', cor: '#003D7A', corSecundaria: '#FFDD00'),
+    BancoOpcao(
+      nome: 'Banco do Brasil',
+      cor: '#003D7A',
+      corSecundaria: '#FFDD00',
+    ),
     BancoOpcao(nome: 'C6 Bank', cor: '#242424', corSecundaria: '#000000'),
     BancoOpcao(nome: 'BTG Pactual', cor: '#001E62', corSecundaria: '#003087'),
     BancoOpcao(nome: 'XP', cor: '#1A1A1A', corSecundaria: '#000000'),

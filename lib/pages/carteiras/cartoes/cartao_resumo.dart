@@ -30,9 +30,11 @@ int diasAteDia(int dia, DateTime hoje) {
   final esteMes = noMes(0);
   final data = esteMes.isBefore(inicio) ? noMes(1) : esteMes;
   // Dias de calendário em UTC: o horário de verão não altera a contagem.
-  return DateTime.utc(data.year, data.month, data.day)
-      .difference(DateTime.utc(inicio.year, inicio.month, inicio.day))
-      .inDays;
+  return DateTime.utc(
+    data.year,
+    data.month,
+    data.day,
+  ).difference(DateTime.utc(inicio.year, inicio.month, inicio.day)).inDays;
 }
 
 String rotuloPrazo(int dias) {

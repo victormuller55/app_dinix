@@ -64,7 +64,9 @@ class _CadastroFluxoPageState extends State<CadastroFluxoPage> {
 
   void _toggleBanco(BancoOpcao banco) {
     setState(() {
-      final idx = _dados.bancosSelecionados.indexWhere((b) => b.nome == banco.nome);
+      final idx = _dados.bancosSelecionados.indexWhere(
+        (b) => b.nome == banco.nome,
+      );
       if (idx >= 0) {
         _dados.bancosSelecionados.removeAt(idx);
       } else {
@@ -79,7 +81,9 @@ class _CadastroFluxoPageState extends State<CadastroFluxoPage> {
       if (idx >= 0) {
         _dados.cartoes.removeAt(idx);
       } else {
-        _dados.cartoes.add(CartaoFluxoDraft(banco: banco, nome: 'Cartão ${banco.nome}'));
+        _dados.cartoes.add(
+          CartaoFluxoDraft(banco: banco, nome: 'Cartão ${banco.nome}'),
+        );
       }
     });
   }

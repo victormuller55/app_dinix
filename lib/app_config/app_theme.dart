@@ -7,39 +7,45 @@ import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing;
 
 SystemUiOverlayStyle systemUiOverlayFor(Brightness brightness) {
-  final palette =
-      brightness == Brightness.dark ? DinixPalette.dark : DinixPalette.light;
+  final dark = brightness == Brightness.dark;
+  final palette = dark ? DinixPalette.dark : DinixPalette.light;
+  // No claro a barra de cima e a de baixo são brancas: ícones escuros.
+  final icones = dark ? Brightness.light : Brightness.dark;
+  final fundoNavegacao = dark ? palette.primaryDark : palette.surfaceElevated;
   return SystemUiOverlayStyle(
-    statusBarColor: palette.appBar,
-    // As barras são escuras nos dois temas (preto/laranja queimado).
-    statusBarIconBrightness: Brightness.light,
-    statusBarBrightness: Brightness.dark,
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: icones,
+    statusBarBrightness: dark ? Brightness.dark : Brightness.light,
     systemStatusBarContrastEnforced: false,
-    systemNavigationBarColor: palette.primaryDark,
-    systemNavigationBarIconBrightness: Brightness.light,
-    systemNavigationBarDividerColor: palette.primaryDark,
+    systemNavigationBarColor: fundoNavegacao,
+    systemNavigationBarIconBrightness: icones,
+    systemNavigationBarDividerColor: fundoNavegacao,
     systemNavigationBarContrastEnforced: false,
   );
 }
 
-/// Overlay inicial (antes do tema carregar). Preferência padrão = escuro.
-final SystemUiOverlayStyle kAppSystemUiOverlay =
-    systemUiOverlayFor(Brightness.dark);
+/// Telas de acesso (login, cadastro...): topo preto com ícones claros e
+/// rodapé branco do formulário com os botões do sistema escuros.
+const SystemUiOverlayStyle kAppSystemUiOverlay = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.light,
+  statusBarBrightness: Brightness.dark,
+  systemStatusBarContrastEnforced: false,
+  systemNavigationBarColor: Colors.white,
+  systemNavigationBarIconBrightness: Brightness.dark,
+  systemNavigationBarDividerColor: Colors.white,
+  systemNavigationBarContrastEnforced: false,
+);
 
 TextTheme _buildTextTheme({required Color color}) {
-  return Typography.material2021(platform: TargetPlatform.android)
-      .white
-      .apply(
-        fontFamily: AppFonts.family,
-        bodyColor: color,
-        displayColor: color,
-      );
+  return Typography.material2021(platform: TargetPlatform.android).white.apply(
+    fontFamily: AppFonts.family,
+    bodyColor: color,
+    displayColor: color,
+  );
 }
 
-ThemeData buildAppTheme({
-  required bool isIOS,
-  required Brightness brightness,
-}) {
+ThemeData buildAppTheme({required bool isIOS, required Brightness brightness}) {
   final dark = brightness == Brightness.dark;
   final palette = dark ? DinixPalette.dark : DinixPalette.light;
 
@@ -137,10 +143,7 @@ ThemeData buildAppTheme({
       applyThemeToAll: true,
       textTheme: CupertinoTextThemeData(
         primaryColor: textColor,
-        textStyle: TextStyle(
-          fontFamily: AppFonts.family,
-          color: textColor,
-        ),
+        textStyle: TextStyle(fontFamily: AppFonts.family, color: textColor),
         actionTextStyle: TextStyle(
           fontFamily: AppFonts.family,
           color: palette.primary,

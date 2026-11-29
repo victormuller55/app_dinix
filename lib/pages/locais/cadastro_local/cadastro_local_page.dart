@@ -20,7 +20,11 @@ enum _Etapa { nome, categoria, descricao }
 class CadastroLocalPage extends StatefulWidget {
   final LocalModel? local;
 
-  const CadastroLocalPage({super.key, this.local});
+  /// Chamado com o estabelecimento salvo, antes de fechar a tela. Usado por
+  /// quem abre o cadastro no meio de outro fluxo (ex.: nova compra).
+  final ValueChanged<LocalModel>? onSalvo;
+
+  const CadastroLocalPage({super.key, this.local, this.onSalvo});
 
   @override
   State<CadastroLocalPage> createState() => _CadastroLocalPageState();
@@ -74,8 +78,9 @@ class _CadastroLocalPageState extends State<CadastroLocalPage> {
   }
 
   void _salvarCadastro() {
-    final categoria =
-        _lookups?.categorias.where((c) => c.id == _idCategoria).firstOrNull;
+    final categoria = _lookups?.categorias
+        .where((c) => c.id == _idCategoria)
+        .firstOrNull;
     bloc.add(
       CadastroLocalSaveEvent(
         local: LocalModel(
@@ -112,6 +117,8 @@ class _CadastroLocalPageState extends State<CadastroLocalPage> {
             ? 'Estabelecimento atualizado'
             : 'Estabelecimento cadastrado',
       );
+      final salvo = state.local;
+      if (salvo != null) widget.onSalvo?.call(salvo);
       Navigator.of(context).pop(true);
     }
     if (state is CadastroLocalDeletedState) {
@@ -125,8 +132,9 @@ class _CadastroLocalPageState extends State<CadastroLocalPage> {
   }
 
   List<EtapaFluxo> _etapas() {
-    final categoria =
-        _lookups?.categorias.where((c) => c.id == _idCategoria).firstOrNull;
+    final categoria = _lookups?.categorias
+        .where((c) => c.id == _idCategoria)
+        .firstOrNull;
     final descricao = _descricaoForm.value.trim();
 
     return [
@@ -172,25 +180,29 @@ class _CadastroLocalPageState extends State<CadastroLocalPage> {
       bloc: bloc,
       listener: (_, state) => _onState(state),
       builder: (context, state) {
-        final lookups =
-            state is CadastroLocalReadyState ? state.lookups : _lookups;
+        final lookups = state is CadastroLocalReadyState
+            ? state.lookups
+            : _lookups;
         return FluxoEtapas(
           key: _fluxo,
           titulo: _isEdit ? 'Editar local' : 'Novo estabelecimento',
           etapas: _etapas,
           edicao: _isEdit,
-          tituloRevisao:
-              _isEdit ? 'Dados do estabelecimento' : 'Está tudo certo?',
+          tituloRevisao: _isEdit
+              ? 'Dados do estabelecimento'
+              : 'Está tudo certo?',
           tituloSalvar: _isEdit ? AppStrings.salvar : 'Cadastrar',
           onSalvar: _salvarCadastro,
           carregando: lookups == null,
-          salvando: state is CadastroLocalLoadingState ||
+          salvando:
+              state is CadastroLocalLoadingState ||
               state is CadastroLocalSuccessState ||
               state is CadastroLocalDeletedState,
           erro: state is CadastroLocalErrorState && lookups == null
               ? appErrorState(
                   errorModel: state.errorModel,
-                  subtitle: state.errorModel.mensagem ??
+                  subtitle:
+                      state.errorModel.mensagem ??
                       'Não foi possível carregar as opções.',
                   onRetry: () => bloc.add(CadastroLocalLoadEvent()),
                 )

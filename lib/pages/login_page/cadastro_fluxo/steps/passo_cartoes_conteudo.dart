@@ -2,7 +2,10 @@ import 'package:app_dinix/app_config/bancos_catalogo.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
 import 'package:app_dinix/pages/login_page/cadastro_fluxo/cadastro_fluxo_dados.dart';
+import 'package:app_dinix/pages/login_page/cadastro_fluxo/widgets/etapa_extras.dart';
+import 'package:app_dinix/widgets/fade_slide_in.dart';
 import 'package:app_dinix/widgets/banco_icon.dart';
+import 'package:app_dinix/widgets/login/login_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:muller_package/muller_package.dart'
@@ -20,7 +23,8 @@ class PassoCartoesConteudo extends StatelessWidget {
     bool limiteAlterado,
     bool fechamentoAlterado,
     bool vencimentoAlterado,
-  }) onCartaoChanged;
+  })
+  onCartaoChanged;
 
   const PassoCartoesConteudo({
     super.key,
@@ -42,62 +46,90 @@ class PassoCartoesConteudo extends StatelessWidget {
     if (bancosDisponiveis.isEmpty) {
       return appText(
         'Cadastre ao menos uma conta no passo anterior para adicionar cartões.',
-        color: DinixColors.textMuted,
+        color: CoresFormClaro.apagado,
         textAlign: TextAlign.center,
       );
     }
 
     return Column(
-      children: bancosDisponiveis.map((banco) {
-        final cartao = _cartaoDe(banco);
-        final ativo = cartao != null;
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Material(
-            color: DinixColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(AppRadius.card),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SwitchListTile(
-                  value: ativo,
-                  activeThumbColor: DinixColors.primary,
-                  title: Row(
-                    children: [
-                      bancoIcon(
-                        banco: banco.nome,
-                        size: 32,
-                        gradient: banco.gradiente,
-                      ),
-                      appSizedBox(width: AppSpacing.normal),
-                      Expanded(
-                        child: appText(
-                          'Cartão ${banco.nome}',
-                          color: DinixColors.textPrimary,
-                          fontSize: AppFontSizes.small,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ...bancosDisponiveis.map((banco) {
+          final cartao = _cartaoDe(banco);
+          final ativo = cartao != null;
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Material(
+              color: CoresFormClaro.cartao,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              clipBehavior: Clip.antiAlias,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SwitchListTile(
+                    value: ativo,
+                    activeThumbColor: Colors.white,
+                    activeTrackColor: DinixColors.primary,
+                    inactiveThumbColor: Colors.white,
+                    inactiveTrackColor: CoresFormClaro.borda,
+                    trackOutlineColor: const WidgetStatePropertyAll(
+                      Colors.transparent,
+                    ),
+                    title: Row(
+                      children: [
+                        bancoIcon(
+                          banco: banco.nome,
+                          size: 32,
+                          gradient: banco.gradiente,
                         ),
-                      ),
-                    ],
+                        appSizedBox(width: AppSpacing.normal),
+                        Expanded(
+                          child: appText(
+                            'Cartão ${banco.nome}',
+                            color: CoresFormClaro.texto,
+                            fontSize: AppFontSizes.small,
+                          ),
+                        ),
+                      ],
+                    ),
+                    onChanged: (_) => onToggle(banco),
                   ),
-                  subtitle: appText(
-                    ativo ? 'Preencha os dados abaixo' : 'Toque para incluir',
-                    color: DinixColors.textMuted,
-                    fontSize: AppFontSizes.verySmall,
+                  // Abre e fecha o formulário do cartão crescendo de cima para baixo.
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 320),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    transitionBuilder: (child, animation) => SizeTransition(
+                      sizeFactor: animation,
+                      axisAlignment: -1,
+                      child: FadeTransition(opacity: animation, child: child),
+                    ),
+                    child: ativo
+                        ? _CartaoCampos(
+                            key: ValueKey(cartao.banco.nome),
+                            cartao: cartao,
+                            onChanged: onCartaoChanged,
+                          )
+                        : const SizedBox(
+                            key: ValueKey('fechado'),
+                            width: double.infinity,
+                          ),
                   ),
-                  onChanged: (_) => onToggle(banco),
-                ),
-                if (ativo)
-                  _CartaoCampos(
-                    key: ValueKey(cartao.banco.nome),
-                    cartao: cartao,
-                    onChanged: onCartaoChanged,
-                  ),
-              ],
+                ],
+              ),
             ),
+          );
+        }),
+        const SizedBox(height: 4),
+        FadeSlideIn(
+          index: 0,
+          child: const EtapaDica(
+            texto:
+                'Você pode adicionar ou editar cartões depois em '
+                'Carteiras > Cartões.',
           ),
-        );
-      }).toList(),
+        ),
+      ],
     );
   }
 }
@@ -112,7 +144,8 @@ class _CartaoCampos extends StatefulWidget {
     bool limiteAlterado,
     bool fechamentoAlterado,
     bool vencimentoAlterado,
-  }) onChanged;
+  })
+  onChanged;
 
   const _CartaoCampos({
     super.key,
@@ -133,7 +166,9 @@ class _CartaoCamposState extends State<_CartaoCampos> {
   void initState() {
     super.initState();
     _limiteController = TextEditingController(
-      text: widget.cartao.limite > 0 ? formataMoedaCampo(widget.cartao.limite) : '',
+      text: widget.cartao.limite > 0
+          ? formataMoedaCampo(widget.cartao.limite)
+          : '',
     );
     _fechamentoController = TextEditingController(
       text: widget.cartao.diaFechamento?.toString() ?? '',
@@ -146,16 +181,16 @@ class _CartaoCamposState extends State<_CartaoCampos> {
   InputDecoration _decoration(String hint) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: TextStyle(color: DinixColors.textMuted),
+      hintStyle: TextStyle(color: CoresFormClaro.apagado),
       filled: true,
-      fillColor: DinixColors.background,
+      fillColor: CoresFormClaro.campo,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.input),
-        borderSide: BorderSide(color: AppColors.grey800),
+        borderSide: BorderSide(color: CoresFormClaro.borda),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.input),
-        borderSide: BorderSide(color: AppColors.grey800),
+        borderSide: BorderSide(color: CoresFormClaro.borda),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(AppRadius.input),
@@ -177,7 +212,7 @@ class _CartaoCamposState extends State<_CartaoCampos> {
         children: [
           appText(
             'Limite',
-            color: DinixColors.textMuted,
+            color: CoresFormClaro.apagado,
             fontSize: AppFontSizes.verySmall,
           ),
           appSizedBox(height: 6),
@@ -185,7 +220,7 @@ class _CartaoCamposState extends State<_CartaoCampos> {
             controller: _limiteController,
             keyboardType: TextInputType.number,
             inputFormatters: [AppFormFormatters.valor],
-            style: TextStyle(color: DinixColors.textPrimary),
+            style: TextStyle(color: CoresFormClaro.texto),
             decoration: _decoration('0,00').copyWith(prefixText: 'R\$ '),
             onChanged: (v) => widget.onChanged(
               widget.cartao,
@@ -202,7 +237,7 @@ class _CartaoCamposState extends State<_CartaoCampos> {
                   children: [
                     appText(
                       'Fechamento',
-                      color: DinixColors.textMuted,
+                      color: CoresFormClaro.apagado,
                       fontSize: AppFontSizes.verySmall,
                     ),
                     appSizedBox(height: 6),
@@ -213,11 +248,13 @@ class _CartaoCamposState extends State<_CartaoCampos> {
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(2),
                       ],
-                      style: TextStyle(color: DinixColors.textPrimary),
+                      style: TextStyle(color: CoresFormClaro.texto),
                       decoration: _decoration('Ex: 10'),
                       onChanged: (v) => widget.onChanged(
                         widget.cartao,
-                        diaFechamento: v.trim().isEmpty ? null : int.tryParse(v.trim()),
+                        diaFechamento: v.trim().isEmpty
+                            ? null
+                            : int.tryParse(v.trim()),
                         fechamentoAlterado: true,
                       ),
                     ),
@@ -231,7 +268,7 @@ class _CartaoCamposState extends State<_CartaoCampos> {
                   children: [
                     appText(
                       'Vencimento',
-                      color: DinixColors.textMuted,
+                      color: CoresFormClaro.apagado,
                       fontSize: AppFontSizes.verySmall,
                     ),
                     appSizedBox(height: 6),
@@ -242,11 +279,13 @@ class _CartaoCamposState extends State<_CartaoCampos> {
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(2),
                       ],
-                      style: TextStyle(color: DinixColors.textPrimary),
+                      style: TextStyle(color: CoresFormClaro.texto),
                       decoration: _decoration('Ex: 17'),
                       onChanged: (v) => widget.onChanged(
                         widget.cartao,
-                        diaVencimento: v.trim().isEmpty ? null : int.tryParse(v.trim()),
+                        diaVencimento: v.trim().isEmpty
+                            ? null
+                            : int.tryParse(v.trim()),
                         vencimentoAlterado: true,
                       ),
                     ),

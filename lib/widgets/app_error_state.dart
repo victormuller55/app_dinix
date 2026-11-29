@@ -7,8 +7,8 @@ import 'package:muller_package/muller_package.dart'
 bool isOfflineError(ErrorModel? errorModel) {
   if (errorModel == null) return false;
   if (errorModel.tipo == '0') return true;
-  final texto =
-      '${errorModel.mensagem ?? ''} ${errorModel.erro ?? ''}'.toLowerCase();
+  final texto = '${errorModel.mensagem ?? ''} ${errorModel.erro ?? ''}'
+      .toLowerCase();
   return texto.contains('internet') ||
       texto.contains('conexão') ||
       texto.contains('conexao') ||
@@ -27,11 +27,10 @@ Widget appErrorState({
   bool? offline,
 }) {
   final semInternet = offline ?? isOfflineError(errorModel);
-  final titulo = title ??
-      (semInternet
-          ? 'Sem conexão com a internet'
-          : 'Algo deu errado');
-  final descricao = subtitle ??
+  final titulo =
+      title ?? (semInternet ? 'Sem conexão com a internet' : 'Algo deu errado');
+  final descricao =
+      subtitle ??
       errorModel?.mensagem?.trim() ??
       (semInternet
           ? 'Verifique sua rede e tente novamente.'

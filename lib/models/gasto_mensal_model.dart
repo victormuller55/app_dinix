@@ -80,10 +80,10 @@ class GastoMensalModel {
   }
 
   Map<String, dynamic> toMap() => {
-        ...toJsonCadastro(),
-        'id': id,
-        'ano_ultimo_pagamento': anoUltimoPagamento,
-        'mes_ultimo_pagamento': mesUltimoPagamento,
-        'ativo': ativo,
-      };
+    ...toJsonCadastro(),
+    'id': id,
+    'ano_ultimo_pagamento': anoUltimoPagamento,
+    'mes_ultimo_pagamento': mesUltimoPagamento,
+    'ativo': ativo,
+  };
 }

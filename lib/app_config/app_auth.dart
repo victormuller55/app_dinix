@@ -33,9 +33,9 @@ String _todayKey() => todayAuthKey();
 String _newDeviceId() {
   final random = Random.secure();
   String hex(int bytes) => List.generate(
-        bytes,
-        (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-      ).join();
+    bytes,
+    (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+  ).join();
   return '${hex(4)}-${hex(2)}-${hex(2)}-${hex(2)}-${hex(6)}';
 }
 
@@ -68,8 +68,11 @@ Future<bool> _ensureSessaoAtiva() async {
   final prefs = await SharedPreferences.getInstance();
   if (!await _isSessaoExpirada(prefs)) return true;
 
-  final hasSecureToken = (await _secureStorage.read(key: _keyToken))?.isNotEmpty == true;
-  if (hasSecureToken || prefs.containsKey(_keyToken) || prefs.containsKey(_keyUsuario)) {
+  final hasSecureToken =
+      (await _secureStorage.read(key: _keyToken))?.isNotEmpty == true;
+  if (hasSecureToken ||
+      prefs.containsKey(_keyToken) ||
+      prefs.containsKey(_keyUsuario)) {
     await _clearSessao(prefs);
   }
   return false;

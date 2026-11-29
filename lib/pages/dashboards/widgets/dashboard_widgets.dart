@@ -64,11 +64,7 @@ class MetricRow extends StatelessWidget {
                 ),
                 if (hint != null) ...[
                   appSizedBox(height: 2),
-                  appText(
-                    hint!,
-                    color: DinixColors.textMuted,
-                    fontSize: 11,
-                  ),
+                  appText(hint!, color: DinixColors.textMuted, fontSize: 11),
                 ],
               ],
             ),
@@ -106,7 +102,7 @@ class BarraLimite extends StatelessWidget {
         value: percentual,
         minHeight: 5,
         color: color ?? DinixColors.primary,
-        backgroundColor: AppColors.grey800,
+        backgroundColor: DinixColors.border,
       ),
     );
   }
@@ -116,11 +112,7 @@ class DashboardCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
 
-  const DashboardCard({
-    super.key,
-    required this.child,
-    this.padding,
-  });
+  const DashboardCard({super.key, required this.child, this.padding});
 
   @override
   Widget build(BuildContext context) {

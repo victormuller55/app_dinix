@@ -8,13 +8,11 @@ class CadastroReceitaLoadEvent extends CadastroReceitaEvent {}
 
 class CadastroReceitaSaveEvent extends CadastroReceitaEvent {
   final ReceitaModel receita;
+
   /// Se false, grava como recebimento mensal no mesmo dia do mês seguinte.
   final bool creditarAgora;
 
-  CadastroReceitaSaveEvent({
-    required this.receita,
-    this.creditarAgora = true,
-  });
+  CadastroReceitaSaveEvent({required this.receita, this.creditarAgora = true});
 }
 
 class CadastroReceitaDeleteEvent extends CadastroReceitaEvent {
@@ -26,8 +24,5 @@ class CadastroReceitaLookups {
   final List<CategoriaModel> origens;
   final List<ContaModel> contas;
 
-  CadastroReceitaLookups({
-    required this.origens,
-    required this.contas,
-  });
+  CadastroReceitaLookups({required this.origens, required this.contas});
 }

@@ -30,10 +30,7 @@ class PerfilBloc extends Bloc<PerfilEvent, PerfilState> {
     }
   }
 
-  Future<void> _sair(
-    PerfilLogoutEvent event,
-    Emitter<PerfilState> emit,
-  ) async {
+  Future<void> _sair(PerfilLogoutEvent event, Emitter<PerfilState> emit) async {
     emit(PerfilLoadingState());
     await sairDaConta();
     emit(PerfilLoggedOutState());

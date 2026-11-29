@@ -91,9 +91,9 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
   void _avancarAposEscolha() => _fluxo.currentState?.avancarAposEscolha();
 
   void _salvarCadastro() {
-    final limite = parseValor(_limiteController.text)!
-        .clamp(kCadastroValorMinimo, kCadastroValorMaximo)
-        .toDouble();
+    final limite = parseValor(
+      _limiteController.text,
+    )!.clamp(kCadastroValorMinimo, kCadastroValorMaximo).toDouble();
 
     bloc.add(
       CadastroCartaoSaveEvent(
@@ -248,7 +248,8 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
       bloc: bloc,
       listener: (_, state) => _onState(state),
       builder: (context, state) {
-        final carregadas = _contasCarregadas || state is CadastroCartaoReadyState;
+        final carregadas =
+            _contasCarregadas || state is CadastroCartaoReadyState;
         return FluxoEtapas(
           key: _fluxo,
           titulo: _isEdit ? 'Editar cartão' : 'Novo cartão',
@@ -258,13 +259,15 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
           tituloSalvar: _isEdit ? AppStrings.salvar : 'Cadastrar',
           onSalvar: _salvarCadastro,
           carregando: !carregadas,
-          salvando: state is CadastroCartaoLoadingState ||
+          salvando:
+              state is CadastroCartaoLoadingState ||
               state is CadastroCartaoSuccessState ||
               state is CadastroCartaoDeletedState,
           erro: state is CadastroCartaoErrorState && !carregadas
               ? appErrorState(
                   errorModel: state.errorModel,
-                  subtitle: state.errorModel.mensagem ??
+                  subtitle:
+                      state.errorModel.mensagem ??
                       'Não foi possível carregar as opções.',
                   onRetry: () => bloc.add(CadastroCartaoLoadEvent()),
                 )

@@ -1,5 +1,6 @@
 import 'package:app_dinix/function/validators.dart';
 import 'package:app_dinix/widgets/login/login_form_field.dart';
+import 'package:app_dinix/widgets/login/requisitos_campo.dart';
 import 'package:flutter/material.dart';
 import 'package:app_dinix/app_config/const/phosphor_icons.dart';
 
@@ -24,7 +25,8 @@ class PassoNomeConteudoState extends State<PassoNomeConteudo> {
   void initState() {
     super.initState();
     _campo = LoginFormField(
-      hint: 'Digite seu nome',
+      hint: 'Seu nome',
+      claro: true,
       icon: Phosphor.user,
       keyboardType: TextInputType.name,
       textCapitalization: TextCapitalization.words,
@@ -45,7 +47,15 @@ class PassoNomeConteudoState extends State<PassoNomeConteudo> {
     return Form(
       key: widget.formKey,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: _campo.formulario,
+      child: Column(
+        children: [
+          _campo.formulario,
+          RequisitosCampo(
+            listenable: _campo.controller,
+            requisitos: RequisitosPadrao.nome(_campo.controller),
+          ),
+        ],
+      ),
     );
   }
 

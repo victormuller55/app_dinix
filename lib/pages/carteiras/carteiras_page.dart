@@ -17,6 +17,7 @@ import 'package:app_dinix/widgets/banco_icon.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/empty.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -73,7 +74,7 @@ class _CarteirasPageState extends State<CarteirasPage> {
   }
 
   /// Rótulo pequeno sobre um valor. Sem [valor], mostra um traço.
-  Widget _info(String rotulo, double? valor) {
+  Widget _info(String rotulo, double? valor, {bool escuro = false}) {
     // Reduz em vez de quebrar a linha quando o valor é grande.
     return FittedBox(
       fit: BoxFit.scaleDown,
@@ -83,14 +84,14 @@ class _CarteirasPageState extends State<CarteirasPage> {
         children: [
           appText(
             rotulo,
-            color: DinixColors.textMuted,
+            color: escuro ? CoresDestaque.apagado : DinixColors.textMuted,
             fontSize: AppFontSizes.verySmall,
           ),
           appSizedBox(height: 2),
           appText(
             valor == null ? '—' : formataMoeda(valor),
             bold: true,
-            color: DinixColors.textPrimary,
+            color: escuro ? CoresDestaque.texto : DinixColors.textPrimary,
             fontSize: AppFontSizes.small,
           ),
         ],
@@ -115,38 +116,38 @@ class _CarteirasPageState extends State<CarteirasPage> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
-      child: Material(
-        color: DinixColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              appText(
-                'Total em contas',
-                color: DinixColors.textMuted,
-                fontSize: AppFontSizes.verySmall,
+      child: DinixCardDestaque(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            appText(
+              'Total em contas',
+              color: DinixColors.primary,
+              bold: true,
+              fontSize: AppFontSizes.verySmall,
+            ),
+            appSizedBox(height: 4),
+            appText(
+              formataMoeda(_totalSaldo(state.contas)),
+              bold: true,
+              color: CoresDestaque.texto,
+              fontSize: 28,
+            ),
+            appSizedBox(height: 14),
+            _linhaInfos([
+              _info(
+                'Limite disponível',
+                totais?.limiteDisponivel,
+                escuro: true,
               ),
-              appSizedBox(height: 4),
-              appText(
-                formataMoeda(_totalSaldo(state.contas)),
-                bold: true,
-                color: DinixColors.textPrimary,
-                fontSize: 28,
-              ),
-              appSizedBox(height: 14),
-              _linhaInfos([
-                _info('Limite disponível', totais?.limiteDisponivel),
-                _info('Usado nos cartões', totais?.limiteUsado),
-              ]),
-              appSizedBox(height: 10),
-              _linhaInfos([
-                _info('Investimentos', totais?.investimentos),
-                _info('Empréstimos a pagar', totais?.emprestimos),
-              ]),
-            ],
-          ),
+              _info('Usado nos cartões', totais?.limiteUsado, escuro: true),
+            ]),
+            appSizedBox(height: 10),
+            _linhaInfos([
+              _info('Investimentos', totais?.investimentos, escuro: true),
+              _info('Empréstimos a pagar', totais?.emprestimos, escuro: true),
+            ]),
+          ],
         ),
       ),
     );

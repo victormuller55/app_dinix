@@ -1,3 +1,4 @@
+import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'dart:convert';
 
 import 'package:app_dinix/app_config/const/app_consts.dart';
@@ -21,6 +22,8 @@ import 'package:app_dinix/widgets/banco_icon.dart';
 import 'package:app_dinix/widgets/empty.dart';
 import 'package:app_dinix/widgets/fade_slide_in.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
+import 'package:app_dinix/widgets/login/auth_layout.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:muller_package/muller_package.dart'
@@ -82,9 +85,7 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
 
   Future<void> _abrirEditarCartao() async {
     final salvo = await Navigator.of(context).push<bool>(
-      CupertinoPageRoute(
-        builder: (_) => CadastroCartaoPage(cartao: _cartao),
-      ),
+      CupertinoPageRoute(builder: (_) => CadastroCartaoPage(cartao: _cartao)),
     );
     if (salvo == true && mounted) await _carregar();
   }
@@ -148,7 +149,9 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
       return;
     }
     if (contas.isEmpty) {
-      showToastWarning(message: 'Cadastre uma conta para registrar o pagamento.');
+      showToastWarning(
+        message: 'Cadastre uma conta para registrar o pagamento.',
+      );
       return;
     }
     if (!mounted) return;
@@ -206,9 +209,9 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
 
   /// Faturas em aberto primeiro: as pagas já não ocupam o limite.
   List<FaturaCartaoModel> get _faturasOrdenadas => [
-        ..._faturas.where((f) => !f.isPaga),
-        ..._faturas.where((f) => f.isPaga),
-      ];
+    ..._faturas.where((f) => !f.isPaga),
+    ..._faturas.where((f) => f.isPaga),
+  ];
 
   Widget _resumo() {
     final limite = _cartao.limite ?? 0;
@@ -219,95 +222,91 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
     final diaFechamento = _cartao.diaFechamento;
     final diaVencimento = _cartao.diaVencimento;
 
-    return Material(
-      color: DinixColors.surfaceElevated,
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                bancoIcon(
-                  banco: _cartao.banco,
-                  fallback: _cartao.nome,
-                  size: 42,
+    return DinixCardDestaque(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              bancoIcon(banco: _cartao.banco, fallback: _cartao.nome, size: 42),
+              appSizedBox(width: AppSpacing.normal),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    appText(
+                      _cartao.nome ?? '',
+                      bold: true,
+                      color: CoresDestaque.texto,
+                      fontSize: AppFontSizes.normal,
+                    ),
+                    appText(
+                      _cartao.banco ?? '',
+                      color: CoresDestaque.apagado,
+                      fontSize: AppFontSizes.verySmall,
+                    ),
+                  ],
                 ),
-                appSizedBox(width: AppSpacing.normal),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      appText(
-                        _cartao.nome ?? '',
-                        bold: true,
-                        color: DinixColors.textPrimary,
-                        fontSize: AppFontSizes.normal,
-                      ),
-                      appText(
-                        _cartao.banco ?? '',
-                        color: DinixColors.textMuted,
-                        fontSize: AppFontSizes.verySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            appSizedBox(height: AppSpacing.medium),
-            appText(
-              'Limite sobrando',
-              color: DinixColors.textMuted,
-              fontSize: AppFontSizes.verySmall,
-            ),
-            appSizedBox(height: 4),
-            appText(
-              formataMoeda(disponivel),
-              bold: true,
-              color: DinixColors.textPrimary,
-              fontSize: 28,
-            ),
-            appSizedBox(height: 14),
-            BarraLimiteCartao(limite: limite, faturas: _faturas),
-            appSizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                appText(
-                  percentualUsado == null
-                      ? 'Usado ${formataMoeda(usado)}'
-                      : 'Usado ${formataMoeda(usado)} ($percentualUsado)',
-                  color: DinixColors.textMuted,
-                  fontSize: AppFontSizes.verySmall,
-                ),
-                appText(
-                  'Limite ${formataMoeda(limite)}',
-                  color: DinixColors.textMuted,
-                  fontSize: AppFontSizes.verySmall,
-                ),
-              ],
-            ),
-            if (diaFechamento != null && diaVencimento != null) ...[
-              appSizedBox(height: 12),
-              Row(
-                children: [
-                  Icon(
-                    Phosphor.calendarBlank,
-                    size: 16,
-                    color: DinixColors.textMuted,
-                  ),
-                  appSizedBox(width: 6),
-                  appText(
-                    'Fecha dia $diaFechamento · Vence dia $diaVencimento',
-                    color: DinixColors.textMuted,
-                    fontSize: AppFontSizes.verySmall,
-                  ),
-                ],
               ),
             ],
+          ),
+          appSizedBox(height: AppSpacing.medium),
+          appText(
+            'Limite sobrando',
+            color: DinixColors.primary,
+            bold: true,
+            fontSize: AppFontSizes.verySmall,
+          ),
+          appSizedBox(height: 4),
+          appText(
+            formataMoeda(disponivel),
+            bold: true,
+            color: CoresDestaque.texto,
+            fontSize: 28,
+          ),
+          appSizedBox(height: 14),
+          BarraLimiteCartao(
+            limite: limite,
+            faturas: _faturas,
+            fundo: kAuthTopoPreto,
+          ),
+          appSizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              appText(
+                percentualUsado == null
+                    ? 'Usado ${formataMoeda(usado)}'
+                    : 'Usado ${formataMoeda(usado)} ($percentualUsado)',
+                color: CoresDestaque.apagado,
+                fontSize: AppFontSizes.verySmall,
+              ),
+              appText(
+                'Limite ${formataMoeda(limite)}',
+                color: CoresDestaque.apagado,
+                fontSize: AppFontSizes.verySmall,
+              ),
+            ],
+          ),
+          if (diaFechamento != null && diaVencimento != null) ...[
+            appSizedBox(height: 12),
+            Row(
+              children: [
+                Icon(
+                  Phosphor.calendarBlank,
+                  size: 16,
+                  color: CoresDestaque.apagado,
+                ),
+                appSizedBox(width: 6),
+                appText(
+                  'Fecha dia $diaFechamento · Vence dia $diaVencimento',
+                  color: CoresDestaque.apagado,
+                  fontSize: AppFontSizes.verySmall,
+                ),
+              ],
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -427,7 +426,7 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
 
   @override
   Widget build(BuildContext context) {
-    return scaffold(
+    return dinixScaffold(
       title: 'Cartão',
       centerTitle: true,
       background: DinixColors.background,
@@ -444,66 +443,66 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
       body: _carregando
           ? appLoadingDinix()
           : _erro != null
-              ? appErrorState(
-                  subtitle: 'Não foi possível carregar o cartão.',
-                  onRetry: _carregar,
-                )
-              : dinixRefresh(
-                  onRefresh: _carregar,
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+          ? appErrorState(
+              subtitle: 'Não foi possível carregar o cartão.',
+              onRetry: _carregar,
+            )
+          : dinixRefresh(
+              onRefresh: _carregar,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 40),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FadeSlideIn(index: 0, child: _resumo()),
+                  appSizedBox(height: AppSpacing.medium),
+                  Row(
                     children: [
-                      FadeSlideIn(index: 0, child: _resumo()),
-                      appSizedBox(height: AppSpacing.medium),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: appText(
-                              'Faturas',
-                              bold: true,
-                              color: DinixColors.textPrimary,
-                              fontSize: AppFontSizes.small,
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => _abrirFatura(),
-                            child: appText(
-                              'Adicionar',
-                              color: DinixColors.primary,
-                              fontSize: AppFontSizes.verySmall,
-                              bold: true,
-                            ),
-                          ),
-                        ],
+                      Expanded(
+                        child: appText(
+                          'Faturas',
+                          bold: true,
+                          color: DinixColors.textPrimary,
+                          fontSize: AppFontSizes.small,
+                        ),
                       ),
-                      appSizedBox(height: AppSpacing.small),
-                      if (_faturas.isEmpty)
-                        emptyMessage(
-                          title: 'Nenhuma fatura',
-                          subtitle:
-                              'Adicione a fatura atual e as próximas para controlar o limite usado.',
-                          icon: Phosphor.receipt,
-                        )
-                      else
-                        ..._faturasOrdenadas.asMap().entries.map(
-                          (entry) => FadeSlideIn(
-                            index: entry.key + 1,
-                            child: _itemFatura(entry.value),
-                          ),
+                      TextButton(
+                        onPressed: () => _abrirFatura(),
+                        child: appText(
+                          'Adicionar',
+                          color: DinixColors.primary,
+                          fontSize: AppFontSizes.verySmall,
+                          bold: true,
                         ),
-                      if (_faturas.any((f) => f.isAtual)) ...[
-                        appSizedBox(height: AppSpacing.normal),
-                        appElevatedButtonDinix(
-                          title: 'Fechar fatura atual',
-                          onTap: _fecharAtual,
-                          primary: false,
-                          height: 48,
-                        ),
-                      ],
+                      ),
                     ],
                   ),
-                ),
+                  appSizedBox(height: AppSpacing.small),
+                  if (_faturas.isEmpty)
+                    emptyMessage(
+                      title: 'Nenhuma fatura',
+                      subtitle:
+                          'Adicione a fatura atual e as próximas para controlar o limite usado.',
+                      icon: Phosphor.receipt,
+                    )
+                  else
+                    ..._faturasOrdenadas.asMap().entries.map(
+                      (entry) => FadeSlideIn(
+                        index: entry.key + 1,
+                        child: _itemFatura(entry.value),
+                      ),
+                    ),
+                  if (_faturas.any((f) => f.isAtual)) ...[
+                    appSizedBox(height: AppSpacing.normal),
+                    appElevatedButtonDinix(
+                      title: 'Fechar fatura atual',
+                      onTap: _fecharAtual,
+                      primary: false,
+                      height: 48,
+                    ),
+                  ],
+                ],
+              ),
+            ),
     );
   }
 }

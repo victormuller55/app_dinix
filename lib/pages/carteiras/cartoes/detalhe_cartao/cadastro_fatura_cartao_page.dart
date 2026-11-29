@@ -140,8 +140,9 @@ class _CadastroFaturaCartaoPageState extends State<CadastroFaturaCartaoPage> {
       titulo: _isEdit ? 'Editar fatura' : 'Nova fatura',
       etapas: _etapas,
       edicao: _isEdit,
-      tituloRevisao:
-          _isEdit ? widget.fatura?.rotuloMes ?? '' : 'Está tudo certo?',
+      tituloRevisao: _isEdit
+          ? widget.fatura?.rotuloMes ?? ''
+          : 'Está tudo certo?',
       tituloSalvar: _isEdit ? 'Salvar' : 'Adicionar fatura',
       onSalvar: _salvar,
       salvando: _carregando,

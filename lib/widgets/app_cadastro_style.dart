@@ -71,7 +71,7 @@ Widget cadastroBotaoSeletor({
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
-            color: preenchido ? DinixColors.primary : AppColors.grey800,
+            color: preenchido ? DinixColors.primary : DinixColors.border,
             width: preenchido ? AppBorder.active : 1,
           ),
         ),
@@ -85,7 +85,9 @@ Widget cadastroBotaoSeletor({
               child: appText(
                 preenchido ? valor : tituloVazio,
                 bold: preenchido,
-                color: preenchido ? DinixColors.textPrimary : DinixColors.textMuted,
+                color: preenchido
+                    ? DinixColors.textPrimary
+                    : DinixColors.textMuted,
                 fontSize: AppFontSizes.small,
               ),
             ),

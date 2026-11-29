@@ -10,8 +10,8 @@ List<FaturaCartaoModel> _parseLista(dynamic decoded) {
   final list = decoded is List
       ? decoded
       : (decoded is Map && decoded['itens'] is List)
-          ? decoded['itens'] as List
-          : const [];
+      ? decoded['itens'] as List
+      : const [];
   return list
       .whereType<Map>()
       .map((e) => FaturaCartaoModel.fromMap(Map<String, dynamic>.from(e)))
@@ -63,7 +63,10 @@ Future<List<FaturaCartaoModel>> fecharFaturaAtual(String idCartao) async {
   return _parseLista(jsonDecode(response.body));
 }
 
-Future<void> pagarFaturaCartao(String idFatura, {required String idConta}) async {
+Future<void> pagarFaturaCartao(
+  String idFatura, {
+  required String idConta,
+}) async {
   await postJson(
     endpoint: AppEndpoints.endpointCartoesFaturaPagar(idFatura),
     body: {'id_conta': idConta},

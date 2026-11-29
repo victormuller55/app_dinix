@@ -66,7 +66,11 @@ class _CadastroGastoMensalPageState extends State<CadastroGastoMensalPage> {
     if (_diaPagar < 1) _diaPagar = 1;
     if (_diaPagar > 31) _diaPagar = 31;
     _dataInicio = _parseData(widget.gasto?.dataInicio) ?? DateTime.now();
-    _dataInicio = DateTime(_dataInicio.year, _dataInicio.month, _dataInicio.day);
+    _dataInicio = DateTime(
+      _dataInicio.year,
+      _dataInicio.month,
+      _dataInicio.day,
+    );
     final fim = _parseData(widget.gasto?.dataFim);
     if (fim != null) {
       _mesFinal = DateTime(fim.year, fim.month, 1);
@@ -145,9 +149,9 @@ class _CadastroGastoMensalPageState extends State<CadastroGastoMensalPage> {
   }
 
   Future<void> _salvar() async {
-    final valor = parseValor(_valorController.text)!
-        .clamp(kCadastroValorMinimo, kCadastroValorMaximo)
-        .toDouble();
+    final valor = parseValor(
+      _valorController.text,
+    )!.clamp(kCadastroValorMinimo, kCadastroValorMaximo).toDouble();
 
     setState(() => _salvando = true);
     try {
@@ -168,7 +172,9 @@ class _CadastroGastoMensalPageState extends State<CadastroGastoMensalPage> {
       );
       if (!mounted) return;
       showToastSuccess(
-        message: _isEdit ? 'Gasto mensal atualizado' : 'Gasto mensal cadastrado',
+        message: _isEdit
+            ? 'Gasto mensal atualizado'
+            : 'Gasto mensal cadastrado',
       );
       Navigator.of(context).pop(true);
     } catch (e) {

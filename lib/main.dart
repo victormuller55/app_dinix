@@ -34,14 +34,14 @@ void main() async {
       name: 'FlutterError',
       error: details.exception,
       stackTrace: details.stack,
-    ); 
+    );
   };
 
   PlatformDispatcher.instance.onError = (error, stack) {
     developer.log(
       error.toString(),
       name: 'PlatformError',
-      error: error, 
+      error: error,
       stackTrace: stack,
     );
     return true;

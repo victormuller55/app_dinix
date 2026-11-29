@@ -24,7 +24,10 @@ Future<AppResponse> postAssinatura(Map<String, dynamic> body) {
 }
 
 Future<AppResponse> putAssinatura(String id, Map<String, dynamic> body) {
-  return putJson(endpoint: AppEndpoints.endpointAssinaturasPorId(id), body: body);
+  return putJson(
+    endpoint: AppEndpoints.endpointAssinaturasPorId(id),
+    body: body,
+  );
 }
 
 Future<void> deleteAssinatura(String id) {
@@ -40,9 +43,7 @@ Future<AppResponse> pagarAssinatura(
 }) {
   return postJson(
     endpoint: AppEndpoints.endpointAssinaturasPagar(id),
-    parameters: {
-      if (dataIso != null && dataIso.isNotEmpty) 'data': dataIso,
-    },
+    parameters: {if (dataIso != null && dataIso.isNotEmpty) 'data': dataIso},
     body: {
       'forma_pagamento': formaPagamento,
       'id_conta': idConta,

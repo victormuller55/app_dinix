@@ -9,7 +9,7 @@ Widget appLoadingDinix({Color? color, double? size}) {
   final Widget indicator;
   if (isIOSPlatform) {
     indicator = CupertinoActivityIndicator(
-      color: Colors.white,
+      color: _corSpinner,
       radius: (dimension / 2).clamp(8, 14),
     );
   } else {
@@ -18,7 +18,7 @@ Widget appLoadingDinix({Color? color, double? size}) {
       height: dimension,
       child: CircularProgressIndicator(
         strokeWidth: dimension <= 20 ? 2 : 2.6,
-        color: Colors.white,
+        color: _corSpinner,
       ),
     );
   }
@@ -30,3 +30,8 @@ Widget appLoadingDinix({Color? color, double? size}) {
     child: Center(child: indicator),
   );
 }
+
+/// Branco sobre o tema escuro, laranja sobre o claro.
+Color get _corSpinner => DinixColors.background.computeLuminance() > 0.5
+    ? DinixColors.primary
+    : Colors.white;

@@ -1,13 +1,14 @@
 import 'package:app_dinix/app_config/app_platform.dart';
 import 'package:app_dinix/app_config/const/dinix_colors.dart';
 import 'package:app_dinix/widgets/fade_slide_in.dart';
+import 'package:app_dinix/widgets/espaco_barra_inferior.dart';
 import 'package:flutter/material.dart';
 
 ScrollPhysics get _refreshPhysics => AlwaysScrollableScrollPhysics(
-      parent: isIOSPlatform
-          ? const BouncingScrollPhysics()
-          : const ClampingScrollPhysics(),
-    );
+  parent: isIOSPlatform
+      ? const BouncingScrollPhysics()
+      : const ClampingScrollPhysics(),
+);
 
 Widget _refresh({
   required Future<void> Function() onRefresh,
@@ -22,10 +23,8 @@ Widget _refresh({
 }
 
 IndexedWidgetBuilder _comFadeSlide(IndexedWidgetBuilder itemBuilder) {
-  return (context, index) => FadeSlideIn(
-        index: index,
-        child: itemBuilder(context, index),
-      );
+  return (context, index) =>
+      FadeSlideIn(index: index, child: itemBuilder(context, index));
 }
 
 /// Pull-to-refresh no mesmo estilo em iOS e Android.
@@ -40,12 +39,14 @@ Widget listaRefreshBuilder({
   final builder = animateItems ? _comFadeSlide(itemBuilder) : itemBuilder;
   return _refresh(
     onRefresh: onRefresh,
-    child: ListView.builder(
-      controller: controller,
-      physics: _refreshPhysics,
-      padding: padding,
-      itemCount: itemCount,
-      itemBuilder: builder,
+    child: Builder(
+      builder: (context) => ListView.builder(
+        controller: controller,
+        physics: _refreshPhysics,
+        padding: EspacoBarraInferior.somarAo(context, padding),
+        itemCount: itemCount,
+        itemBuilder: builder,
+      ),
     ),
   );
 }
@@ -66,8 +67,8 @@ Widget listaRefreshVazia({
     builder: (_, constraints) {
       final minHeight =
           constraints.maxHeight.isFinite && constraints.maxHeight > 0
-              ? constraints.maxHeight
-              : MediaQuery.sizeOf(context).height * 0.62;
+          ? constraints.maxHeight
+          : MediaQuery.sizeOf(context).height * 0.62;
       return _refresh(
         onRefresh: onRefresh,
         child: SingleChildScrollView(
@@ -91,11 +92,13 @@ Widget dinixRefresh({
 }) {
   return _refresh(
     onRefresh: onRefresh,
-    child: SingleChildScrollView(
-      controller: controller,
-      physics: _refreshPhysics,
-      padding: padding,
-      child: child,
+    child: Builder(
+      builder: (context) => SingleChildScrollView(
+        controller: controller,
+        physics: _refreshPhysics,
+        padding: EspacoBarraInferior.somarAo(context, padding),
+        child: child,
+      ),
     ),
   );
 }

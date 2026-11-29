@@ -106,23 +106,38 @@ class PainelModel {
 
   factory PainelModel.fromMap(Map<String, dynamic> json) {
     final categorias = (json['despesas_por_categoria'] as List? ?? [])
-        .map((e) => DespesaPorCategoriaModel.fromMap(Map<String, dynamic>.from(e as Map)))
+        .map(
+          (e) => DespesaPorCategoriaModel.fromMap(
+            Map<String, dynamic>.from(e as Map),
+          ),
+        )
         .toList();
     final pagamentos = (json['proximos_pagamentos'] as List? ?? [])
-        .map((e) => ProximoPagamentoModel.fromMap(Map<String, dynamic>.from(e as Map)))
+        .map(
+          (e) => ProximoPagamentoModel.fromMap(
+            Map<String, dynamic>.from(e as Map),
+          ),
+        )
         .toList();
     final cartoes = (json['cartoes_credito'] as List? ?? [])
-        .map((e) => CartaoCreditoModel.fromMap(Map<String, dynamic>.from(e as Map)))
+        .map(
+          (e) =>
+              CartaoCreditoModel.fromMap(Map<String, dynamic>.from(e as Map)),
+        )
         .toList();
 
     return PainelModel(
       mes: _asInt(json['mes']) ?? DateTime.now().month,
       ano: _asInt(json['ano']) ?? DateTime.now().year,
       receitas: PeriodoMetricaModel.fromMap(
-        json['receitas'] is Map ? Map<String, dynamic>.from(json['receitas'] as Map) : null,
+        json['receitas'] is Map
+            ? Map<String, dynamic>.from(json['receitas'] as Map)
+            : null,
       ),
       despesas: PeriodoMetricaModel.fromMap(
-        json['despesas'] is Map ? Map<String, dynamic>.from(json['despesas'] as Map) : null,
+        json['despesas'] is Map
+            ? Map<String, dynamic>.from(json['despesas'] as Map)
+            : null,
       ),
       investimentos: parseDecimal(json['investimentos']) ?? 0,
       disponivel: parseDecimal(json['disponivel']) ?? 0,

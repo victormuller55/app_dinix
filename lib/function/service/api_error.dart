@@ -36,7 +36,9 @@ ErrorModel _normalizeKnownErrors(int statusCode, ErrorModel model) {
   final erro = (model.erro ?? '').toLowerCase();
 
   if (statusCode == 401 &&
-      (erro.contains('nao_autorizado') || erro.contains('não_autorizado') || erro.isEmpty)) {
+      (erro.contains('nao_autorizado') ||
+          erro.contains('não_autorizado') ||
+          erro.isEmpty)) {
     return ErrorModel(
       mensagem: 'E-mail ou senha inválidos.',
       erro: model.erro ?? 'nao_autorizado',
@@ -79,7 +81,8 @@ ErrorModel _normalizeKnownErrors(int statusCode, ErrorModel model) {
   }
   if (statusCode == 500 || erro.contains('erro_interno')) {
     return ErrorModel(
-      mensagem: model.mensagem?.trim().isNotEmpty == true &&
+      mensagem:
+          model.mensagem?.trim().isNotEmpty == true &&
               model.mensagem != 'Erro inesperado'
           ? model.mensagem
           : 'Tente novamente em instantes.',

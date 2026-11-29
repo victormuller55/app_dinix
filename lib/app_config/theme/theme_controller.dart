@@ -10,7 +10,7 @@ class ThemeController extends ChangeNotifier {
 
   static final ThemeController instance = ThemeController._();
 
-  ThemeMode _mode = ThemeMode.dark;
+  ThemeMode _mode = ThemeMode.light;
   bool _ready = false;
   int _generation = 0;
 
@@ -29,14 +29,14 @@ class ThemeController extends ChangeNotifier {
     }
   }
 
-  /// Sempre inicia no escuro. Tema claro/sistema vale só na sessão atual.
+  /// Sempre inicia no claro (tema principal). Escuro/sistema vale só na sessão atual.
   Future<void> load() async {
-    _mode = ThemeMode.dark;
-    DinixColors.apply(DinixPalette.dark);
+    _mode = ThemeMode.light;
+    DinixColors.apply(DinixPalette.light);
     _ready = true;
     notifyListeners();
 
-    // Remove preferência antiga para não restaurar o modo claro.
+    // Remove preferência antiga para não restaurar outro modo.
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_prefsKey);
   }
@@ -55,7 +55,9 @@ class ThemeController extends ChangeNotifier {
   }
 
   DinixPalette paletteFor(Brightness brightness) {
-    return brightness == Brightness.dark ? DinixPalette.dark : DinixPalette.light;
+    return brightness == Brightness.dark
+        ? DinixPalette.dark
+        : DinixPalette.light;
   }
 
   Brightness resolveBrightness(Brightness platformBrightness) {

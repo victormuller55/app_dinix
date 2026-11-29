@@ -89,7 +89,10 @@ class _ExtratoPageState extends State<ExtratoPage> {
     _carregarMais();
   }
 
-  Future<void> _carregar({bool forceRefresh = false, bool limpar = false}) async {
+  Future<void> _carregar({
+    bool forceRefresh = false,
+    bool limpar = false,
+  }) async {
     setState(() {
       _loading = _itens.isEmpty || limpar;
       _erro = null;
@@ -128,10 +131,7 @@ class _ExtratoPageState extends State<ExtratoPage> {
     if (_loadingMore || _numPag >= _maxPag) return;
     setState(() => _loadingMore = true);
     try {
-      final pagina = await listarExtrato(
-        filtro: _filtro,
-        pagina: _numPag + 1,
-      );
+      final pagina = await listarExtrato(filtro: _filtro, pagina: _numPag + 1);
       if (!mounted) return;
       setState(() {
         _itens.addAll(pagina.itens);
@@ -178,10 +178,7 @@ class _ExtratoPageState extends State<ExtratoPage> {
     if (escolhido == null || !mounted) return;
     if (_filtro.modo == ExtratoModoFiltro.dia) {
       _aplicarFiltro(
-        ExtratoFiltro.dia(
-          escolhido,
-          incluirCredito: _filtro.incluirCredito,
-        ),
+        ExtratoFiltro.dia(escolhido, incluirCredito: _filtro.incluirCredito),
       );
     } else {
       _aplicarFiltro(
@@ -283,9 +280,7 @@ class _ExtratoPageState extends State<ExtratoPage> {
                   _filtro.mes == agora.month && _filtro.ano == agora.year;
               _aplicarFiltro(
                 ExtratoFiltro.dia(
-                  noMesAtual
-                      ? agora
-                      : DateTime(_filtro.ano, _filtro.mes, 1),
+                  noMesAtual ? agora : DateTime(_filtro.ano, _filtro.mes, 1),
                   incluirCredito: _filtro.incluirCredito,
                 ),
               );
@@ -302,7 +297,7 @@ class _ExtratoPageState extends State<ExtratoPage> {
               border: Border.all(
                 color: ativo
                     ? DinixColors.primary.withValues(alpha: 0.55)
-                    : AppColors.grey800,
+                    : DinixColors.border,
               ),
             ),
             alignment: Alignment.center,
@@ -410,9 +405,8 @@ class _ExtratoPageState extends State<ExtratoPage> {
                   Switch.adaptive(
                     value: _filtro.incluirCredito,
                     activeThumbColor: DinixColors.primary,
-                    onChanged: (v) => _aplicarFiltro(
-                      _filtro.copiarCom(incluirCredito: v),
-                    ),
+                    onChanged: (v) =>
+                        _aplicarFiltro(_filtro.copiarCom(incluirCredito: v)),
                   ),
                 ],
               ),
@@ -424,9 +418,7 @@ class _ExtratoPageState extends State<ExtratoPage> {
             alignment: Alignment.center,
             child: TextButton(
               onPressed: () => _aplicarFiltro(
-                ExtratoFiltro.mesAtual(
-                  incluirCredito: _filtro.incluirCredito,
-                ),
+                ExtratoFiltro.mesAtual(incluirCredito: _filtro.incluirCredito),
               ),
               child: appText(
                 'Mês atual',
@@ -499,11 +491,7 @@ class _ExtratoPageState extends State<ExtratoPage> {
                   ),
                   if (quando.isNotEmpty) ...[
                     appSizedBox(height: 4),
-                    appText(
-                      quando,
-                      color: DinixColors.textMuted,
-                      fontSize: 11,
-                    ),
+                    appText(quando, color: DinixColors.textMuted, fontSize: 11),
                   ],
                   if (origem.isNotEmpty) ...[
                     appSizedBox(height: 2),
@@ -515,10 +503,7 @@ class _ExtratoPageState extends State<ExtratoPage> {
                   ],
                   appSizedBox(height: 3),
                   appText(
-                    [
-                      _labelTipo(t.tipo),
-                      if (credito) 'Crédito',
-                    ].join(' · '),
+                    [_labelTipo(t.tipo), if (credito) 'Crédito'].join(' · '),
                     color: DinixColors.textMuted,
                     fontSize: 11,
                   ),
@@ -598,13 +583,13 @@ class _ExtratoPageState extends State<ExtratoPage> {
       body: _loading && _itens.isEmpty
           ? appLoadingDinix()
           : _erro != null && _itens.isEmpty
-              ? appErrorState(
-                  errorModel: _erro!,
-                  subtitle: _erro!.mensagem ??
-                      'Não foi possível carregar o extrato.',
-                  onRetry: () => _carregar(forceRefresh: true),
-                )
-              : _lista(),
+          ? appErrorState(
+              errorModel: _erro!,
+              subtitle:
+                  _erro!.mensagem ?? 'Não foi possível carregar o extrato.',
+              onRetry: () => _carregar(forceRefresh: true),
+            )
+          : _lista(),
     );
   }
 }

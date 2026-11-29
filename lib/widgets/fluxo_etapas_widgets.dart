@@ -275,11 +275,7 @@ class LinhaRevisao extends StatelessWidget {
               ),
             ),
             appSizedBox(width: 8),
-            Icon(
-              Phosphor.caretRight,
-              size: 16,
-              color: DinixColors.textMuted,
-            ),
+            Icon(Phosphor.caretRight, size: 16, color: DinixColors.textMuted),
           ],
         ),
       ),
@@ -309,10 +305,8 @@ class TransicaoEtapas extends StatelessWidget {
         duration: const Duration(milliseconds: 280),
         switchInCurve: Curves.easeOutCubic,
         switchOutCurve: Curves.easeInCubic,
-        layoutBuilder: (atual, anteriores) => Stack(
-          fit: StackFit.expand,
-          children: [...anteriores, ?atual],
-        ),
+        layoutBuilder: (atual, anteriores) =>
+            Stack(fit: StackFit.expand, children: [...anteriores, ?atual]),
         transitionBuilder: (child, animacao) => FadeTransition(
           opacity: animacao,
           child: SlideTransition(
@@ -363,11 +357,7 @@ class _ValorEtapaState extends State<ValorEtapa>
   }
 
   void _somar(int valor) {
-    ajustarValorCampo(
-      widget.controller,
-      delta: valor.toDouble(),
-      padrao: 0,
-    );
+    ajustarValorCampo(widget.controller, delta: valor.toDouble(), padrao: 0);
     _pulso.forward(from: 0);
     widget.onChanged();
   }
@@ -430,9 +420,7 @@ class _ValorEtapaState extends State<ValorEtapa>
           width: _foco.hasFocus ? 160 : 48,
           height: 2,
           decoration: BoxDecoration(
-            color: _foco.hasFocus
-                ? DinixColors.primary
-                : corBordaEtapa,
+            color: _foco.hasFocus ? DinixColors.primary : corBordaEtapa,
             borderRadius: BorderRadius.circular(2),
           ),
         ),

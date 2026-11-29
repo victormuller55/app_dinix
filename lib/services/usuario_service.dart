@@ -20,10 +20,7 @@ Future<AppResponse> putUsuarioSenha({
 }) {
   return putJson(
     endpoint: AppEndpoints.endpointUsuariosEuSenha,
-    body: {
-      'senha_atual': senhaAtual,
-      'senha_nova': senhaNova,
-    },
+    body: {'senha_atual': senhaAtual, 'senha_nova': senhaNova},
   );
 }
 
@@ -33,10 +30,7 @@ Future<AppResponse> putUsuarioEmail({
 }) {
   return putJson(
     endpoint: AppEndpoints.endpointUsuariosEuEmail,
-    body: {
-      'email': email,
-      'codigo': codigo,
-    },
+    body: {'email': email, 'codigo': codigo},
   );
 }
 

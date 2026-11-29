@@ -34,9 +34,15 @@ class PaginacaoModel<T> {
     return PaginacaoModel<T>(
       itens: itens,
       numPag: _asInt(json['num_pag'] ?? json['num_pagina'], fallback: 1),
-      maxPag: _asInt(json['max_pag'] ?? json['max_paginas'], fallback: itens.isEmpty ? 0 : 1),
+      maxPag: _asInt(
+        json['max_pag'] ?? json['max_paginas'],
+        fallback: itens.isEmpty ? 0 : 1,
+      ),
       maxItens: _asInt(json['max_itens'], fallback: itens.length),
-      itensPag: _asInt(json['itens_pag'] ?? json['num_itens'], fallback: itens.length),
+      itensPag: _asInt(
+        json['itens_pag'] ?? json['num_itens'],
+        fallback: itens.length,
+      ),
     );
   }
 

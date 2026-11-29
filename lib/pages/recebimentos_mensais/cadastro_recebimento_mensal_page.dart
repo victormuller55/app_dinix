@@ -57,10 +57,12 @@ class _CadastroRecebimentoMensalPageState
     _diaReceber = widget.recebimento?.diaRecebimento ?? 1;
     if (_diaReceber < 1) _diaReceber = 1;
     if (_diaReceber > 31) _diaReceber = 31;
-    _dataInicio =
-        _parseData(widget.recebimento?.dataInicio) ?? DateTime.now();
-    _dataInicio =
-        DateTime(_dataInicio.year, _dataInicio.month, _dataInicio.day);
+    _dataInicio = _parseData(widget.recebimento?.dataInicio) ?? DateTime.now();
+    _dataInicio = DateTime(
+      _dataInicio.year,
+      _dataInicio.month,
+      _dataInicio.day,
+    );
     final fim = _parseData(widget.recebimento?.dataFim);
     if (fim != null) {
       _mesFinal = DateTime(fim.year, fim.month, 1);
@@ -115,9 +117,9 @@ class _CadastroRecebimentoMensalPageState
   }
 
   Future<void> _salvar() async {
-    final valor = parseValor(_valorController.text)!
-        .clamp(kCadastroValorMinimo, kCadastroValorMaximo)
-        .toDouble();
+    final valor = parseValor(
+      _valorController.text,
+    )!.clamp(kCadastroValorMinimo, kCadastroValorMaximo).toDouble();
 
     setState(() => _salvando = true);
     try {

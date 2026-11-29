@@ -28,6 +28,7 @@ import 'package:app_dinix/widgets/banco_icon.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/empty.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -68,9 +69,9 @@ class _ComprasPageState extends State<ComprasPage> {
   }
 
   Future<void> _abrirGastosMensais() async {
-    await Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => const GastosMensaisPage()),
-    );
+    await Navigator.of(
+      context,
+    ).push(CupertinoPageRoute(builder: (_) => const GastosMensaisPage()));
     if (mounted) {
       bloc.add(ComprasLoadEvent(forceRefresh: true));
     }
@@ -169,7 +170,9 @@ class _ComprasPageState extends State<ComprasPage> {
         );
       }
       if (!mounted) return;
-      showToastSuccess(message: isAssinatura ? 'Assinatura paga' : 'Gasto mensal pago');
+      showToastSuccess(
+        message: isAssinatura ? 'Assinatura paga' : 'Gasto mensal pago',
+      );
       bloc.add(ComprasLoadEvent(forceRefresh: true));
     } catch (e) {
       if (!mounted) return;
@@ -284,10 +287,7 @@ class _ComprasPageState extends State<ComprasPage> {
       layoutBuilder: (currentChild, previousChildren) {
         return Stack(
           alignment: Alignment.center,
-          children: [
-            ...previousChildren,
-            ?currentChild,
-          ],
+          children: [...previousChildren, ?currentChild],
         );
       },
       transitionBuilder: (child, animation) {
@@ -296,15 +296,14 @@ class _ComprasPageState extends State<ComprasPage> {
           entrando ? _direcaoDia * 0.45 : -_direcaoDia * 0.45,
           0,
         );
-        final deslize =
-            Tween<Offset>(begin: inicio, end: Offset.zero).animate(animation);
+        final deslize = Tween<Offset>(
+          begin: inicio,
+          end: Offset.zero,
+        ).animate(animation);
         return ClipRect(
           child: SlideTransition(
             position: deslize,
-            child: FadeTransition(
-              opacity: animation,
-              child: child,
-            ),
+            child: FadeTransition(opacity: animation, child: child),
           ),
         );
       },
@@ -347,28 +346,26 @@ class _ComprasPageState extends State<ComprasPage> {
   Widget _resumoDia(GrupoDiaCompras grupo) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10, top: 4),
-      child: appContainer(
-        padding: const EdgeInsets.all(16),
-        backgroundColor: DinixColors.surfaceElevated,
-        radius: BorderRadius.circular(AppRadius.card),
+      child: DinixCardDestaque(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             appText(
               rotuloDiaRelativo(grupo.dataIso),
-              color: DinixColors.textMuted,
+              color: DinixColors.primary,
+              bold: true,
               fontSize: AppFontSizes.verySmall,
             ),
             appSizedBox(height: AppSpacing.small),
             appText(
               formataMoeda(grupo.total),
               bold: true,
-              color: DinixColors.primary,
-              fontSize: AppFontSizes.big,
+              color: CoresDestaque.texto,
+              fontSize: 28,
             ),
             if (grupo.porBanco.isNotEmpty) ...[
               appSizedBox(height: AppSpacing.normal),
-              Divider(color: AppColors.grey800, height: 1),
+              Divider(color: CoresDestaque.divisoria, height: 1),
               appSizedBox(height: AppSpacing.normal),
               ...grupo.porBanco.map((item) {
                 return Padding(
@@ -380,14 +377,14 @@ class _ComprasPageState extends State<ComprasPage> {
                       Expanded(
                         child: appText(
                           item.banco,
-                          color: DinixColors.textPrimary,
+                          color: CoresDestaque.texto,
                           fontSize: AppFontSizes.small,
                         ),
                       ),
                       appText(
                         formataMoeda(item.valor),
                         bold: true,
-                        color: DinixColors.textPrimary,
+                        color: CoresDestaque.texto,
                         fontSize: AppFontSizes.small,
                       ),
                     ],
@@ -473,10 +470,12 @@ class _ComprasPageState extends State<ComprasPage> {
     );
   }
 
-  Widget _item(CompraModel compra, Map<String, CategoriaModel> categoriasPorId) {
+  Widget _item(
+    CompraModel compra,
+    Map<String, CategoriaModel> categoriasPorId,
+  ) {
     final categoria = categoriasPorId[compra.idCategoria ?? ''];
-    final icone =
-        iconeDaCategoria(categoria, categoriasPorId: categoriasPorId);
+    final icone = iconeDaCategoria(categoria, categoriasPorId: categoriasPorId);
     final hora = formataHora(compra.horaCompra);
     final detalhes = [
       if (hora.isNotEmpty) hora,
@@ -614,7 +613,8 @@ class _ComprasPageState extends State<ComprasPage> {
           if (state is ComprasErrorState) {
             return appErrorState(
               errorModel: state.errorModel,
-              subtitle: state.errorModel.mensagem ??
+              subtitle:
+                  state.errorModel.mensagem ??
                   'Não foi possível carregar as compras.',
               onRetry: () => bloc.add(ComprasLoadEvent(forceRefresh: true)),
             );
@@ -626,7 +626,8 @@ class _ComprasPageState extends State<ComprasPage> {
                   state is ComprasSuccessState || state is ComprasErrorState,
               dispatch: () => bloc.add(ComprasLoadEvent(forceRefresh: true)),
             );
-            final vazio = state.compras.isEmpty &&
+            final vazio =
+                state.compras.isEmpty &&
                 state.pendentesMensais.isEmpty &&
                 state.pendentesAssinaturas.isEmpty &&
                 state.pendentesRecebimentos.isEmpty;

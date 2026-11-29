@@ -29,6 +29,9 @@ class DinixPalette {
   final Color textMuted;
   final Color onPrimary;
 
+  /// Bordas e divisórias.
+  final Color border;
+
   /// Cores categóricas de gráficos. A ordem mantém vizinhas distinguíveis,
   /// inclusive para daltonismo: não reordene sem validar de novo.
   final List<Color> series;
@@ -48,6 +51,7 @@ class DinixPalette {
     required this.textPrimary,
     required this.textMuted,
     required this.onPrimary,
+    required this.border,
     required this.series,
   });
 
@@ -66,6 +70,7 @@ class DinixPalette {
     textPrimary: Color(0xFFF5F5F5),
     textMuted: Color(0xFFBDBDBD),
     onPrimary: Color(0xFF000000),
+    border: Color(0xFF424242),
     series: [
       Color(0xFF3987E5),
       Color(0xFFD95926),
@@ -79,23 +84,22 @@ class DinixPalette {
   );
 
   static const light = DinixPalette(
-    // Grafite azulado no lugar do laranja: acentos e barras na mesma cor.
-    primary: Color(0xFF1F2937),
-    secondary: Color(0xFF1F2937),
-    primaryDark: Color(0xFF1F2937),
-    appBar: Color(0xFF1F2937),
-    drawer: Color(0xFF111827),
+    // Tema principal: fundo branco, barras pretas e acentos laranja.
+    primary: Color(0xFFFF9800),
+    secondary: Color(0xFFFF9800),
+    primaryDark: Color(0xFF0A0A0C),
+    appBar: Color(0xFF0A0A0C),
+    drawer: Color(0xFF0A0A0C),
     onAppBar: Color(0xFFFFFFFF),
-    // Sobre as barras a cor de acento sumiria: o conteúdo delas é branco.
-    appBarIcon: Color(0xFFFFFFFF),
-    onAppBarMuted: Color(0x99FFFFFF),
-    background: Color(0xFFFAFAFA),
-    surface: Color(0xFFFFFFFF),
-    surfaceElevated: Color(0xFFF0F0F0),
-    textPrimary: Color(0xFF212121),
-    // Cinza legível sobre cards claros (evita grey400 do pacote, feito para fundo escuro).
-    textMuted: Color(0xFF5F6368),
-    onPrimary: Color(0xFFFFFFFF),
+    appBarIcon: Color(0xFFFF9800),
+    onAppBarMuted: Color(0xFF9CA3AF),
+    background: Color(0xFFF5F6F8),
+    surface: Color(0xFFF3F4F6),
+    surfaceElevated: Color(0xFFFFFFFF),
+    textPrimary: Color(0xFF111827),
+    textMuted: Color(0xFF6B7280),
+    onPrimary: Color(0xFF000000),
+    border: Color(0xFFE5E7EB),
     series: [
       Color(0xFF2A78D6),
       Color(0xFFEB6834),

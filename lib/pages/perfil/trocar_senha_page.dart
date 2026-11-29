@@ -1,3 +1,4 @@
+import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/form_validation.dart';
 import 'package:app_dinix/function/service/session_expired.dart';
@@ -73,7 +74,7 @@ class _TrocarSenhaPageState extends State<TrocarSenhaPage> {
 
   @override
   Widget build(BuildContext context) {
-    return scaffold(
+    return dinixScaffold(
       title: 'Trocar senha',
       centerTitle: true,
       background: DinixColors.background,

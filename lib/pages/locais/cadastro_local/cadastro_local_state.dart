@@ -1,3 +1,4 @@
+import 'package:app_dinix/models/local_model.dart';
 import 'package:app_dinix/pages/locais/cadastro_local/cadastro_local_event.dart';
 import 'package:muller_package/muller_package.dart';
 
@@ -12,7 +13,11 @@ class CadastroLocalReadyState extends CadastroLocalState {
   CadastroLocalReadyState({required this.lookups});
 }
 
-class CadastroLocalSuccessState extends CadastroLocalState {}
+class CadastroLocalSuccessState extends CadastroLocalState {
+  /// Estabelecimento como a API devolveu (com id), quando ela devolve.
+  final LocalModel? local;
+  CadastroLocalSuccessState({this.local});
+}
 
 class CadastroLocalDeletedState extends CadastroLocalState {}
 

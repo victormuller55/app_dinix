@@ -56,9 +56,7 @@ class _GastosMensaisPageState extends State<GastosMensaisPage> {
 
   Future<void> _abrirCadastro({GastoMensalModel? gasto}) async {
     final salvo = await Navigator.of(context).push<bool>(
-      CupertinoPageRoute(
-        builder: (_) => CadastroGastoMensalPage(gasto: gasto),
-      ),
+      CupertinoPageRoute(builder: (_) => CadastroGastoMensalPage(gasto: gasto)),
     );
     if (salvo == true && mounted) {
       await _carregar(forceRefresh: true);
@@ -145,28 +143,28 @@ class _GastosMensaisPageState extends State<GastosMensaisPage> {
       body: _loading
           ? appLoadingDinix()
           : _erro != null
-              ? appErrorState(
-                  errorModel: _erro!,
-                  subtitle: 'Não foi possível carregar os gastos mensais.',
-                  onRetry: () => _carregar(forceRefresh: true),
-                )
-              : _itens.isEmpty
-                  ? listaRefreshVazia(
-                      context: context,
-                      onRefresh: () => _carregar(forceRefresh: true),
-                      child: emptyMessage(
-                        title: 'Nenhum gasto mensal',
-                        subtitle:
-                            'Cadastre contas fixas como aluguel, internet ou academia.',
-                        icon: Phosphor.calendarBlank,
-                      ),
-                    )
-                  : listaRefreshBuilder(
-                      onRefresh: () => _carregar(forceRefresh: true),
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-                      itemCount: _itens.length,
-                      itemBuilder: (_, i) => _item(_itens[i]),
-                    ),
+          ? appErrorState(
+              errorModel: _erro!,
+              subtitle: 'Não foi possível carregar os gastos mensais.',
+              onRetry: () => _carregar(forceRefresh: true),
+            )
+          : _itens.isEmpty
+          ? listaRefreshVazia(
+              context: context,
+              onRefresh: () => _carregar(forceRefresh: true),
+              child: emptyMessage(
+                title: 'Nenhum gasto mensal',
+                subtitle:
+                    'Cadastre contas fixas como aluguel, internet ou academia.',
+                icon: Phosphor.calendarBlank,
+              ),
+            )
+          : listaRefreshBuilder(
+              onRefresh: () => _carregar(forceRefresh: true),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+              itemCount: _itens.length,
+              itemBuilder: (_, i) => _item(_itens[i]),
+            ),
     );
   }
 }

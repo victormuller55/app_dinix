@@ -34,8 +34,12 @@ class LocalModel {
     endereco = json['endereco']?.toString();
     cidade = json['cidade']?.toString();
     estado = json['estado']?.toString();
-    latitude = json['latitude'] is num ? (json['latitude'] as num).toDouble() : null;
-    longitude = json['longitude'] is num ? (json['longitude'] as num).toDouble() : null;
+    latitude = json['latitude'] is num
+        ? (json['latitude'] as num).toDouble()
+        : null;
+    longitude = json['longitude'] is num
+        ? (json['longitude'] as num).toDouble()
+        : null;
   }
 
   Map<String, dynamic> toJsonCadastro() {

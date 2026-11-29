@@ -39,7 +39,10 @@ Future<UsuarioModel> trocarEmailPerfil({
   required String email,
   required String codigo,
 }) async {
-  final response = await putUsuarioEmail(email: email.trim(), codigo: codigo.trim());
+  final response = await putUsuarioEmail(
+    email: email.trim(),
+    codigo: codigo.trim(),
+  );
   return _persistirAuth(response);
 }
 
@@ -70,7 +73,10 @@ UsuarioModel _usuarioDe(AppResponse response) {
   );
 }
 
-Future<UsuarioModel> _persistirUsuario(AppResponse response, {UsuarioModel? local}) async {
+Future<UsuarioModel> _persistirUsuario(
+  AppResponse response, {
+  UsuarioModel? local,
+}) async {
   final usuario = _usuarioDe(response);
   usuario.token = local?.token ?? usuario.token;
   usuario.tipoToken = local?.tipoToken ?? usuario.tipoToken;

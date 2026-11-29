@@ -25,18 +25,24 @@ class CadastroLocalBloc extends Bloc<CadastroLocalEvent, CadastroLocalState> {
     }
   }
 
-  Future<void> _salvar(CadastroLocalSaveEvent event, Emitter<CadastroLocalState> emit) async {
+  Future<void> _salvar(
+    CadastroLocalSaveEvent event,
+    Emitter<CadastroLocalState> emit,
+  ) async {
     emit(CadastroLocalLoadingState());
     try {
-      await salvarLocal(event.local);
-      emit(CadastroLocalSuccessState());
+      final salvo = await salvarLocal(event.local);
+      emit(CadastroLocalSuccessState(local: salvo));
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
       emit(CadastroLocalErrorState(errorModel: errorModelFromException(e)));
     }
   }
 
-  Future<void> _excluir(CadastroLocalDeleteEvent event, Emitter<CadastroLocalState> emit) async {
+  Future<void> _excluir(
+    CadastroLocalDeleteEvent event,
+    Emitter<CadastroLocalState> emit,
+  ) async {
     emit(CadastroLocalLoadingState());
     try {
       await removerLocal(event.id);

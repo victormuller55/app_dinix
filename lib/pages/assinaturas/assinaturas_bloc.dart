@@ -31,7 +31,10 @@ class AssinaturasBloc extends Bloc<AssinaturasEvent, AssinaturasState> {
     );
   }
 
-  Future<void> _carregar(AssinaturasLoadEvent event, Emitter<AssinaturasState> emit) async {
+  Future<void> _carregar(
+    AssinaturasLoadEvent event,
+    Emitter<AssinaturasState> emit,
+  ) async {
     final temLista = state is AssinaturasSuccessState;
 
     final cached = await ListBlocHelpers.readCachedPage(
@@ -40,11 +43,13 @@ class AssinaturasBloc extends Bloc<AssinaturasEvent, AssinaturasState> {
       forceRefresh: event.forceRefresh,
     );
     if (cached != null) {
-      emit(await _sucesso(
-        assinaturas: cached.itens,
-        numPag: cached.numPag,
-        maxPag: cached.maxPag,
-      ));
+      emit(
+        await _sucesso(
+          assinaturas: cached.itens,
+          numPag: cached.numPag,
+          maxPag: cached.maxPag,
+        ),
+      );
       return;
     }
 
@@ -57,33 +62,46 @@ class AssinaturasBloc extends Bloc<AssinaturasEvent, AssinaturasState> {
 
     try {
       final pagina = await listarAssinaturas(forceRefresh: event.forceRefresh);
-      emit(await _sucesso(
-        assinaturas: pagina.itens,
-        numPag: pagina.numPag,
-        maxPag: pagina.maxPag,
-      ));
+      emit(
+        await _sucesso(
+          assinaturas: pagina.itens,
+          numPag: pagina.numPag,
+          maxPag: pagina.maxPag,
+        ),
+      );
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
       emit(AssinaturasErrorState(errorModel: errorModelFromException(e)));
     }
   }
 
-  Future<void> _carregarMais(AssinaturasLoadMoreEvent event, Emitter<AssinaturasState> emit) async {
+  Future<void> _carregarMais(
+    AssinaturasLoadMoreEvent event,
+    Emitter<AssinaturasState> emit,
+  ) async {
     final atual = state;
-    if (atual is! AssinaturasSuccessState || atual.loadingMore || !atual.temProximaPagina) return;
+    if (atual is! AssinaturasSuccessState ||
+        atual.loadingMore ||
+        !atual.temProximaPagina)
+      return;
     emit(atual.copyWith(loadingMore: true));
     try {
-      final pagina = await listarAssinaturas(forceRefresh: true, pagina: atual.numPag + 1);
+      final pagina = await listarAssinaturas(
+        forceRefresh: true,
+        pagina: atual.numPag + 1,
+      );
       final categoriasPorId = atual.categoriasPorId.isEmpty
           ? await mapearCategoriasPorId()
           : atual.categoriasPorId;
-      emit(atual.copyWith(
-        assinaturas: [...atual.assinaturas, ...pagina.itens],
-        categoriasPorId: categoriasPorId,
-        numPag: pagina.numPag,
-        maxPag: pagina.maxPag,
-        loadingMore: false,
-      ));
+      emit(
+        atual.copyWith(
+          assinaturas: [...atual.assinaturas, ...pagina.itens],
+          categoriasPorId: categoriasPorId,
+          numPag: pagina.numPag,
+          maxPag: pagina.maxPag,
+          loadingMore: false,
+        ),
+      );
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
       emit(atual.copyWith(loadingMore: false));

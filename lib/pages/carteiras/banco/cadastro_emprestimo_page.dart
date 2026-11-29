@@ -80,10 +80,7 @@ class _CadastroEmprestimoPageState extends State<CadastroEmprestimoPage> {
     return null;
   }
 
-  Future<void> _executar(
-    Future<void> Function() acao,
-    String mensagem,
-  ) async {
+  Future<void> _executar(Future<void> Function() acao, String mensagem) async {
     setState(() => _carregando = true);
     try {
       await acao();

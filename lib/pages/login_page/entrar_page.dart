@@ -8,9 +8,9 @@ import 'package:app_dinix/pages/login_page/entrar_event.dart';
 import 'package:app_dinix/pages/login_page/entrar_state.dart';
 import 'package:app_dinix/pages/login_page/esqueci_senha/esqueci_senha_page.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
-import 'package:app_dinix/widgets/app_elevated_button.dart';
 import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/app_logo.dart';
+import 'package:app_dinix/widgets/login/auth_layout.dart';
 import 'package:app_dinix/widgets/login/login_form_field.dart';
 import 'package:app_dinix/widgets/politica_privacidade_aceite.dart';
 import 'package:flutter/material.dart';
@@ -43,13 +43,15 @@ class _LoginPageState extends State<LoginPage> {
 
   void _criarCampos() {
     _loginForm = LoginFormField(
-      hint: AppStrings.digiteSeuEmail,
+      hint: 'E-mail',
+      claro: true,
       icon: Phosphor.envelope,
       validator: validateEmail,
     );
 
     _passwordForm = LoginFormField(
-      hint: AppStrings.digiteSuaSenha,
+      hint: 'Senha',
+      claro: true,
       icon: Phosphor.lock,
       obscureText: true,
       validator: validateSenhaLogin,
@@ -79,8 +81,51 @@ class _LoginPageState extends State<LoginPage> {
     open(screen: const EsqueciSenhaPage());
   }
 
-  Widget _header() {
-    return appLogoDinix(height: 64, showTagline: true);
+  Widget _topo() {
+    final topo = MediaQuery.paddingOf(context).top;
+    return AuthFundoGrade(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(24, topo + 28, 24, 32),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            appLogoDinix(height: 30, alignment: Alignment.centerLeft),
+            appSizedBox(height: 36),
+            appText(
+              'Entre na sua\nconta',
+              bold: true,
+              color: Colors.white,
+              fontSize: 32,
+            ),
+            appSizedBox(height: 14),
+            Row(
+              children: [
+                appText(
+                  'Não tem conta?',
+                  color: Colors.white.withValues(alpha: 0.75),
+                  fontSize: AppFontSizes.verySmall,
+                ),
+                appSizedBox(width: 6),
+                GestureDetector(
+                  onTap: _abrirCadastro,
+                  child: Text(
+                    'Criar conta',
+                    style: TextStyle(
+                      fontFamily: AppFonts.family,
+                      fontSize: AppFontSizes.verySmall,
+                      fontWeight: FontWeight.w700,
+                      color: DinixColors.primary,
+                      decoration: TextDecoration.underline,
+                      decorationColor: DinixColors.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _formulario() {
@@ -88,43 +133,33 @@ class _LoginPageState extends State<LoginPage> {
       key: _formKey,
       autovalidateMode: AutovalidateMode.onUserInteraction,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          appText(
-            'Acesse sua conta',
-            bold: true,
-            color: DinixColors.textPrimary,
-            fontSize: AppFontSizes.medium,
-          ),
-          appSizedBox(height: AppSpacing.small),
-          appText(
-            'Entre com e-mail e senha para continuar.',
-            color: DinixColors.textMuted,
-            fontSize: AppFontSizes.verySmall,
-          ),
-          appSizedBox(height: AppSpacing.normal),
           _loginForm.formulario,
           _passwordForm.formulario,
-          appSizedBox(height: AppSpacing.normal),
-          appTextButton(
-            text: 'Esqueci minha senha',
-            color: DinixColors.primary,
-            onTap: _abrirEsqueciSenha,
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _abrirEsqueciSenha,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                foregroundColor: DinixColors.primary,
+              ),
+              child: appText(
+                'Esqueceu a senha?',
+                bold: true,
+                color: DinixColors.primary,
+                fontSize: AppFontSizes.verySmall,
+              ),
+            ),
           ),
-          appSizedBox(height: AppSpacing.normal),
+          appSizedBox(height: 12),
+          AuthBotaoDegrade(titulo: AppStrings.entrar, onTap: _salvarLogin),
+          appSizedBox(height: 20),
           PoliticaPrivacidadeAceite(
             aceito: _aceitouPolitica,
+            corTexto: CoresFormClaro.apagado,
             onChanged: (aceito) => setState(() => _aceitouPolitica = aceito),
-          ),
-          appSizedBox(height: AppSpacing.medium),
-          appElevatedButtonDinix(title: AppStrings.entrar, onTap: _salvarLogin, height: 52),
-          appSizedBox(height: AppSpacing.normal),
-          appElevatedButtonDinix(
-            title: 'Criar conta',
-            invertedStyle: true,
-            enableEffects: false,
-            onTap: _abrirCadastro,
-            height: 52,
           ),
         ],
       ),
@@ -148,30 +183,28 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Widget _body() {
-    return Scaffold(
-      backgroundColor: DinixColors.background,
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-              physics: const BouncingScrollPhysics(),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _header(),
-                    appSizedBox(height: AppSpacing.medium),
-                    Divider(),
-                    appSizedBox(height: AppSpacing.medium),
-                    _formulario(),
-                  ],
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: kAppSystemUiOverlay,
+      child: Scaffold(
+        backgroundColor: CoresFormClaro.fundo,
+        body: SingleChildScrollView(
+          physics: const ClampingScrollPhysics(),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _topo(),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  24,
+                  12,
+                  24,
+                  MediaQuery.paddingOf(context).bottom + 24,
                 ),
+                child: _formulario(),
               ),
-            );
-          },
+            ],
+          ),
         ),
       ),
     );

@@ -5,7 +5,8 @@ import 'package:app_dinix/pages/carteiras/cartoes/cadastro_cartao/cadastro_carta
 import 'package:app_dinix/pages/carteiras/cartoes/cadastro_cartao/cadastro_cartao_service.dart';
 import 'package:app_dinix/pages/carteiras/cartoes/cadastro_cartao/cadastro_cartao_state.dart';
 
-class CadastroCartaoBloc extends Bloc<CadastroCartaoEvent, CadastroCartaoState> {
+class CadastroCartaoBloc
+    extends Bloc<CadastroCartaoEvent, CadastroCartaoState> {
   CadastroCartaoBloc() : super(CadastroCartaoInitialState()) {
     on<CadastroCartaoLoadEvent>(_carregar);
     on<CadastroCartaoSaveEvent>(_salvar);

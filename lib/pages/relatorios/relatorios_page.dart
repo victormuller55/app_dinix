@@ -10,7 +10,8 @@ class RelatoriosPage extends StatelessWidget {
     return featureScaffold(
       title: 'Relatórios',
       placeholderTitle: 'Relatórios',
-      placeholderSubtitle: 'Resumo do mês, categorias e patrimônio aparecerão nesta aba.',
+      placeholderSubtitle:
+          'Resumo do mês, categorias e patrimônio aparecerão nesta aba.',
       icon: Phosphor.chartLine,
     );
   }

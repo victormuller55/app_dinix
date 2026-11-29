@@ -38,13 +38,13 @@ Future<DashboardsData> carregarDashboards({bool forceRefresh = false}) async {
   final assinaturas = await assinaturasFuture;
   final previsao = await previsaoFuture;
 
-  final patrimonioFinal = patrimonio ??
+  final patrimonioFinal =
+      patrimonio ??
       PatrimonioModel(
         saldoContas: painelResumo.saldoContas,
         valorInvestimentos: painelResumo.totalInvestimentos,
         dividas: 0,
-        patrimonio:
-            painelResumo.saldoContas + painelResumo.totalInvestimentos,
+        patrimonio: painelResumo.saldoContas + painelResumo.totalInvestimentos,
       );
 
   return DashboardsData(

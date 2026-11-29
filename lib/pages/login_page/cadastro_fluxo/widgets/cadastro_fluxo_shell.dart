@@ -1,11 +1,11 @@
-import 'package:app_dinix/app_config/app_theme.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/pages/login_page/cadastro_fluxo/cadastro_fluxo_passo.dart';
 import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/app_elevated_button.dart';
 import 'package:app_dinix/widgets/fluxo_etapas_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:app_dinix/widgets/login/auth_layout.dart';
+import 'package:app_dinix/widgets/login/login_form_field.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters, appTextButton;
 
@@ -40,73 +40,42 @@ class CadastroFluxoShell extends StatelessWidget {
       onPopInvokedWithResult: (saiu, _) {
         if (!saiu) onVoltar();
       },
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: kAppSystemUiOverlay,
-        child: Scaffold(
-          backgroundColor: DinixColors.background,
-          appBar: AppBar(
-            backgroundColor: DinixColors.appBar,
-            elevation: 0,
-            leading: IconButton(
-              onPressed: onVoltar,
-              icon: Icon(Phosphor.arrowLeft, color: DinixColors.onAppBar),
-            ),
-            title: appText(
-              'CADASTRO',
-              color: DinixColors.onAppBar,
-              fontSize: AppFontSizes.verySmall,
-              bold: true,
-            ),
-            centerTitle: true,
+      child: AuthTelaEtapas(
+        onVoltar: onVoltar,
+        titulo: passo.titulo,
+        subtitulo: passo.subtitulo,
+        etapaAtual: passo.indice,
+        totalEtapas: CadastroFluxoPasso.values.length,
+        acaoTopo: AuthAcaoTopo(
+          texto: 'Já tem conta?',
+          botao: 'Entrar',
+          onTap: () => Navigator.of(context).pop(),
+        ),
+        corpo: TransicaoEtapas(
+          chave: passo,
+          avancando: avancando,
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+            child: child,
           ),
-          body: SafeArea(
-            child: Column(
-              children: [
-                ProgressoEtapas(
-                  atual: passo.indice + 1,
-                  total: CadastroFluxoPasso.values.length,
-                ),
-                Expanded(
-                  child: TransicaoEtapas(
-                    chave: passo,
-                    avancando: avancando,
-                    child: ConteudoEtapa(
-                      titulo: passo.titulo,
-                      explicacao: passo.subtitulo,
-                      child: child,
-                    ),
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                  decoration: BoxDecoration(
-                    color: DinixColors.background,
-                    border: Border(top: BorderSide(color: corBordaEtapa)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (onPular != null) ...[
-                        appTextButton(
-                          text: 'Pular por agora',
-                          color: DinixColors.textMuted,
-                          onTap: () => onPular!(),
-                        ),
-                        appSizedBox(height: AppSpacing.small),
-                      ],
-                      carregando
-                          ? Center(child: appLoadingDinix(size: 22))
-                          : appElevatedButtonDinix(
-                              title: botaoTitulo,
-                              onTap: onContinuar,
-                              height: 52,
-                            ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+        ),
+        rodape: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (onPular != null) ...[
+              appTextButton(
+                text: 'Pular por agora',
+                color: CoresFormClaro.apagado,
+                onTap: () => onPular!(),
+              ),
+              appSizedBox(height: AppSpacing.small),
+            ],
+            carregando
+                ? Center(child: appLoadingDinix(size: 22))
+                : AuthBotaoDegrade(titulo: botaoTitulo, onTap: onContinuar),
+          ],
         ),
       ),
     );

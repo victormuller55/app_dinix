@@ -25,7 +25,9 @@ Future<PaginacaoModel<GastoMensalModel>> listarGastosMensais({
   );
 }
 
-Future<List<GastoMensalModel>> listarGastosMensaisPendentes(DateTime data) async {
+Future<List<GastoMensalModel>> listarGastosMensaisPendentes(
+  DateTime data,
+) async {
   final iso =
       '${data.year}-${data.month.toString().padLeft(2, '0')}-${data.day.toString().padLeft(2, '0')}';
   final response = await getGastosMensaisPendentes(iso);

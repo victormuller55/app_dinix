@@ -1,3 +1,4 @@
+import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/fechar_teclado.dart';
 import 'package:app_dinix/function/form_validation.dart';
@@ -42,7 +43,8 @@ class _TrocarEmailPageState extends State<TrocarEmailPage> {
       validator: (value) {
         final erro = validateEmail(value);
         if (erro != null) return erro;
-        if (value!.trim().toLowerCase() == widget.emailAtual.trim().toLowerCase()) {
+        if (value!.trim().toLowerCase() ==
+            widget.emailAtual.trim().toLowerCase()) {
           return 'Informe um e-mail diferente do atual';
         }
         return null;
@@ -183,7 +185,7 @@ class _TrocarEmailPageState extends State<TrocarEmailPage> {
 
   @override
   Widget build(BuildContext context) {
-    return scaffold(
+    return dinixScaffold(
       title: 'Trocar e-mail',
       centerTitle: true,
       background: DinixColors.background,

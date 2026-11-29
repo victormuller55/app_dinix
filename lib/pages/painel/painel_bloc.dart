@@ -11,7 +11,10 @@ class PainelBloc extends Bloc<PainelEvent, PainelState> {
     on<PainelLoadEvent>(_carregar);
   }
 
-  Future<void> _carregar(PainelLoadEvent event, Emitter<PainelState> emit) async {
+  Future<void> _carregar(
+    PainelLoadEvent event,
+    Emitter<PainelState> emit,
+  ) async {
     final temDados = state is PainelSuccessState;
 
     if (ListBlocHelpers.shouldShowFullLoading(

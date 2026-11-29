@@ -26,6 +26,7 @@ Future<Map<String, CategoriaModel>> mapearCategoriasPorId() async {
   final categorias = await listarCategoriasLookup();
   return {
     for (final categoria in categorias)
-      if (categoria.id != null && categoria.id!.isNotEmpty) categoria.id!: categoria,
+      if (categoria.id != null && categoria.id!.isNotEmpty)
+        categoria.id!: categoria,
   };
 }

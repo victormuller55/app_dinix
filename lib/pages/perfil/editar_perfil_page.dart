@@ -1,3 +1,4 @@
+import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/form_validation.dart';
 import 'package:app_dinix/function/service/session_expired.dart';
@@ -57,7 +58,7 @@ class _EditarPerfilPageState extends State<EditarPerfilPage> {
 
   @override
   Widget build(BuildContext context) {
-    return scaffold(
+    return dinixScaffold(
       title: 'Editar perfil',
       centerTitle: true,
       background: DinixColors.background,

@@ -14,6 +14,7 @@ import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/empty.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -49,7 +50,8 @@ class _AssinaturasPageState extends State<AssinaturasPage> {
   void initState() {
     super.initState();
     _scrollController.addListener(() {
-      if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 120) {
+      if (_scrollController.position.pixels >=
+          _scrollController.position.maxScrollExtent - 120) {
         bloc.add(AssinaturasLoadMoreEvent());
       }
     });
@@ -66,7 +68,9 @@ class _AssinaturasPageState extends State<AssinaturasPage> {
 
   Future<void> _abrirCadastro({AssinaturaModel? assinatura}) async {
     final salvo = await Navigator.of(context).push<bool>(
-      CupertinoPageRoute(builder: (_) => CadastroAssinaturaPage(assinatura: assinatura)),
+      CupertinoPageRoute(
+        builder: (_) => CadastroAssinaturaPage(assinatura: assinatura),
+      ),
     );
     if (salvo == true && mounted) {
       bloc.add(AssinaturasLoadEvent(forceRefresh: true));
@@ -106,7 +110,9 @@ class _AssinaturasPageState extends State<AssinaturasPage> {
     for (final item in assinaturas) {
       if (item.canceladoEm != null && item.canceladoEm!.isNotEmpty) continue;
       final tipo = _categoriaTipo(item, categoriasPorId);
-      final nome = (tipo?.nome?.trim().isNotEmpty ?? false) ? tipo!.nome!.trim() : 'Outros';
+      final nome = (tipo?.nome?.trim().isNotEmpty ?? false)
+          ? tipo!.nome!.trim()
+          : 'Outros';
       final icone = iconeDaCategoria(tipo, categoriasPorId: categoriasPorId);
       final atual = mapa[nome];
       final valor = (atual?.valor ?? 0) + _valorMensal(item);
@@ -135,33 +141,31 @@ class _AssinaturasPageState extends State<AssinaturasPage> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: appContainer(
-        padding: const EdgeInsets.all(16),
-        backgroundColor: DinixColors.surfaceElevated,
-        radius: BorderRadius.circular(AppRadius.card),
+      child: DinixCardDestaque(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             appText(
               qtd == 1 ? '1 assinatura ativa' : '$qtd assinaturas ativas',
-              color: DinixColors.textMuted,
+              color: DinixColors.primary,
+              bold: true,
               fontSize: AppFontSizes.verySmall,
             ),
             appSizedBox(height: AppSpacing.small),
             appText(
               formataMoeda(total),
               bold: true,
-              color: DinixColors.primary,
-              fontSize: AppFontSizes.big,
+              color: CoresDestaque.texto,
+              fontSize: 28,
             ),
             appText(
               'Total mensal',
-              color: DinixColors.textMuted,
+              color: CoresDestaque.apagado,
               fontSize: AppFontSizes.verySmall,
             ),
             if (tipos.isNotEmpty) ...[
               appSizedBox(height: AppSpacing.normal),
-              Divider(color: AppColors.grey800, height: 1),
+              Divider(color: CoresDestaque.divisoria, height: 1),
               appSizedBox(height: AppSpacing.normal),
               ...tipos.map((tipo) {
                 return Padding(
@@ -175,20 +179,24 @@ class _AssinaturasPageState extends State<AssinaturasPage> {
                           color: DinixColors.primary.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(8),
                         ),
-                        child: Icon(tipo.icone, color: DinixColors.primary, size: 16),
+                        child: Icon(
+                          tipo.icone,
+                          color: DinixColors.primary,
+                          size: 16,
+                        ),
                       ),
                       appSizedBox(width: AppSpacing.normal),
                       Expanded(
                         child: appText(
                           tipo.nome,
-                          color: DinixColors.textPrimary,
+                          color: CoresDestaque.texto,
                           fontSize: AppFontSizes.small,
                         ),
                       ),
                       appText(
                         formataMoeda(tipo.valor),
                         bold: true,
-                        color: DinixColors.textPrimary,
+                        color: CoresDestaque.texto,
                         fontSize: AppFontSizes.small,
                       ),
                     ],
@@ -202,7 +210,10 @@ class _AssinaturasPageState extends State<AssinaturasPage> {
     );
   }
 
-  Widget _item(AssinaturaModel item, Map<String, CategoriaModel> categoriasPorId) {
+  Widget _item(
+    AssinaturaModel item,
+    Map<String, CategoriaModel> categoriasPorId,
+  ) {
     final categoria = categoriasPorId[item.idCategoria ?? ''];
     final icone = iconeDaCategoria(categoria, categoriasPorId: categoriasPorId);
 
@@ -262,16 +273,17 @@ class _AssinaturasPageState extends State<AssinaturasPage> {
       body: BlocBuilder<AssinaturasBloc, AssinaturasState>(
         bloc: bloc,
         builder: (context, state) {
-          if (state is AssinaturasLoadingState || state is AssinaturasInitialState) {
+          if (state is AssinaturasLoadingState ||
+              state is AssinaturasInitialState) {
             return appLoadingDinix();
           }
           if (state is AssinaturasErrorState) {
             return appErrorState(
               errorModel: state.errorModel,
-              subtitle: state.errorModel.mensagem ??
+              subtitle:
+                  state.errorModel.mensagem ??
                   'Não foi possível carregar as assinaturas.',
-              onRetry: () =>
-                  bloc.add(AssinaturasLoadEvent(forceRefresh: true)),
+              onRetry: () => bloc.add(AssinaturasLoadEvent(forceRefresh: true)),
             );
           }
           if (state is AssinaturasSuccessState) {
@@ -290,7 +302,8 @@ class _AssinaturasPageState extends State<AssinaturasPage> {
                 onRefresh: atualizar,
                 child: emptyMessage(
                   title: 'Nenhuma assinatura',
-                  subtitle: 'Cadastre Netflix, academia e outros pagamentos recorrentes.',
+                  subtitle:
+                      'Cadastre Netflix, academia e outros pagamentos recorrentes.',
                   icon: Phosphor.stack,
                 ),
               );

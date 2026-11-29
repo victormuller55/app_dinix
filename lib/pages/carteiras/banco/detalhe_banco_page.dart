@@ -1,3 +1,4 @@
+import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/app_config/app_enums.dart';
 import 'package:app_dinix/app_config/bancos_catalogo.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
@@ -19,6 +20,7 @@ import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/banco_icon.dart';
 import 'package:app_dinix/widgets/fade_slide_in.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:muller_package/muller_package.dart'
@@ -72,9 +74,9 @@ class _DetalheBancoPageState extends State<DetalheBancoPage> {
   }
 
   Future<void> _abrir(Widget pagina) async {
-    await Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => pagina),
-    );
+    await Navigator.of(
+      context,
+    ).push(CupertinoPageRoute(builder: (_) => pagina));
     if (mounted) await _carregar();
   }
 
@@ -103,20 +105,20 @@ class _DetalheBancoPageState extends State<DetalheBancoPage> {
     );
   }
 
-  Widget _rotuloValor(String rotulo, double valor) {
+  Widget _rotuloValor(String rotulo, double valor, {bool escuro = false}) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         appText(
           rotulo,
-          color: DinixColors.textMuted,
+          color: escuro ? CoresDestaque.apagado : DinixColors.textMuted,
           fontSize: AppFontSizes.verySmall,
         ),
         appSizedBox(height: 2),
         appText(
           formataMoeda(valor),
           bold: true,
-          color: DinixColors.textPrimary,
+          color: escuro ? CoresDestaque.texto : DinixColors.textPrimary,
           fontSize: AppFontSizes.small,
         ),
       ],
@@ -135,52 +137,68 @@ class _DetalheBancoPageState extends State<DetalheBancoPage> {
   }
 
   Widget _resumoBanco(BancoResumoModel resumo) {
-    return _card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              bancoIcon(
-                banco: _nomeBanco,
-                size: 42,
-                gradient: BancosCatalogo.porNome(_nomeBanco)?.gradiente,
-              ),
-              appSizedBox(width: AppSpacing.normal),
-              Expanded(
-                child: appText(
-                  _nomeBanco,
-                  bold: true,
-                  color: DinixColors.textPrimary,
-                  fontSize: AppFontSizes.normal,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: DinixCardDestaque(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                bancoIcon(
+                  banco: _nomeBanco,
+                  size: 42,
+                  gradient: BancosCatalogo.porNome(_nomeBanco)?.gradiente,
                 ),
+                appSizedBox(width: AppSpacing.normal),
+                Expanded(
+                  child: appText(
+                    _nomeBanco,
+                    bold: true,
+                    color: CoresDestaque.texto,
+                    fontSize: AppFontSizes.normal,
+                  ),
+                ),
+              ],
+            ),
+            appSizedBox(height: AppSpacing.medium),
+            appText(
+              'Valor na conta',
+              color: DinixColors.primary,
+              bold: true,
+              fontSize: AppFontSizes.verySmall,
+            ),
+            appSizedBox(height: 4),
+            appText(
+              formataMoeda(resumo.saldoContas),
+              bold: true,
+              color: CoresDestaque.texto,
+              fontSize: 28,
+            ),
+            appSizedBox(height: 14),
+            _linha(
+              _rotuloValor(
+                'Limite disponível',
+                resumo.limiteDisponivel,
+                escuro: true,
               ),
-            ],
-          ),
-          appSizedBox(height: AppSpacing.medium),
-          appText(
-            'Valor na conta',
-            color: DinixColors.textMuted,
-            fontSize: AppFontSizes.verySmall,
-          ),
-          appSizedBox(height: 4),
-          appText(
-            formataMoeda(resumo.saldoContas),
-            bold: true,
-            color: DinixColors.textPrimary,
-            fontSize: 28,
-          ),
-          appSizedBox(height: 14),
-          _linha(
-            _rotuloValor('Limite disponível', resumo.limiteDisponivel),
-            _rotuloValor('Limite usado', resumo.limiteUsado),
-          ),
-          appSizedBox(height: 10),
-          _linha(
-            _rotuloValor('Investimentos', resumo.valorInvestimentos),
-            _rotuloValor('Empréstimos a pagar', resumo.totalEmprestimos),
-          ),
-        ],
+              _rotuloValor('Limite usado', resumo.limiteUsado, escuro: true),
+            ),
+            appSizedBox(height: 10),
+            _linha(
+              _rotuloValor(
+                'Investimentos',
+                resumo.valorInvestimentos,
+                escuro: true,
+              ),
+              _rotuloValor(
+                'Empréstimos a pagar',
+                resumo.totalEmprestimos,
+                escuro: true,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -405,7 +423,8 @@ class _DetalheBancoPageState extends State<DetalheBancoPage> {
   }
 
   Widget _conteudo(BancoResumoModel resumo) {
-    final cor = corFromHex(resumo.cor) ??
+    final cor =
+        corFromHex(resumo.cor) ??
         BancosCatalogo.porNome(_nomeBanco)?.corColor ??
         DinixColors.primary;
     final idConta = widget.conta.id!;
@@ -431,9 +450,8 @@ class _DetalheBancoPageState extends State<DetalheBancoPage> {
             ...resumo.cartoes.map((c) => _itemCartao(c, cor)),
           _tituloSecao(
             'Investimentos',
-            onAdicionar: () => _abrir(
-              CadastroInvestimentoPage(instituicao: _nomeBanco),
-            ),
+            onAdicionar: () =>
+                _abrir(CadastroInvestimentoPage(instituicao: _nomeBanco)),
           ),
           if (resumo.investimentos.isEmpty)
             _vazio('Nenhum investimento neste banco.')
@@ -441,9 +459,7 @@ class _DetalheBancoPageState extends State<DetalheBancoPage> {
             ...resumo.investimentos.map(_itemInvestimento),
           _tituloSecao(
             'Empréstimos',
-            onAdicionar: () => _abrir(
-              CadastroEmprestimoPage(idConta: idConta),
-            ),
+            onAdicionar: () => _abrir(CadastroEmprestimoPage(idConta: idConta)),
           ),
           if (resumo.emprestimos.isEmpty)
             _vazio('Nenhum empréstimo neste banco.')
@@ -457,7 +473,7 @@ class _DetalheBancoPageState extends State<DetalheBancoPage> {
   @override
   Widget build(BuildContext context) {
     final resumo = _resumo;
-    return scaffold(
+    return dinixScaffold(
       title: _nomeBanco,
       centerTitle: true,
       background: DinixColors.background,
@@ -474,11 +490,11 @@ class _DetalheBancoPageState extends State<DetalheBancoPage> {
       body: _carregando
           ? appLoadingDinix()
           : resumo == null || _erro != null
-              ? appErrorState(
-                  subtitle: 'Não foi possível carregar este banco.',
-                  onRetry: _carregar,
-                )
-              : _conteudo(resumo),
+          ? appErrorState(
+              subtitle: 'Não foi possível carregar este banco.',
+              onRetry: _carregar,
+            )
+          : _conteudo(resumo),
     );
   }
 }

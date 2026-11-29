@@ -14,7 +14,10 @@ class LocaisBloc extends Bloc<LocaisEvent, LocaisState> {
     on<LocaisLoadMoreEvent>(_carregarMais);
   }
 
-  Future<void> _carregar(LocaisLoadEvent event, Emitter<LocaisState> emit) async {
+  Future<void> _carregar(
+    LocaisLoadEvent event,
+    Emitter<LocaisState> emit,
+  ) async {
     final temLista = state is LocaisSuccessState;
 
     final cached = await ListBlocHelpers.readCachedPage(
@@ -23,11 +26,13 @@ class LocaisBloc extends Bloc<LocaisEvent, LocaisState> {
       forceRefresh: event.forceRefresh,
     );
     if (cached != null) {
-      emit(LocaisSuccessState(
-        locais: cached.itens,
-        numPag: cached.numPag,
-        maxPag: cached.maxPag,
-      ));
+      emit(
+        LocaisSuccessState(
+          locais: cached.itens,
+          numPag: cached.numPag,
+          maxPag: cached.maxPag,
+        ),
+      );
       return;
     }
 
@@ -40,29 +45,42 @@ class LocaisBloc extends Bloc<LocaisEvent, LocaisState> {
 
     try {
       final pagina = await listarLocais(forceRefresh: event.forceRefresh);
-      emit(LocaisSuccessState(
-        locais: pagina.itens,
-        numPag: pagina.numPag,
-        maxPag: pagina.maxPag,
-      ));
+      emit(
+        LocaisSuccessState(
+          locais: pagina.itens,
+          numPag: pagina.numPag,
+          maxPag: pagina.maxPag,
+        ),
+      );
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
       emit(LocaisErrorState(errorModel: errorModelFromException(e)));
     }
   }
 
-  Future<void> _carregarMais(LocaisLoadMoreEvent event, Emitter<LocaisState> emit) async {
+  Future<void> _carregarMais(
+    LocaisLoadMoreEvent event,
+    Emitter<LocaisState> emit,
+  ) async {
     final atual = state;
-    if (atual is! LocaisSuccessState || atual.loadingMore || !atual.temProximaPagina) return;
+    if (atual is! LocaisSuccessState ||
+        atual.loadingMore ||
+        !atual.temProximaPagina)
+      return;
     emit(atual.copyWith(loadingMore: true));
     try {
-      final pagina = await listarLocais(forceRefresh: true, pagina: atual.numPag + 1);
-      emit(atual.copyWith(
-        locais: [...atual.locais, ...pagina.itens],
-        numPag: pagina.numPag,
-        maxPag: pagina.maxPag,
-        loadingMore: false,
-      ));
+      final pagina = await listarLocais(
+        forceRefresh: true,
+        pagina: atual.numPag + 1,
+      );
+      emit(
+        atual.copyWith(
+          locais: [...atual.locais, ...pagina.itens],
+          numPag: pagina.numPag,
+          maxPag: pagina.maxPag,
+          loadingMore: false,
+        ),
+      );
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
       emit(atual.copyWith(loadingMore: false));

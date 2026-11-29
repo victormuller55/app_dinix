@@ -8,14 +8,14 @@ class CampoDinix {
   final Widget formulario;
   final TextEditingController controller;
 
-  const CampoDinix({
-    required this.formulario,
-    required this.controller,
-  });
+  const CampoDinix({required this.formulario, required this.controller});
 
   String get value => controller.text;
 }
 
+/// Campo de texto padrão dos formulários do app, no mesmo estilo do login:
+/// caixa branca, borda cinza fina, cantos de 10, texto de dica dentro e
+/// borda laranja só com o campo em foco.
 AppFormField criarCampoDinix({
   required BuildContext context,
   required String hint,
@@ -30,18 +30,10 @@ AppFormField criarCampoDinix({
   bool showKeyboard = true,
   bool? showContent,
 }) {
-  return AppFormField(
+  return _CampoFormDinix(
     context: context,
     hint: hint,
-    icon: Icon(icon, size: 22),
-    iconColor: DinixColors.primary,
-    inputColor: DinixColors.textPrimary,
-    hintColor: DinixColors.textMuted,
-    backgroundColor: DinixColors.surfaceElevated,
-    borderColor: AppColors.grey800,
-    hoverBorderColor: DinixColors.primary,
-    radius: AppRadius.input,
-    textInputType: textInputType ?? TextInputType.text,
+    textInputType: textInputType,
     textInputFormatter: textInputFormatter,
     validator: validator,
     onChange: onChange,
@@ -51,6 +43,165 @@ AppFormField criarCampoDinix({
     showKeyboard: showKeyboard,
     showContent: showContent,
   );
+}
+
+/// Mantém o tipo [AppFormField] (usado em todas as telas), mas troca o
+/// visual do pacote pelo campo do Dinix.
+class _CampoFormDinix extends AppFormField {
+  late final Widget _campo;
+
+  _CampoFormDinix({
+    required super.context,
+    required String hint,
+    TextInputType? textInputType,
+    TextInputFormatter? textInputFormatter,
+    String? Function(String?)? validator,
+    ValueChanged<String>? onChange,
+    int? maxLines,
+    Widget? suffixIcon,
+    VoidCallback? onTap,
+    bool showKeyboard = true,
+    bool? showContent,
+  }) : super(hint: hint) {
+    final foco = FocusNode();
+    if (!showKeyboard) foco.canRequestFocus = false;
+    _campo = CampoTextoDinix(
+      controller: controller,
+      focusNode: foco,
+      hint: hint,
+      textInputType: textInputType,
+      textInputFormatter: textInputFormatter,
+      validator: validator,
+      onChange: onChange,
+      maxLines: maxLines,
+      suffixIcon: suffixIcon,
+      onTap: onTap,
+      senha: showContent != null,
+    );
+  }
+
+  @override
+  Widget get formulario => _campo;
+}
+
+/// Bordas e cores compartilhadas pelos campos do app.
+InputDecoration decoracaoCampoDinix({
+  required String hint,
+  Widget? prefixIcon,
+  Widget? suffixIcon,
+}) {
+  OutlineInputBorder borda(Color cor, {double largura = 1}) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(10),
+      borderSide: BorderSide(color: cor, width: largura),
+    );
+  }
+
+  final normal = borda(DinixColors.border);
+  final ativa = borda(DinixColors.primary, largura: 1.5);
+  return InputDecoration(
+    hintText: hint,
+    filled: true,
+    fillColor: DinixColors.surfaceElevated,
+    isDense: true,
+    prefixIcon: prefixIcon,
+    suffixIcon: suffixIcon,
+    border: normal,
+    enabledBorder: normal,
+    disabledBorder: normal,
+    focusedBorder: ativa,
+    errorBorder: borda(AppColors.red.withValues(alpha: 0.7)),
+    focusedErrorBorder: borda(AppColors.red, largura: 1.5),
+    hintStyle: TextStyle(
+      fontFamily: AppFonts.family,
+      fontSize: AppFontSizes.small,
+      color: DinixColors.textMuted.withValues(alpha: 0.75),
+    ),
+    errorStyle: TextStyle(
+      fontFamily: AppFonts.family,
+      fontSize: 12,
+      color: AppColors.red,
+    ),
+    contentPadding: const EdgeInsets.symmetric(vertical: 15, horizontal: 14),
+  );
+}
+
+class CampoTextoDinix extends StatefulWidget {
+  final TextEditingController controller;
+  final FocusNode focusNode;
+  final String hint;
+  final TextInputType? textInputType;
+  final TextInputFormatter? textInputFormatter;
+  final String? Function(String?)? validator;
+  final ValueChanged<String>? onChange;
+  final int? maxLines;
+  final Widget? suffixIcon;
+  final VoidCallback? onTap;
+  final bool senha;
+
+  const CampoTextoDinix({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.hint,
+    this.textInputType,
+    this.textInputFormatter,
+    this.validator,
+    this.onChange,
+    this.maxLines,
+    this.suffixIcon,
+    this.onTap,
+    this.senha = false,
+  });
+
+  @override
+  State<CampoTextoDinix> createState() => _CampoTextoDinixState();
+}
+
+class _CampoTextoDinixState extends State<CampoTextoDinix> {
+  late bool _oculto = widget.senha;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
+      child: TextFormField(
+        controller: widget.controller,
+        focusNode: widget.focusNode,
+        validator: widget.validator,
+        onChanged: widget.onChange,
+        onTap: widget.onTap,
+        readOnly: widget.onTap != null,
+        obscureText: widget.senha && _oculto,
+        maxLines: widget.senha ? 1 : (widget.maxLines ?? 1),
+        keyboardType: widget.textInputType ?? TextInputType.text,
+        textCapitalization: TextCapitalization.sentences,
+        inputFormatters: widget.textInputFormatter != null
+            ? [widget.textInputFormatter!]
+            : null,
+        onEditingComplete: () => FocusScope.of(context).nextFocus(),
+        cursorColor: DinixColors.primary,
+        style: TextStyle(
+          fontFamily: AppFonts.family,
+          fontSize: AppFontSizes.small,
+          color: DinixColors.textPrimary,
+        ),
+        decoration: decoracaoCampoDinix(
+          hint: widget.hint,
+          suffixIcon: widget.senha
+              ? IconButton(
+                  onPressed: () => setState(() => _oculto = !_oculto),
+                  icon: Icon(
+                    _oculto ? Phosphor.eyeSlash : Phosphor.eye,
+                    size: 20,
+                    color: DinixColors.textMuted,
+                  ),
+                )
+              : widget.suffixIcon,
+        ),
+      ),
+    );
+  }
 }
 
 CampoDinix criarCampoComPrefixoDinix({
@@ -124,67 +275,32 @@ class CampoPrefixoDinix extends StatefulWidget {
 }
 
 class _CampoPrefixoWidgetState extends State<CampoPrefixoDinix> {
-  bool _hover = false;
-
-  OutlineInputBorder _border(Color color, {double width = 1}) {
-    return OutlineInputBorder(
-      borderSide: BorderSide(color: color, width: width),
-      borderRadius: BorderRadius.circular(AppRadius.input),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final normal = _border(AppColors.grey800);
-    final active = _border(DinixColors.primary, width: AppBorder.active);
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: TextFormField(
-          controller: widget.controller,
-          focusNode: widget.focusNode,
-          validator: widget.validator,
-          onChanged: widget.onChange,
-          onTap: widget.onTap,
-          readOnly: widget.onTap != null,
-          maxLines: widget.maxLines ?? 1,
-          keyboardType: widget.textInputType ?? TextInputType.text,
-          inputFormatters: widget.textInputFormatter != null
-              ? [widget.textInputFormatter!]
-              : null,
-          style: TextStyle(
-            fontFamily: AppFonts.family,
-            fontSize: 13,
-            color: DinixColors.textPrimary,
-            letterSpacing: 1,
-          ),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            filled: true,
-            prefixIcon: widget.prefixIcon,
-            suffixIcon: widget.suffixIcon,
-            fillColor: DinixColors.surfaceElevated,
-            contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 25),
-            border: normal,
-            enabledBorder: _hover ? active : normal,
-            focusedBorder: active,
-            errorBorder: _border(AppColors.red, width: AppBorder.active),
-            focusedErrorBorder: _border(AppColors.red, width: AppBorder.active),
-            hintStyle: TextStyle(
-              fontFamily: AppFonts.family,
-              fontSize: 13,
-              color: DinixColors.textMuted,
-              letterSpacing: 1,
-            ),
-            errorStyle: TextStyle(
-              fontFamily: AppFonts.family,
-              fontSize: 13,
-              color: AppColors.red,
-              letterSpacing: 1,
-            ),
-          ),
+      padding: const EdgeInsets.only(top: 12),
+      child: TextFormField(
+        controller: widget.controller,
+        focusNode: widget.focusNode,
+        validator: widget.validator,
+        onChanged: widget.onChange,
+        onTap: widget.onTap,
+        readOnly: widget.onTap != null,
+        maxLines: widget.maxLines ?? 1,
+        keyboardType: widget.textInputType ?? TextInputType.text,
+        inputFormatters: widget.textInputFormatter != null
+            ? [widget.textInputFormatter!]
+            : null,
+        cursorColor: DinixColors.primary,
+        style: TextStyle(
+          fontFamily: AppFonts.family,
+          fontSize: AppFontSizes.small,
+          color: DinixColors.textPrimary,
+        ),
+        decoration: decoracaoCampoDinix(
+          hint: widget.hint,
+          prefixIcon: widget.prefixIcon,
+          suffixIcon: widget.suffixIcon,
         ),
       ),
     );

@@ -45,7 +45,8 @@ class UsuarioModel {
     id = (json['id_usuario'] ?? json['id'])?.toString();
     nome = json['nome']?.toString();
     email = json['email']?.toString();
-    urlFoto = (json['url_foto'] ?? json['foto'] ?? json['photo_url'])?.toString();
+    urlFoto = (json['url_foto'] ?? json['foto'] ?? json['photo_url'])
+        ?.toString();
     if (urlFoto != null && urlFoto!.trim().isEmpty) urlFoto = null;
     ativo = json['ativo'] is bool ? json['ativo'] as bool : null;
     senha = json['senha']?.toString();
@@ -57,18 +58,11 @@ class UsuarioModel {
   }
 
   Map<String, dynamic> toJsonCadastro() {
-    return {
-      'nome': nome ?? '',
-      'email': email ?? '',
-      'senha': senha ?? '',
-    };
+    return {'nome': nome ?? '', 'email': email ?? '', 'senha': senha ?? ''};
   }
 
   Map<String, dynamic> toJsonEntrar() {
-    return {
-      'email': email ?? '',
-      'senha': senha ?? '',
-    };
+    return {'email': email ?? '', 'senha': senha ?? ''};
   }
 
   Map<String, dynamic> toMap() {

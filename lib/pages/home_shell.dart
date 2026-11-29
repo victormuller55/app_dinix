@@ -12,6 +12,7 @@ import 'package:app_dinix/pages/painel/painel_page.dart';
 import 'package:app_dinix/pages/perfil/perfil_page.dart';
 import 'package:app_dinix/pages/receitas/receitas_page.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
+import 'package:app_dinix/widgets/espaco_barra_inferior.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing;
 import 'package:cupertino_native_better/cupertino_native_better.dart';
@@ -143,42 +144,85 @@ class _HomeShellState extends State<HomeShell> {
     setState(() => _currentIndex = index);
   }
 
+  /// Item da barra do Android: ícone com uma pílula laranja clara atrás
+  /// quando selecionado e o nome da aba embaixo.
   Widget _navItemButton({
     required _HomeNavItem item,
     required bool selected,
     required VoidCallback onTap,
   }) {
+    const duracao = Duration(milliseconds: 220);
     return InkWell(
       onTap: onTap,
-      child: Center(
-        child: Icon(
-          selected ? item.iconSelected : item.iconOutlined,
-          color: selected ? DinixColors.appBarIcon : DinixColors.onAppBarMuted,
-          size: 26,
-        ),
+      splashColor: Colors.transparent,
+      highlightColor: Colors.transparent,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          AnimatedContainer(
+            duration: duracao,
+            curve: Curves.easeOutCubic,
+            width: selected ? 56 : 40,
+            height: 30,
+            decoration: BoxDecoration(
+              color: selected
+                  ? DinixColors.primary.withValues(alpha: 0.14)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(15),
+            ),
+            child: Icon(
+              selected ? item.iconSelected : item.iconOutlined,
+              color: selected ? DinixColors.primary : DinixColors.textMuted,
+              size: 22,
+            ),
+          ),
+          const SizedBox(height: 4),
+          AnimatedDefaultTextStyle(
+            duration: duracao,
+            style: TextStyle(
+              fontFamily: AppFonts.family,
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+              color: selected ? DinixColors.textPrimary : DinixColors.textMuted,
+            ),
+            child: Text(
+              item.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
       ),
     );
   }
 
+  /// Barra de abas do Android: branca e reta como a barra de cima, com uma
+  /// linha fina separando do conteúdo.
   Widget _androidBar({
     required List<_HomeNavItem> items,
     required int currentIndex,
   }) {
-    return BottomAppBar(
-      color: DinixColors.primaryDark,
-      elevation: 0,
-      padding: EdgeInsets.zero,
-      height: 64,
-      child: Row(
-        children: List.generate(items.length, (index) {
-          return Expanded(
-            child: _navItemButton(
-              item: items[index],
-              selected: currentIndex == index,
-              onTap: () => _selectTab(index),
-            ),
-          );
-        }),
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: DinixColors.surfaceElevated,
+        border: Border(top: BorderSide(color: DinixColors.border)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 68,
+          child: Row(
+            children: List.generate(items.length, (index) {
+              return Expanded(
+                child: _navItemButton(
+                  item: items[index],
+                  selected: currentIndex == index,
+                  onTap: () => _selectTab(index),
+                ),
+              );
+            }),
+          ),
+        ),
       ),
     );
   }
@@ -210,17 +254,40 @@ class _HomeShellState extends State<HomeShell> {
     final safeIndex = _currentIndex.clamp(0, _items.length - 1);
     final themeGen = DinixThemeScope.maybeOf(context)?.generation ?? 0;
 
-    return IndexedStack(
-      index: safeIndex,
-      children: [
-        for (final item in _items)
-          KeyedSubtree(
-            // Recria a aba ao trocar tema — as pages ficam na mesma instância
-            // e o Flutter não rebuilda widgets idênticos no IndexedStack.
-            key: ValueKey('${item.id}-theme-$themeGen'),
-            child: item.page,
+    return DinixAbaDoMenu(
+      child: IndexedStack(
+        index: safeIndex,
+        children: [
+          for (final item in _items)
+            KeyedSubtree(
+              // Recria a aba ao trocar tema — as pages ficam na mesma instância
+              // e o Flutter não rebuilda widgets idênticos no IndexedStack.
+              key: ValueKey('${item.id}-theme-$themeGen'),
+              child: item.page,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// No iOS a barra flutua sobre as abas: reserva o espaço dela no fim
+  /// das listas e no padding de baixo, para nada ficar atrás do vidro.
+  Widget _bodyComEspacoDaBarra(BuildContext context) {
+    const alturaBarra = 72.0;
+    final media = MediaQuery.of(context);
+    return EspacoBarraInferior(
+      altura: alturaBarra,
+      child: MediaQuery(
+        data: media.copyWith(
+          padding: media.padding.copyWith(
+            bottom: media.padding.bottom + alturaBarra,
           ),
-      ],
+          viewPadding: media.viewPadding.copyWith(
+            bottom: media.viewPadding.bottom + alturaBarra,
+          ),
+        ),
+        child: _body(),
+      ),
     );
   }
 
@@ -237,7 +304,7 @@ class _HomeShellState extends State<HomeShell> {
         body: isIOSPlatform
             ? Stack(
                 children: [
-                  _body(),
+                  _bodyComEspacoDaBarra(context),
                   ValueListenableBuilder<bool>(
                     valueListenable: dinixDrawerAberto,
                     builder: (_, drawerAberto, _) {
@@ -258,10 +325,7 @@ class _HomeShellState extends State<HomeShell> {
             : _body(),
         bottomNavigationBar: isIOSPlatform
             ? null
-            : _androidBar(
-                items: _items,
-                currentIndex: _currentIndex,
-              ),
+            : _androidBar(items: _items, currentIndex: _currentIndex),
       ),
     );
   }

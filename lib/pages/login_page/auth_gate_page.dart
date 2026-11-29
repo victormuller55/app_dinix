@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/pages/home_shell.dart';
 import 'package:app_dinix/pages/login_page/auth_gate_bloc.dart';
 import 'package:app_dinix/pages/login_page/auth_gate_event.dart';
@@ -8,6 +7,7 @@ import 'package:app_dinix/pages/login_page/auth_gate_state.dart';
 import 'package:app_dinix/pages/login_page/biometria_permissao_page.dart';
 import 'package:app_dinix/pages/login_page/entrar_page.dart';
 import 'package:app_dinix/widgets/app_biometria_lock.dart';
+import 'package:app_dinix/widgets/login/auth_layout.dart';
 
 class AuthGatePage extends StatefulWidget {
   const AuthGatePage({super.key});
@@ -60,10 +60,7 @@ class _AuthGatePageState extends State<AuthGatePage> {
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: DinixColors.background,
-      child: _bodyBuilder(),
-    );
+    return ColoredBox(color: kAuthTopoPreto, child: _bodyBuilder());
   }
 
   @override

@@ -35,17 +35,19 @@ class AssinaturaResumoModel {
   });
 
   factory AssinaturaResumoModel.empty() => const AssinaturaResumoModel(
-        totalMensal: 0,
-        totalAnual: 0,
-        proximosPagamentos: [],
-      );
+    totalMensal: 0,
+    totalAnual: 0,
+    proximosPagamentos: [],
+  );
 
   factory AssinaturaResumoModel.fromMap(Map<String, dynamic> json) {
     final proximos = (json['proximos_pagamentos'] as List? ?? [])
         .whereType<Map>()
-        .map((e) => AssinaturaProximoPagamentoModel.fromMap(
-              Map<String, dynamic>.from(e),
-            ))
+        .map(
+          (e) => AssinaturaProximoPagamentoModel.fromMap(
+            Map<String, dynamic>.from(e),
+          ),
+        )
         .toList();
     return AssinaturaResumoModel(
       totalMensal: parseDecimal(json['total_mensal']) ?? 0,

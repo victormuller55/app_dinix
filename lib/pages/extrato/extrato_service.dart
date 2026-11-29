@@ -31,11 +31,7 @@ class ExtratoFiltro {
     );
   }
 
-  factory ExtratoFiltro.mes(
-    int mes,
-    int ano, {
-    bool incluirCredito = false,
-  }) {
+  factory ExtratoFiltro.mes(int mes, int ano, {bool incluirCredito = false}) {
     return ExtratoFiltro(
       modo: ExtratoModoFiltro.mes,
       referencia: DateTime(ano, mes, 1),
@@ -43,10 +39,7 @@ class ExtratoFiltro {
     );
   }
 
-  factory ExtratoFiltro.dia(
-    DateTime dia, {
-    bool incluirCredito = false,
-  }) {
+  factory ExtratoFiltro.dia(DateTime dia, {bool incluirCredito = false}) {
     return ExtratoFiltro(
       modo: ExtratoModoFiltro.dia,
       referencia: DateTime(dia.year, dia.month, dia.day),
@@ -129,15 +122,10 @@ class ExtratoLookups {
   final Map<String, ContaModel> contasPorId;
   final Map<String, CartaoCreditoModel> cartoesPorId;
 
-  const ExtratoLookups({
-    required this.contasPorId,
-    required this.cartoesPorId,
-  });
+  const ExtratoLookups({required this.contasPorId, required this.cartoesPorId});
 
-  factory ExtratoLookups.empty() => const ExtratoLookups(
-        contasPorId: {},
-        cartoesPorId: {},
-      );
+  factory ExtratoLookups.empty() =>
+      const ExtratoLookups(contasPorId: {}, cartoesPorId: {});
 }
 
 Future<ExtratoLookups> carregarLookupsExtrato() async {
@@ -174,10 +162,7 @@ Future<PaginacaoModel<TransacaoModel>> listarExtrato({
   return PaginacaoModel.fromMap(map, TransacaoModel.fromMap);
 }
 
-String origemTransacao(
-  TransacaoModel t,
-  ExtratoLookups lookups,
-) {
+String origemTransacao(TransacaoModel t, ExtratoLookups lookups) {
   final idCartao = t.idCartaoCredito;
   if (idCartao != null && idCartao.isNotEmpty) {
     final cartao = lookups.cartoesPorId[idCartao];

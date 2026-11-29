@@ -20,7 +20,10 @@ Future<AppResponse> getGastosMensaisPendentes(String dataIso) {
 }
 
 Future<AppResponse> postGastoMensal(Map<String, dynamic> body) {
-  return postJson(endpoint: AppEndpoints.endpointDespesasRecorrentes, body: body);
+  return postJson(
+    endpoint: AppEndpoints.endpointDespesasRecorrentes,
+    body: body,
+  );
 }
 
 Future<AppResponse> putGastoMensal(String id, Map<String, dynamic> body) {
@@ -31,7 +34,9 @@ Future<AppResponse> putGastoMensal(String id, Map<String, dynamic> body) {
 }
 
 Future<void> deleteGastoMensal(String id) {
-  return deleteJson(endpoint: AppEndpoints.endpointDespesasRecorrentesPorId(id));
+  return deleteJson(
+    endpoint: AppEndpoints.endpointDespesasRecorrentesPorId(id),
+  );
 }
 
 Future<AppResponse> pagarGastoMensal(
@@ -43,9 +48,7 @@ Future<AppResponse> pagarGastoMensal(
 }) {
   return postJson(
     endpoint: AppEndpoints.endpointDespesasRecorrentesPagar(id),
-    parameters: {
-      if (dataIso != null && dataIso.isNotEmpty) 'data': dataIso,
-    },
+    parameters: {if (dataIso != null && dataIso.isNotEmpty) 'data': dataIso},
     body: {
       'forma_pagamento': formaPagamento,
       'id_conta': idConta,

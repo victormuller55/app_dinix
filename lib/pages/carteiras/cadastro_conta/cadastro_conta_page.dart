@@ -49,10 +49,7 @@ class _CadastroContaPageState extends State<CadastroContaPage> {
     final catalogo = BancosCatalogo.porNome(nome);
     if (catalogo != null) return catalogo;
     if (nome == null || nome.trim().isEmpty) return null;
-    return BancoOpcao(
-      nome: nome.trim(),
-      cor: widget.conta?.cor ?? '#FF9800',
-    );
+    return BancoOpcao(nome: nome.trim(), cor: widget.conta?.cor ?? '#FF9800');
   }
 
   void _preencher() {
@@ -174,7 +171,8 @@ class _CadastroContaPageState extends State<CadastroContaPage> {
         tituloRevisao: _isEdit ? 'Dados da conta' : 'Está tudo certo?',
         tituloSalvar: _isEdit ? AppStrings.salvar : 'Cadastrar',
         onSalvar: _salvarCadastro,
-        salvando: state is CadastroContaLoadingState ||
+        salvando:
+            state is CadastroContaLoadingState ||
             state is CadastroContaSuccessState ||
             state is CadastroContaDeletedState,
         tituloExcluir: 'Remover',

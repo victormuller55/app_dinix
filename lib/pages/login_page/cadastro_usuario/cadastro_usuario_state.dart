@@ -10,20 +10,20 @@ abstract class CadastroUsuarioState {
 
 class CadastroUsuarioInitialState extends CadastroUsuarioState {
   CadastroUsuarioInitialState()
-      : super(usuarioModel: UsuarioModel.empty(), errorModel: ErrorModel.empty());
+    : super(usuarioModel: UsuarioModel.empty(), errorModel: ErrorModel.empty());
 }
 
 class CadastroUsuarioLoadingState extends CadastroUsuarioState {
   CadastroUsuarioLoadingState()
-      : super(usuarioModel: UsuarioModel.empty(), errorModel: ErrorModel.empty());
+    : super(usuarioModel: UsuarioModel.empty(), errorModel: ErrorModel.empty());
 }
 
 class CadastroUsuarioSuccessState extends CadastroUsuarioState {
   CadastroUsuarioSuccessState({required super.usuarioModel})
-      : super(errorModel: ErrorModel.empty());
+    : super(errorModel: ErrorModel.empty());
 }
 
 class CadastroUsuarioErrorState extends CadastroUsuarioState {
   CadastroUsuarioErrorState({required super.errorModel})
-      : super(usuarioModel: UsuarioModel.empty());
+    : super(usuarioModel: UsuarioModel.empty());
 }

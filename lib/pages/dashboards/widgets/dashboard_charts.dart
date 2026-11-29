@@ -32,15 +32,15 @@ const _mesesCurtos = [
 ];
 
 List<Color> get _coresCategoria => [
-      DinixColors.primary,
-      const Color(0xFF42A5F5),
-      const Color(0xFFAB47BC),
-      const Color(0xFF26A69A),
-      const Color(0xFFEF5350),
-      const Color(0xFFFFCA28),
-      const Color(0xFF8D6E63),
-      const Color(0xFF78909C),
-    ];
+  DinixColors.primary,
+  const Color(0xFF42A5F5),
+  const Color(0xFFAB47BC),
+  const Color(0xFF26A69A),
+  const Color(0xFFEF5350),
+  const Color(0xFFFFCA28),
+  const Color(0xFF8D6E63),
+  const Color(0xFF78909C),
+];
 
 class ChartEmptyHint extends StatelessWidget {
   final String message;
@@ -81,11 +81,7 @@ class ChartLegendDot extends StatelessWidget {
         ),
         appSizedBox(width: 6),
         Flexible(
-          child: appText(
-            label,
-            color: DinixColors.textMuted,
-            fontSize: 11,
-          ),
+          child: appText(label, color: DinixColors.textMuted, fontSize: 11),
         ),
       ],
     );
@@ -139,17 +135,17 @@ class GraficoReceitasDespesas extends StatelessWidget {
                 show: true,
                 drawVerticalLine: false,
                 horizontalInterval: maxY / 4,
-                getDrawingHorizontalLine: (_) => FlLine(
-                  color: AppColors.grey800,
-                  strokeWidth: 1,
-                ),
+                getDrawingHorizontalLine: (_) =>
+                    FlLine(color: DinixColors.border, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
-                topTitles:
-                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles:
-                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
@@ -312,8 +308,9 @@ class GraficoUsoCartoes extends StatelessWidget {
       return const ChartEmptyHint('Cadastre cartões para ver o uso do limite.');
     }
 
-    final maxLimite =
-        itens.map((c) => c.limite ?? 0).fold<double>(0, (a, b) => a > b ? a : b);
+    final maxLimite = itens
+        .map((c) => c.limite ?? 0)
+        .fold<double>(0, (a, b) => a > b ? a : b);
     if (maxLimite <= 0) {
       return const ChartEmptyHint('Sem limite cadastrado nos cartões.');
     }
@@ -321,66 +318,69 @@ class GraficoUsoCartoes extends StatelessWidget {
     return Column(
       children: [
         for (final cartao in itens.take(6)) ...[
-          Builder(builder: (_) {
-            final limite = cartao.limite ?? 0;
-            final usado = cartao.limiteUsado ?? 0;
-            final pct = limite <= 0 ? 0.0 : (usado / limite).clamp(0.0, 1.0);
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: appText(
-                          cartao.nome ?? 'Cartão',
-                          color: DinixColors.textPrimary,
+          Builder(
+            builder: (_) {
+              final limite = cartao.limite ?? 0;
+              final usado = cartao.limiteUsado ?? 0;
+              final pct = limite <= 0 ? 0.0 : (usado / limite).clamp(0.0, 1.0);
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: appText(
+                            cartao.nome ?? 'Cartão',
+                            color: DinixColors.textPrimary,
+                            fontSize: 11,
+                          ),
+                        ),
+                        appText(
+                          '${(pct * 100).round()}%',
+                          color: DinixColors.textMuted,
                           fontSize: 11,
                         ),
-                      ),
-                      appText(
-                        '${(pct * 100).round()}%',
-                        color: DinixColors.textMuted,
-                        fontSize: 11,
-                      ),
-                    ],
-                  ),
-                  appSizedBox(height: 4),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: SizedBox(
-                      height: 10,
-                      child: Stack(
-                        children: [
-                          Container(color: AppColors.grey800),
-                          FractionallySizedBox(
-                            widthFactor: (limite / maxLimite).clamp(0.0, 1.0),
-                            child: Stack(
-                              children: [
-                                Container(
-                                  color: DinixColors.primary
-                                      .withValues(alpha: 0.22),
-                                ),
-                                FractionallySizedBox(
-                                  widthFactor: pct,
-                                  child: Container(
-                                    color: pct > 0.85
-                                        ? _corDespesa
-                                        : DinixColors.primary,
+                      ],
+                    ),
+                    appSizedBox(height: 4),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: SizedBox(
+                        height: 10,
+                        child: Stack(
+                          children: [
+                            Container(color: DinixColors.border),
+                            FractionallySizedBox(
+                              widthFactor: (limite / maxLimite).clamp(0.0, 1.0),
+                              child: Stack(
+                                children: [
+                                  Container(
+                                    color: DinixColors.primary.withValues(
+                                      alpha: 0.22,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  FractionallySizedBox(
+                                    widthFactor: pct,
+                                    child: Container(
+                                      color: pct > 0.85
+                                          ? _corDespesa
+                                          : DinixColors.primary,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            );
-          }),
+                  ],
+                ),
+              );
+            },
+          ),
         ],
       ],
     );
@@ -492,17 +492,17 @@ class GraficoEvolucaoPatrimonio extends StatelessWidget {
           gridData: FlGridData(
             show: true,
             drawVerticalLine: false,
-            getDrawingHorizontalLine: (_) => FlLine(
-              color: AppColors.grey800,
-              strokeWidth: 1,
-            ),
+            getDrawingHorizontalLine: (_) =>
+                FlLine(color: DinixColors.border, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
-            topTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles:
-                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
+            rightTitles: const AxisTitles(
+              sideTitles: SideTitles(showTitles: false),
+            ),
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
@@ -557,10 +557,10 @@ class GraficoEvolucaoPatrimonio extends StatelessWidget {
                 show: true,
                 getDotPainter: (spot, percent, bar, index) =>
                     FlDotCirclePainter(
-                  radius: 3.5,
-                  color: DinixColors.primary,
-                  strokeWidth: 0,
-                ),
+                      radius: 3.5,
+                      color: DinixColors.primary,
+                      strokeWidth: 0,
+                    ),
               ),
               belowBarData: BarAreaData(
                 show: true,
@@ -620,17 +620,17 @@ class GraficoPrevisao extends StatelessWidget {
               gridData: FlGridData(
                 show: true,
                 drawVerticalLine: false,
-                getDrawingHorizontalLine: (_) => FlLine(
-                  color: AppColors.grey800,
-                  strokeWidth: 1,
-                ),
+                getDrawingHorizontalLine: (_) =>
+                    FlLine(color: DinixColors.border, strokeWidth: 1),
               ),
               borderData: FlBorderData(show: false),
               titlesData: FlTitlesData(
-                topTitles:
-                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                rightTitles:
-                    const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                topTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
+                rightTitles: const AxisTitles(
+                  sideTitles: SideTitles(showTitles: false),
+                ),
                 leftTitles: AxisTitles(
                   sideTitles: SideTitles(
                     showTitles: true,
@@ -708,8 +708,9 @@ class GraficoAssinaturasProximas extends StatelessWidget {
     if (itens.isEmpty) {
       return const ChartEmptyHint('Nenhum pagamento de assinatura próximo.');
     }
-    final maxV =
-        itens.map((e) => e.valor).fold<double>(0, (a, b) => a > b ? a : b);
+    final maxV = itens
+        .map((e) => e.valor)
+        .fold<double>(0, (a, b) => a > b ? a : b);
 
     return Column(
       children: [
@@ -743,7 +744,7 @@ class GraficoAssinaturasProximas extends StatelessWidget {
                     value: maxV <= 0 ? 0 : (item.valor / maxV).clamp(0.0, 1.0),
                     minHeight: 8,
                     color: _corDespesa,
-                    backgroundColor: AppColors.grey800,
+                    backgroundColor: DinixColors.border,
                   ),
                 ),
               ],

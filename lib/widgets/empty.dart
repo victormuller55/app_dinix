@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:muller_package/muller_package.dart' hide AppRadius, AppFontSizes, AppSpacing;
+import 'package:muller_package/muller_package.dart'
+    hide AppRadius, AppFontSizes, AppSpacing;
 import 'package:app_dinix/app_config/const/app_consts.dart';
 
 Widget emptyMessage({

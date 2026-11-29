@@ -5,7 +5,8 @@ import 'package:app_dinix/pages/assinaturas/cadastro_assinatura/cadastro_assinat
 import 'package:app_dinix/pages/assinaturas/cadastro_assinatura/cadastro_assinatura_service.dart';
 import 'package:app_dinix/pages/assinaturas/cadastro_assinatura/cadastro_assinatura_state.dart';
 
-class CadastroAssinaturaBloc extends Bloc<CadastroAssinaturaEvent, CadastroAssinaturaState> {
+class CadastroAssinaturaBloc
+    extends Bloc<CadastroAssinaturaEvent, CadastroAssinaturaState> {
   CadastroAssinaturaBloc() : super(CadastroAssinaturaInitialState()) {
     on<CadastroAssinaturaLoadEvent>(_carregar);
     on<CadastroAssinaturaSaveEvent>(_salvar);
@@ -18,10 +19,16 @@ class CadastroAssinaturaBloc extends Bloc<CadastroAssinaturaEvent, CadastroAssin
   ) async {
     emit(CadastroAssinaturaLoadingState());
     try {
-      emit(CadastroAssinaturaReadyState(lookups: await carregarLookupsAssinatura()));
+      emit(
+        CadastroAssinaturaReadyState(
+          lookups: await carregarLookupsAssinatura(),
+        ),
+      );
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
-      emit(CadastroAssinaturaErrorState(errorModel: errorModelFromException(e)));
+      emit(
+        CadastroAssinaturaErrorState(errorModel: errorModelFromException(e)),
+      );
     }
   }
 
@@ -35,7 +42,9 @@ class CadastroAssinaturaBloc extends Bloc<CadastroAssinaturaEvent, CadastroAssin
       emit(CadastroAssinaturaSuccessState());
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
-      emit(CadastroAssinaturaErrorState(errorModel: errorModelFromException(e)));
+      emit(
+        CadastroAssinaturaErrorState(errorModel: errorModelFromException(e)),
+      );
     }
   }
 
@@ -49,7 +58,9 @@ class CadastroAssinaturaBloc extends Bloc<CadastroAssinaturaEvent, CadastroAssin
       emit(CadastroAssinaturaDeletedState());
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
-      emit(CadastroAssinaturaErrorState(errorModel: errorModelFromException(e)));
+      emit(
+        CadastroAssinaturaErrorState(errorModel: errorModelFromException(e)),
+      );
     }
   }
 }

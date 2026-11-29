@@ -5,7 +5,8 @@ import 'package:app_dinix/pages/receitas/cadastro_receita/cadastro_receita_servi
 import 'package:app_dinix/pages/receitas/cadastro_receita/cadastro_receita_state.dart';
 import 'package:bloc/bloc.dart';
 
-class CadastroReceitaBloc extends Bloc<CadastroReceitaEvent, CadastroReceitaState> {
+class CadastroReceitaBloc
+    extends Bloc<CadastroReceitaEvent, CadastroReceitaState> {
   CadastroReceitaBloc() : super(CadastroReceitaInitialState()) {
     on<CadastroReceitaLoadEvent>(_carregar);
     on<CadastroReceitaSaveEvent>(_salvar);

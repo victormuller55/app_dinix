@@ -34,8 +34,10 @@ Future<List<RecebimentoMensalModel>> listarRecebimentosMensaisPendentes(
   final decoded = jsonDecode(response.body);
   if (decoded is! List) return [];
   return decoded
-      .map((e) =>
-          RecebimentoMensalModel.fromMap(Map<String, dynamic>.from(e as Map)))
+      .map(
+        (e) =>
+            RecebimentoMensalModel.fromMap(Map<String, dynamic>.from(e as Map)),
+      )
       .toList();
 }
 

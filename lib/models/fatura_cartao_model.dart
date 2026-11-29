@@ -68,17 +68,11 @@ class FaturaCartaoModel {
   }
 
   Map<String, dynamic> toJsonCadastro() {
-    return {
-      'ano': ano,
-      'mes': mes,
-      'valor': (valor ?? 0).toStringAsFixed(2),
-    };
+    return {'ano': ano, 'mes': mes, 'valor': (valor ?? 0).toStringAsFixed(2)};
   }
 
   Map<String, dynamic> toJsonValor() {
-    return {
-      'valor': (valor ?? 0).toStringAsFixed(2),
-    };
+    return {'valor': (valor ?? 0).toStringAsFixed(2)};
   }
 
   static int? _asInt(dynamic value) {

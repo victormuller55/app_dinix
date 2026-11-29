@@ -1,4 +1,3 @@
-import 'package:app_dinix/app_config/app_theme.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/fechar_teclado.dart';
 import 'package:app_dinix/function/form_validation.dart';
@@ -7,13 +6,11 @@ import 'package:app_dinix/function/validators.dart';
 import 'package:app_dinix/pages/login_page/cadastro_fluxo/steps/passo_codigo_conteudo.dart';
 import 'package:app_dinix/pages/login_page/cadastro_fluxo/verificacao_email_service.dart';
 import 'package:app_dinix/pages/login_page/esqueci_senha/esqueci_senha_service.dart';
-import 'package:app_dinix/widgets/app_elevated_button.dart';
 import 'package:app_dinix/widgets/app_loading.dart';
+import 'package:app_dinix/widgets/login/auth_layout.dart';
 import 'package:app_dinix/widgets/login/login_form_field.dart';
+import 'package:app_dinix/widgets/login/requisitos_campo.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:muller_package/muller_package.dart'
-    hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
 
 enum _PassoEsqueciSenha { email, codigo, novaSenha }
 
@@ -40,21 +37,23 @@ class _EsqueciSenhaPageState extends State<EsqueciSenhaPage> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setSystemUIOverlayStyle(kAppSystemUiOverlay);
     _emailForm = LoginFormField(
-      hint: AppStrings.digiteSeuEmail,
+      hint: 'E-mail',
+      claro: true,
       icon: Phosphor.envelope,
       validator: validateEmail,
       textInputAction: TextInputAction.done,
     );
     _senhaForm = LoginFormField(
       hint: 'Nova senha',
+      claro: true,
       icon: Phosphor.lock,
       obscureText: true,
       validator: validateSenhaCadastro,
     );
     _confirmarForm = LoginFormField(
       hint: 'Confirmar nova senha',
+      claro: true,
       icon: Phosphor.lockSimple,
       obscureText: true,
       textInputAction: TextInputAction.done,
@@ -63,23 +62,25 @@ class _EsqueciSenhaPageState extends State<EsqueciSenhaPage> {
   }
 
   String get _titulo => switch (_passo) {
-        _PassoEsqueciSenha.email => 'Esqueci minha senha',
-        _PassoEsqueciSenha.codigo => 'Código de verificação',
-        _PassoEsqueciSenha.novaSenha => 'Nova senha',
-      };
+    _PassoEsqueciSenha.email => 'Esqueci minha senha',
+    _PassoEsqueciSenha.codigo => 'Código de verificação',
+    _PassoEsqueciSenha.novaSenha => 'Nova senha',
+  };
 
   String get _subtitulo => switch (_passo) {
-        _PassoEsqueciSenha.email =>
-          'Informe o e-mail da sua conta. Enviaremos um código para redefinir a senha.',
-        _PassoEsqueciSenha.codigo => 'Digite o código de 6 dígitos enviado para o e-mail.',
-        _PassoEsqueciSenha.novaSenha => 'Escolha uma nova senha com no mínimo 8 caracteres.',
-      };
+    _PassoEsqueciSenha.email =>
+      'Informe o e-mail da sua conta. Enviaremos um código para redefinir a senha.',
+    _PassoEsqueciSenha.codigo =>
+      'Digite o código de 6 dígitos enviado para o e-mail.',
+    _PassoEsqueciSenha.novaSenha =>
+      'Crie uma senha segura seguindo as regras abaixo.',
+  };
 
   String get _botao => switch (_passo) {
-        _PassoEsqueciSenha.email => 'Enviar código',
-        _PassoEsqueciSenha.codigo => 'Continuar',
-        _PassoEsqueciSenha.novaSenha => 'Redefinir senha',
-      };
+    _PassoEsqueciSenha.email => 'Enviar código',
+    _PassoEsqueciSenha.codigo => 'Continuar',
+    _PassoEsqueciSenha.novaSenha => 'Redefinir senha',
+  };
 
   void _voltar() {
     if (_passo == _PassoEsqueciSenha.email) {
@@ -181,95 +182,75 @@ class _EsqueciSenhaPageState extends State<EsqueciSenhaPage> {
   Widget _conteudo() {
     return switch (_passo) {
       _PassoEsqueciSenha.email => Form(
-          key: _formEmail,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: _emailForm.formulario,
+        key: _formEmail,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Column(
+          children: [
+            _emailForm.formulario,
+            RequisitosCampo(
+              listenable: _emailForm.controller,
+              requisitos: RequisitosPadrao.email(_emailForm.controller),
+            ),
+          ],
         ),
+      ),
       _PassoEsqueciSenha.codigo => PassoCodigoConteudo(
-          email: _email,
-          valorInicial: _codigo,
-          onChanged: (value) => _codigo = value,
-          onReenviar: () => _enviarCodigo(reenvio: true),
-        ),
+        email: _email,
+        valorInicial: _codigo,
+        onChanged: (value) => _codigo = value,
+        onReenviar: () => _enviarCodigo(reenvio: true),
+      ),
       _PassoEsqueciSenha.novaSenha => Form(
-          key: _formSenha,
-          autovalidateMode: AutovalidateMode.onUserInteraction,
-          child: Column(
-            children: [
-              _senhaForm.formulario,
-              _confirmarForm.formulario,
-            ],
-          ),
+        key: _formSenha,
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+        child: Column(
+          children: [
+            _senhaForm.formulario,
+            _confirmarForm.formulario,
+            RequisitosCampo(
+              listenable: Listenable.merge([
+                _senhaForm.controller,
+                _confirmarForm.controller,
+              ]),
+              requisitos: [
+                ...RequisitosPadrao.senha(_senhaForm.controller),
+                ...RequisitosPadrao.confirmacao(
+                  _senhaForm.controller,
+                  _confirmarForm.controller,
+                ),
+              ],
+            ),
+          ],
         ),
+      ),
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: kAppSystemUiOverlay,
-      child: Scaffold(
-        backgroundColor: DinixColors.background,
-        appBar: AppBar(
-          backgroundColor: DinixColors.appBar,
-          elevation: 0,
-          leading: IconButton(
-            onPressed: _voltar,
-            icon: Icon(Phosphor.arrowLeft, color: DinixColors.onAppBar),
-          ),
-          title: appText(
-            'Recuperar senha',
-            color: DinixColors.onAppBar,
-            fontSize: AppFontSizes.small,
-            bold: true,
-          ),
-          centerTitle: true,
-        ),
-        body: SafeArea(
-          child: _carregando
-              ? appLoadingDinix()
-              : LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 40),
-                      physics: const BouncingScrollPhysics(),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight - 48,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            appText(
-                              _titulo,
-                              bold: true,
-                              color: DinixColors.textPrimary,
-                              fontSize: AppFontSizes.medium,
-                              textAlign: TextAlign.center,
-                            ),
-                            appSizedBox(height: AppSpacing.small),
-                            appText(
-                              _subtitulo,
-                              color: DinixColors.textMuted,
-                              fontSize: AppFontSizes.verySmall,
-                              textAlign: TextAlign.center,
-                            ),
-                            appSizedBox(height: AppSpacing.medium),
-                            _conteudo(),
-                            appSizedBox(height: AppSpacing.medium),
-                            appElevatedButtonDinix(
-                              title: _botao,
-                              onTap: _continuar,
-                              height: 52,
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-        ),
+    return PopScope(
+      canPop: _passo == _PassoEsqueciSenha.email,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu) _voltar();
+      },
+      child: AuthTelaEtapas(
+        onVoltar: _voltar,
+        titulo: _titulo,
+        subtitulo: _subtitulo,
+        etapaAtual: _PassoEsqueciSenha.values.indexOf(_passo),
+        totalEtapas: _PassoEsqueciSenha.values.length,
+        corpo: _carregando
+            ? appLoadingDinix()
+            : SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+                physics: const BouncingScrollPhysics(),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                child: _conteudo(),
+              ),
+        rodape: _carregando
+            ? null
+            : AuthBotaoDegrade(titulo: _botao, onTap: _continuar),
       ),
     );
   }

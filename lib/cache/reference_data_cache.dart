@@ -25,17 +25,25 @@ class ReferenceDataCache {
 
     try {
       final decoded = jsonDecode(raw) as List;
-      return decoded.map((item) => Map<String, dynamic>.from(item as Map)).toList();
+      return decoded
+          .map((item) => Map<String, dynamic>.from(item as Map))
+          .toList();
     } catch (_) {
       await invalidate(key);
       return null;
     }
   }
 
-  static Future<void> setJsonList(String key, List<Map<String, dynamic>> data) async {
+  static Future<void> setJsonList(
+    String key,
+    List<Map<String, dynamic>> data,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('$_prefix$key', jsonEncode(data));
-    await prefs.setInt('$_prefix$key$_tsSuffix', DateTime.now().millisecondsSinceEpoch);
+    await prefs.setInt(
+      '$_prefix$key$_tsSuffix',
+      DateTime.now().millisecondsSinceEpoch,
+    );
   }
 
   static Future<void> invalidate(String key) async {

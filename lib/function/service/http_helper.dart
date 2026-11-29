@@ -53,7 +53,8 @@ Future<http.Response> _request({
     var retries = 0;
 
     while (response.statusCode == 429 && retries < _maxRateLimitRetries) {
-      final retryAfter = int.tryParse(response.headers['retry-after'] ?? '') ?? 1;
+      final retryAfter =
+          int.tryParse(response.headers['retry-after'] ?? '') ?? 1;
       final waitSeconds = retryAfter.clamp(1, _maxRetryAfterSeconds);
       await Future.delayed(Duration(seconds: waitSeconds));
       response = await run();
@@ -101,7 +102,10 @@ Future<AppResponse> postJson({
     body: encodedBody,
     call: () => http.post(uri, headers: headers, body: encodedBody),
   );
-  return AppResponse(statusCode: response.statusCode, body: utf8.decode(response.bodyBytes));
+  return AppResponse(
+    statusCode: response.statusCode,
+    body: utf8.decode(response.bodyBytes),
+  );
 }
 
 Future<AppResponse> putJson({
@@ -118,7 +122,10 @@ Future<AppResponse> putJson({
     body: encodedBody,
     call: () => http.put(uri, headers: headers, body: encodedBody),
   );
-  return AppResponse(statusCode: response.statusCode, body: utf8.decode(response.bodyBytes));
+  return AppResponse(
+    statusCode: response.statusCode,
+    body: utf8.decode(response.bodyBytes),
+  );
 }
 
 Future<AppResponse> getJson({
@@ -169,7 +176,10 @@ Future<AppResponse> patchJson({
     body: encodedBody,
     call: () => http.patch(uri, headers: headers, body: encodedBody),
   );
-  return AppResponse(statusCode: response.statusCode, body: utf8.decode(response.bodyBytes));
+  return AppResponse(
+    statusCode: response.statusCode,
+    body: utf8.decode(response.bodyBytes),
+  );
 }
 
 Future<void> deleteJson({
@@ -302,10 +312,7 @@ Future<AppResponse> postMultipartFiles({
   final response = await _request(
     method: 'POST',
     uri: uri,
-    body: {
-      'field': fieldName,
-      'files': files.map((f) => f.name).toList(),
-    },
+    body: {'field': fieldName, 'files': files.map((f) => f.name).toList()},
     call: send,
   );
   return AppResponse(
@@ -354,10 +361,7 @@ Future<AppResponse> _sendMultipart({
   final response = await _request(
     method: method,
     uri: uri,
-    body: {
-      'dados': dados,
-      if (foto != null) 'foto': foto.name,
-    },
+    body: {'dados': dados, if (foto != null) 'foto': foto.name},
     call: send,
   );
   return AppResponse(

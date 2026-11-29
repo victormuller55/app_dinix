@@ -149,10 +149,7 @@ Widget _animatedElevatedButton({
     decoration: BoxDecoration(
       color: colors.backgroundColor,
       borderRadius: BorderRadius.circular(borderRadius),
-      border: Border.all(
-        color: colors.borderColor,
-        width: colors.borderWidth,
-      ),
+      border: Border.all(color: colors.borderColor, width: colors.borderWidth),
     ),
     child: enableEffects
         ? Material(
@@ -171,8 +168,13 @@ Widget _animatedElevatedButton({
   );
 }
 
-({Color backgroundColor, Color textColor, Color borderColor, double borderWidth})
-    _resolveElevatedButtonColors({
+({
+  Color backgroundColor,
+  Color textColor,
+  Color borderColor,
+  double borderWidth,
+})
+_resolveElevatedButtonColors({
   required bool primary,
   required bool isOutline,
   required bool hover,
@@ -188,8 +190,9 @@ Widget _animatedElevatedButton({
     }
 
     return (
-      backgroundColor:
-          hover ? Color.lerp(DinixColors.primary, Colors.white, 0.22)! : DinixColors.primary,
+      backgroundColor: hover
+          ? Color.lerp(DinixColors.primary, Colors.white, 0.22)!
+          : DinixColors.primary,
       textColor: DinixColors.onPrimary,
       borderColor: DinixColors.primary,
       borderWidth: 0,
@@ -200,7 +203,7 @@ Widget _animatedElevatedButton({
     return (
       backgroundColor: Colors.transparent,
       textColor: DinixColors.textPrimary,
-      borderColor: AppColors.grey700,
+      borderColor: DinixColors.border,
       borderWidth: AppBorder.thin,
     );
   }
@@ -208,7 +211,7 @@ Widget _animatedElevatedButton({
   return (
     backgroundColor: DinixColors.surfaceElevated,
     textColor: DinixColors.textPrimary,
-    borderColor: AppColors.grey800,
+    borderColor: DinixColors.border,
     borderWidth: AppBorder.thin,
   );
 }

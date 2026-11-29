@@ -26,7 +26,9 @@ class CategoriaModel {
     icone = json['icone']?.toString();
     tipo = json['tipo']?.toString();
     idCategoriaPai = json['id_categoria_pai']?.toString();
-    padraoSistema = json['padrao_sistema'] is bool ? json['padrao_sistema'] as bool : null;
+    padraoSistema = json['padrao_sistema'] is bool
+        ? json['padrao_sistema'] as bool
+        : null;
   }
 
   Map<String, dynamic> toMap() {

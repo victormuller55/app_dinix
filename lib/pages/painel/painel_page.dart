@@ -9,13 +9,13 @@ import 'package:app_dinix/pages/painel/painel_bloc.dart';
 import 'package:app_dinix/pages/painel/painel_event.dart';
 import 'package:app_dinix/pages/painel/painel_state.dart';
 import 'package:app_dinix/pages/receitas/receitas_page.dart';
-import 'package:app_dinix/widgets/app_elevated_button.dart';
 import 'package:app_dinix/widgets/app_error_state.dart';
 import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/banco_icon.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/fade_slide_in.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/login/auth_layout.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -37,6 +37,24 @@ const _meses = [
   'Novembro',
   'Dezembro',
 ];
+
+const _corReceita = Color(0xFF4CAF50);
+const _corDespesa = Color(0xFFEF5350);
+const _corAlerta = Color(0xFFFFB300);
+
+/// Verde até metade do limite, amarelo até 80% e vermelho acima disso.
+Color _corUsoLimite(double fracao) {
+  if (fracao >= 0.8) return _corDespesa;
+  if (fracao >= 0.5) return _corAlerta;
+  return _corReceita;
+}
+
+String _percentual(double fracao) {
+  final valor = (fracao * 100).clamp(0.0, 999.0);
+  return valor == valor.roundToDouble()
+      ? '${valor.toStringAsFixed(0)}%'
+      : '${valor.toStringAsFixed(1).replaceAll('.', ',')}%';
+}
 
 class PainelPage extends StatefulWidget {
   const PainelPage({super.key});
@@ -60,20 +78,21 @@ class _PainelPageState extends State<PainelPage> {
     return '$mes/$ano';
   }
 
+  Widget _animado(Widget child) =>
+      FadeSlideIn(index: _cardAnimIndex++, child: child);
+
   Widget _card({
     required Widget child,
     EdgeInsetsGeometry? padding,
     VoidCallback? onTap,
   }) {
-    final index = _cardAnimIndex++;
-    return FadeSlideIn(
-      index: index,
-      child: Material(
+    return _animado(
+      Material(
         color: DinixColors.surfaceElevated,
         borderRadius: BorderRadius.circular(AppRadius.card),
+        clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.card),
           child: Padding(
             padding: padding ?? const EdgeInsets.all(16),
             child: child,
@@ -83,170 +102,319 @@ class _PainelPageState extends State<PainelPage> {
     );
   }
 
-  Widget _saldoContas(double saldo) {
-    return _card(
-      child: Column(
-        children: [
-          appText(
-            'Saldo em contas',
-            color: DinixColors.textMuted,
-            fontSize: AppFontSizes.verySmall,
-          ),
-          appSizedBox(height: 8),
-          appText(
-            formataMoeda(saldo),
-            bold: true,
-            color: DinixColors.textPrimary,
-            fontSize: 32,
-          ),
-        ],
+  Widget _iconeRedondo(IconData icone, Color cor, {double size = 34}) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: cor.withValues(alpha: 0.15),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icone, color: cor, size: size * 0.52),
+    );
+  }
+
+  Widget _barraProgresso(double fracao, Color cor, {double altura = 6}) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(altura),
+      child: LinearProgressIndicator(
+        value: fracao.clamp(0.0, 1.0),
+        minHeight: altura,
+        color: cor,
+        backgroundColor: DinixColors.textMuted.withValues(alpha: 0.18),
       ),
     );
   }
 
-  Widget _valoresInvestidos(double total) {
-    return _card(
-      child: Column(
-        children: [
-          appText(
-            'Valores investidos',
-            color: DinixColors.textMuted,
-            fontSize: AppFontSizes.verySmall,
-          ),
-          appSizedBox(height: 8),
-          appText(
-            formataMoeda(total),
-            bold: true,
-            color: DinixColors.textPrimary,
-            fontSize: 32,
-          ),
-        ],
-      ),
-    );
-  }
+  // ---------------------------------------------------------------- Patrimônio
 
-  Widget _metricaMini({
-    required String titulo,
-    required double valor,
-    required Color cor,
-  }) {
-    return Expanded(
-      child: _card(
-        padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            appText(
-              titulo,
-              color: DinixColors.textMuted,
-              fontSize: AppFontSizes.verySmall,
-            ),
-            appSizedBox(height: 6),
-            appText(
-              formataMoeda(valor),
-              bold: true,
-              color: cor,
-              fontSize: AppFontSizes.small,
+  /// Card do patrimônio: preto com a grade e o brilho laranja discretos das
+  /// telas de acesso, para ser o destaque da tela branca.
+  Widget _patrimonio(double saldo, double investido) {
+    final destaque = DinixColors.primary;
+    return _animado(
+      DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.18),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
             ),
           ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          child: AuthFundoGrade(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 8,
+                        height: 8,
+                        decoration: BoxDecoration(
+                          color: destaque,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      appSizedBox(width: 8),
+                      appText(
+                        'Patrimônio total',
+                        color: destaque,
+                        bold: true,
+                        fontSize: AppFontSizes.verySmall,
+                      ),
+                    ],
+                  ),
+                  appSizedBox(height: 6),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: appText(
+                      formataMoeda(saldo + investido),
+                      bold: true,
+                      color: Colors.white,
+                      fontSize: 34,
+                    ),
+                  ),
+                  appSizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _pilulaPatrimonio(
+                          Phosphor.wallet,
+                          'Em contas',
+                          saldo,
+                        ),
+                      ),
+                      appSizedBox(width: 10),
+                      Expanded(
+                        child: _pilulaPatrimonio(
+                          Phosphor.trendUp,
+                          'Investido',
+                          investido,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
   }
 
-  Widget _cartaoCredito(CartaoCreditoModel cartao) {
-    final limite = cartao.limite ?? 0;
-    final usado = cartao.limiteUsado ?? 0;
-    final disponivel =
-        cartao.limiteDisponivel ?? (limite - usado).clamp(0.0, limite);
-    final percentual = limite <= 0 ? 0.0 : (usado / limite).clamp(0.0, 1.0);
-    final corBanco = bancoCatalogoDe(cartao.banco, fallback: cartao.nome)
-            ?.corColor ??
-        DinixColors.primary;
-
-    return _card(
-      padding: const EdgeInsets.all(12),
-      onTap: () async {
-        await Navigator.of(context).push(
-          CupertinoPageRoute(
-            builder: (_) => DetalheCartaoPage(cartao: cartao),
-          ),
-        );
-        if (mounted) {
-          bloc.add(PainelLoadEvent(forceRefresh: true));
-        }
-      },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+  Widget _pilulaPatrimonio(IconData icone, String titulo, double valor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.06)),
+      ),
+      child: Row(
         children: [
-          Row(
-            children: [
-              bancoIcon(
-                banco: cartao.banco,
-                fallback: cartao.nome,
-                size: 28,
-              ),
-              appSizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    appText(
-                      cartao.nome ?? '',
-                      bold: true,
-                      color: DinixColors.textPrimary,
-                      fontSize: AppFontSizes.verySmall,
-                    ),
-                    if ((cartao.banco ?? '').isNotEmpty)
-                      appText(
-                        cartao.banco ?? '',
-                        color: DinixColors.textMuted,
-                        fontSize: 11,
-                      ),
-                  ],
+          _iconeRedondo(icone, DinixColors.primary, size: 30),
+          appSizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                appText(titulo, color: const Color(0xFF9CA3AF), fontSize: 11),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: appText(
+                    formataMoeda(valor),
+                    bold: true,
+                    color: Colors.white,
+                    fontSize: AppFontSizes.small,
+                  ),
                 ),
-              ),
-            ],
-          ),
-          appSizedBox(height: 10),
-          appText(
-            'Disponível',
-            color: DinixColors.textMuted,
-            fontSize: 11,
-          ),
-          appSizedBox(height: 2),
-          appText(
-            formataMoeda(disponivel),
-            bold: true,
-            color: const Color(0xFF4CAF50),
-            fontSize: AppFontSizes.small,
-          ),
-          appSizedBox(height: 4),
-          appText(
-            'Usado ${formataMoeda(usado)}',
-            color: const Color(0xFFEF5350),
-            fontSize: 11,
-          ),
-          appSizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: percentual,
-              minHeight: 5,
-              color: corBanco,
-              backgroundColor: AppColors.grey800,
+              ],
             ),
-          ),
-          appSizedBox(height: 6),
-          appText(
-            'Limite ${formataMoeda(limite)}',
-            color: DinixColors.textMuted,
-            fontSize: 11,
           ),
         ],
       ),
     );
   }
+
+  // ------------------------------------------------------------- Resumo do mês
+
+  Widget _resumoMes(PainelModel painel) {
+    final receitas = painel.receitas.total;
+    final despesas = painel.despesas.total;
+    final resultado = receitas - despesas;
+    final positivo = resultado >= 0;
+    final fracaoGasta = receitas <= 0
+        ? (despesas > 0 ? 1.0 : 0.0)
+        : despesas / receitas;
+
+    return _card(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: appText(
+                  'Resumo de ${_rotuloMes(painel.mes, painel.ano)}',
+                  bold: true,
+                  color: DinixColors.textPrimary,
+                  fontSize: AppFontSizes.small,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: (positivo ? _corReceita : _corDespesa).withValues(
+                    alpha: 0.15,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: appText(
+                  '${positivo ? '+' : '-'} ${formataMoeda(resultado.abs())}',
+                  bold: true,
+                  color: positivo ? _corReceita : _corDespesa,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+          appSizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _metricaMes(
+                  Phosphor.arrowCircleUp,
+                  'Receitas',
+                  receitas,
+                  _corReceita,
+                ),
+              ),
+              Container(
+                width: 1,
+                height: 36,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                color: DinixColors.textMuted.withValues(alpha: 0.2),
+              ),
+              Expanded(
+                child: _metricaMes(
+                  Phosphor.arrowCircleDown,
+                  'Despesas',
+                  despesas,
+                  _corDespesa,
+                ),
+              ),
+            ],
+          ),
+          if (receitas > 0 || despesas > 0) ...[
+            appSizedBox(height: 14),
+            _barraProgresso(fracaoGasta, _corUsoLimite(fracaoGasta)),
+            appSizedBox(height: 6),
+            appText(
+              receitas > 0
+                  ? 'Você já gastou ${_percentual(fracaoGasta)} do que recebeu'
+                  : 'Nenhuma receita registrada neste mês',
+              color: DinixColors.textMuted,
+              fontSize: 11,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _metricaMes(IconData icone, String titulo, double valor, Color cor) {
+    return Row(
+      children: [
+        _iconeRedondo(icone, cor),
+        appSizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              appText(titulo, color: DinixColors.textMuted, fontSize: 11),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: appText(
+                  formataMoeda(valor),
+                  bold: true,
+                  color: cor,
+                  fontSize: AppFontSizes.small,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ------------------------------------------------------------------- Atalhos
+
+  Widget _atalhos() {
+    return Row(
+      children: [
+        Expanded(
+          child: _atalho(
+            Phosphor.arrowCircleUp,
+            'Entradas',
+            _corReceita,
+            () => Navigator.of(
+              context,
+            ).push(CupertinoPageRoute(builder: (_) => const ReceitasPage())),
+          ),
+        ),
+        appSizedBox(width: AppSpacing.normal),
+        Expanded(
+          child: _atalho(
+            Phosphor.arrowCircleDown,
+            'Saídas',
+            _corDespesa,
+            () => Navigator.of(
+              context,
+            ).push(CupertinoPageRoute(builder: (_) => const ComprasPage())),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _atalho(IconData icone, String titulo, Color cor, VoidCallback onTap) {
+    return _card(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      onTap: onTap,
+      child: Row(
+        children: [
+          _iconeRedondo(icone, cor, size: 30),
+          appSizedBox(width: 10),
+          Expanded(
+            child: appText(
+              titulo,
+              bold: true,
+              color: DinixColors.textPrimary,
+              fontSize: AppFontSizes.verySmall,
+            ),
+          ),
+          Icon(Phosphor.caretRight, color: DinixColors.textMuted, size: 16),
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------------- Cartões
 
   ({double sobrando, double usado, double total}) _totaisLimite(
     List<CartaoCreditoModel> cartoes,
@@ -257,8 +425,8 @@ class _PainelPageState extends State<PainelPage> {
     for (final cartao in cartoes) {
       final limite = cartao.limite ?? 0;
       final usadoCartao = cartao.limiteUsado ?? 0;
-      final disponivel = cartao.limiteDisponivel ??
-          (limite - usadoCartao).clamp(0.0, limite);
+      final disponivel =
+          cartao.limiteDisponivel ?? (limite - usadoCartao).clamp(0.0, limite);
       sobrando += disponivel;
       usado += usadoCartao;
       total += limite;
@@ -266,44 +434,170 @@ class _PainelPageState extends State<PainelPage> {
     return (sobrando: sobrando, usado: usado, total: total);
   }
 
-  Widget _limiteSobrandoCard({
-    required double sobrando,
-    required double usado,
-    required double total,
-  }) {
-    final percentual = total <= 0 ? 0.0 : (usado / total * 100).clamp(0.0, 100.0);
-    final percentualTexto = percentual == percentual.roundToDouble()
-        ? percentual.toStringAsFixed(0)
-        : percentual.toStringAsFixed(1);
+  Widget _pilulaPercentual(double fracao) {
+    final cor = _corUsoLimite(fracao);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: cor.withValues(alpha: 0.15),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: appText(
+        '${_percentual(fracao)} usado',
+        bold: true,
+        color: cor,
+        fontSize: 12,
+      ),
+    );
+  }
 
-    return _card(
-      child: Column(
-        children: [
-          appText(
-            'Limite sobrando',
-            color: DinixColors.textMuted,
-            fontSize: AppFontSizes.verySmall,
-          ),
-          appSizedBox(height: 8),
-          appText(
-            formataMoeda(sobrando),
-            bold: true,
-            color: DinixColors.textPrimary,
-            fontSize: 32,
-          ),
-          appSizedBox(height: 8),
-          appText(
-            '${formataMoeda(usado)} / ${formataMoeda(total)}',
-            color: DinixColors.textMuted,
-            fontSize: AppFontSizes.verySmall,
-          ),
-          appSizedBox(height: 2),
-          appText(
-            '$percentualTexto% do limite total usado',
-            color: DinixColors.textMuted,
-            fontSize: 11,
-          ),
-        ],
+  Widget _resumoLimite(List<CartaoCreditoModel> cartoes) {
+    final totais = _totaisLimite(cartoes);
+    final fracao = totais.total <= 0
+        ? 0.0
+        : (totais.usado / totais.total).clamp(0.0, 1.0);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  appText(
+                    'Limite disponível',
+                    color: DinixColors.textMuted,
+                    fontSize: AppFontSizes.verySmall,
+                  ),
+                  appSizedBox(height: 2),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: appText(
+                      formataMoeda(totais.sobrando),
+                      bold: true,
+                      color: DinixColors.textPrimary,
+                      fontSize: 26,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _pilulaPercentual(fracao),
+          ],
+        ),
+        appSizedBox(height: 12),
+        _barraProgresso(fracao, _corUsoLimite(fracao), altura: 8),
+        appSizedBox(height: 8),
+        appText(
+          'Usado ${formataMoeda(totais.usado)} de '
+          '${formataMoeda(totais.total)}',
+          color: DinixColors.textMuted,
+          fontSize: 11,
+        ),
+      ],
+    );
+  }
+
+  Future<void> _abrirCartao(CartaoCreditoModel cartao) async {
+    await Navigator.of(context).push(
+      CupertinoPageRoute(builder: (_) => DetalheCartaoPage(cartao: cartao)),
+    );
+    if (mounted) bloc.add(PainelLoadEvent(forceRefresh: true));
+  }
+
+  Widget _linhaCartao(CartaoCreditoModel cartao) {
+    final limite = cartao.limite ?? 0;
+    final usado = cartao.limiteUsado ?? 0;
+    final disponivel =
+        cartao.limiteDisponivel ?? (limite - usado).clamp(0.0, limite);
+    final fracao = limite <= 0 ? 0.0 : (usado / limite).clamp(0.0, 1.0);
+    final cor = _corUsoLimite(fracao);
+    final banco = cartao.banco ?? '';
+
+    return InkWell(
+      onTap: () => _abrirCartao(cartao),
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            bancoIcon(banco: cartao.banco, fallback: cartao.nome, size: 36),
+            appSizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: appText(
+                          cartao.nome ?? '',
+                          bold: true,
+                          color: DinixColors.textPrimary,
+                          fontSize: AppFontSizes.verySmall,
+                          maxLines: 1,
+                          overflow: true,
+                        ),
+                      ),
+                      appSizedBox(width: 8),
+                      appText(
+                        formataMoeda(disponivel),
+                        bold: true,
+                        color: DinixColors.textPrimary,
+                        fontSize: AppFontSizes.verySmall,
+                      ),
+                    ],
+                  ),
+                  appSizedBox(height: 2),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: appText(
+                          banco.isEmpty
+                              ? 'Limite ${formataMoeda(limite)}'
+                              : '$banco · limite ${formataMoeda(limite)}',
+                          color: DinixColors.textMuted,
+                          fontSize: 11,
+                          maxLines: 1,
+                          overflow: true,
+                        ),
+                      ),
+                      appSizedBox(width: 8),
+                      appText(
+                        'disponível',
+                        color: DinixColors.textMuted,
+                        fontSize: 11,
+                      ),
+                    ],
+                  ),
+                  appSizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(child: _barraProgresso(fracao, cor, altura: 4)),
+                      appSizedBox(width: 8),
+                      SizedBox(
+                        width: 44,
+                        child: appText(
+                          _percentual(fracao),
+                          bold: true,
+                          color: cor,
+                          fontSize: 11,
+                          textAlign: TextAlign.end,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            appSizedBox(width: 4),
+            Icon(Phosphor.caretRight, color: DinixColors.textMuted, size: 16),
+          ],
+        ),
       ),
     );
   }
@@ -311,85 +605,69 @@ class _PainelPageState extends State<PainelPage> {
   Widget _cartoesCredito(List<CartaoCreditoModel> cartoes) {
     if (cartoes.isEmpty) return const SizedBox.shrink();
 
-    final totais = _totaisLimite(cartoes);
-    final limiteCard = _limiteSobrandoCard(
-      sobrando: totais.sobrando,
-      usado: totais.usado,
-      total: totais.total,
-    );
+    final ordenados = [...cartoes]
+      ..sort((a, b) {
+        double fracao(CartaoCreditoModel c) {
+          final limite = c.limite ?? 0;
+          return limite <= 0 ? 0 : (c.limiteUsado ?? 0) / limite;
+        }
 
-    final linhas = <Widget>[];
-    for (var i = 0; i < cartoes.length; i += 2) {
-      final esquerda = cartoes[i];
-      final direita = i + 1 < cartoes.length ? cartoes[i + 1] : null;
-      linhas.add(
-        Padding(
-          padding: EdgeInsets.only(bottom: i + 2 < cartoes.length ? 10 : 0),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        return fracao(b).compareTo(fracao(a));
+      });
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _secaoTitulo(
+          'Cartões de crédito',
+          trailing:
+              '${cartoes.length} '
+              '${cartoes.length == 1 ? 'cartão' : 'cartões'}',
+        ),
+        _card(
+          padding: const EdgeInsets.fromLTRB(16, 16, 12, 6),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: _cartaoCredito(esquerda)),
-              appSizedBox(width: AppSpacing.normal),
-              Expanded(
-                child: direita == null
-                    ? const SizedBox.shrink()
-                    : _cartaoCredito(direita),
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: _resumoLimite(cartoes),
               ),
+              appSizedBox(height: 10),
+              for (var i = 0; i < ordenados.length; i++) ...[
+                Divider(
+                  height: 1,
+                  color: DinixColors.textMuted.withValues(alpha: 0.15),
+                ),
+                _linhaCartao(ordenados[i]),
+              ],
             ],
           ),
         ),
-      );
-    }
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _secaoTitulo('Cartões de crédito'),
-        limiteCard,
-        appSizedBox(height: 10),
-        ...linhas,
       ],
     );
   }
 
-  Widget _resumoMes(PainelModel painel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        appText(
-          'Resumo de ${_rotuloMes(painel.mes, painel.ano)}',
-          bold: true,
-          color: DinixColors.textPrimary,
-          fontSize: AppFontSizes.small,
-        ),
-        appSizedBox(height: 10),
-        Row(
-          children: [
-            _metricaMini(
-              titulo: 'Receitas',
-              valor: painel.receitas.total,
-              cor: const Color(0xFF4CAF50),
-            ),
-            appSizedBox(width: AppSpacing.normal),
-            _metricaMini(
-              titulo: 'Despesas',
-              valor: painel.despesas.total,
-              cor: const Color(0xFFEF5350),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _secaoTitulo(String titulo) {
+  Widget _secaoTitulo(String titulo, {String? trailing}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10, top: 6),
-      child: appText(
-        titulo,
-        bold: true,
-        color: DinixColors.textPrimary,
-        fontSize: AppFontSizes.small,
+      child: Row(
+        children: [
+          Expanded(
+            child: appText(
+              titulo,
+              bold: true,
+              color: DinixColors.textPrimary,
+              fontSize: AppFontSizes.small,
+            ),
+          ),
+          if (trailing != null)
+            appText(
+              trailing,
+              color: DinixColors.textMuted,
+              fontSize: AppFontSizes.verySmall,
+            ),
+        ],
       ),
     );
   }
@@ -488,48 +766,19 @@ class _PainelPageState extends State<PainelPage> {
     );
   }
 
-  Widget _atalhos() {
-    return Row(
-      children: [
-        Expanded(
-          child: appElevatedButtonDinix(
-            title: 'Entradas',
-            onTap: () => Navigator.of(context).push(
-              CupertinoPageRoute(builder: (_) => const ReceitasPage()),
-            ),
-            height: 46,
-          ),
-        ),
-        appSizedBox(width: AppSpacing.normal),
-        Expanded(
-          child: appElevatedButtonDinix(
-            title: 'Saídas',
-            invertedStyle: true,
-            onTap: () => Navigator.of(context).push(
-              CupertinoPageRoute(builder: (_) => const ComprasPage()),
-            ),
-            height: 46,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget _conteudo(PainelResumoModel resumo) {
     _cardAnimIndex = 0;
     final painel = resumo.painel;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _saldoContas(resumo.saldoContas),
-        appSizedBox(height: 12),
-        _valoresInvestidos(resumo.totalInvestimentos),
+        _patrimonio(resumo.saldoContas, resumo.totalInvestimentos),
         appSizedBox(height: 16),
-        _cartoesCredito(painel.cartoes),
-        if (painel.cartoes.isNotEmpty) appSizedBox(height: 16),
         _resumoMes(painel),
-        appSizedBox(height: 16),
+        appSizedBox(height: 10),
         _atalhos(),
+        if (painel.cartoes.isNotEmpty) appSizedBox(height: 20),
+        _cartoesCredito(painel.cartoes),
         if (painel.receitas.total == 0 &&
             painel.despesas.total == 0 &&
             resumo.saldoContas == 0 &&
@@ -548,11 +797,10 @@ class _PainelPageState extends State<PainelPage> {
   }
 
   Future<void> _atualizar() => awaitBlocRefresh(
-        bloc,
-        isDone: (state) =>
-            state is PainelSuccessState || state is PainelErrorState,
-        dispatch: () => bloc.add(PainelLoadEvent(forceRefresh: true)),
-      );
+    bloc,
+    isDone: (state) => state is PainelSuccessState || state is PainelErrorState,
+    dispatch: () => bloc.add(PainelLoadEvent(forceRefresh: true)),
+  );
 
   Widget _error(ErrorModel errorModel) {
     return appErrorState(

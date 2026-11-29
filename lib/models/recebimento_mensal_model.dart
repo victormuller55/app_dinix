@@ -72,10 +72,10 @@ class RecebimentoMensalModel {
   }
 
   Map<String, dynamic> toMap() => {
-        ...toJsonCadastro(),
-        'id': id,
-        'ano_ultimo_recebimento': anoUltimoRecebimento,
-        'mes_ultimo_recebimento': mesUltimoRecebimento,
-        'ativo': ativo,
-      };
+    ...toJsonCadastro(),
+    'id': id,
+    'ano_ultimo_recebimento': anoUltimoRecebimento,
+    'mes_ultimo_recebimento': mesUltimoRecebimento,
+    'ativo': ativo,
+  };
 }

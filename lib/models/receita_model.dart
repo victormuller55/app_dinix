@@ -26,11 +26,7 @@ class ReceitaModel {
   });
 
   factory ReceitaModel.empty() {
-    return ReceitaModel(
-      descricao: '',
-      valor: 0,
-      recorrente: false,
-    );
+    return ReceitaModel(descricao: '', valor: 0, recorrente: false);
   }
 
   ReceitaModel.fromMap(Map<String, dynamic> json) {

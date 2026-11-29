@@ -20,15 +20,21 @@ class ErrorResponseModel {
   ErrorResponseModel.fromMap(Map<String, dynamic> json) {
     dataHora = json['data_hora'] != null
         ? DateTime.tryParse(json['data_hora'].toString())
-        : (json['timestamp'] != null ? DateTime.tryParse(json['timestamp'].toString()) : null);
-    status = json['status'] is int ? json['status'] as int : int.tryParse('${json['status'] ?? ''}');
+        : (json['timestamp'] != null
+              ? DateTime.tryParse(json['timestamp'].toString())
+              : null);
+    status = json['status'] is int
+        ? json['status'] as int
+        : int.tryParse('${json['status'] ?? ''}');
     erro = (json['erro'] ?? json['error'])?.toString();
     mensagem = (json['mensagem'] ?? json['message'])?.toString();
     caminho = json['caminho']?.toString();
 
     final rawErrors = json['erros_campos'] ?? json['errors'];
     if (rawErrors is Map) {
-      errosCampos = rawErrors.map((key, value) => MapEntry(key.toString(), value.toString()));
+      errosCampos = rawErrors.map(
+        (key, value) => MapEntry(key.toString(), value.toString()),
+      );
     }
   }
 

@@ -64,19 +64,23 @@ Future<PainelResumoModel> carregarPainel({bool forceRefresh = false}) async {
       'investimentos': painel.investimentos,
       'disponivel': painel.disponivel,
       'despesas_por_categoria': painel.despesasPorCategoria
-          .map((e) => {
-                'categoria': e.categoria,
-                'valor': e.valor,
-                'percentual': e.percentual,
-              })
+          .map(
+            (e) => {
+              'categoria': e.categoria,
+              'valor': e.valor,
+              'percentual': e.percentual,
+            },
+          )
           .toList(),
       'proximos_pagamentos': painel.proximosPagamentos
-          .map((e) => {
-                'tipo': e.tipo,
-                'descricao': e.descricao,
-                'valor': e.valor,
-                'data_vencimento': e.dataVencimento,
-              })
+          .map(
+            (e) => {
+              'tipo': e.tipo,
+              'descricao': e.descricao,
+              'valor': e.valor,
+              'data_vencimento': e.dataVencimento,
+            },
+          )
           .toList(),
       'cartoes_credito': painel.cartoes.map((e) => e.toMap()).toList(),
     },

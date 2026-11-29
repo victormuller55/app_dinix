@@ -5,7 +5,8 @@ import 'package:app_dinix/pages/compras/cadastro_compra/cadastro_compra_event.da
 import 'package:app_dinix/pages/compras/cadastro_compra/cadastro_compra_service.dart';
 import 'package:app_dinix/pages/compras/cadastro_compra/cadastro_compra_state.dart';
 
-class CadastroCompraBloc extends Bloc<CadastroCompraEvent, CadastroCompraState> {
+class CadastroCompraBloc
+    extends Bloc<CadastroCompraEvent, CadastroCompraState> {
   CadastroCompraBloc() : super(CadastroCompraInitialState()) {
     on<CadastroCompraLoadEvent>(_carregar);
     on<CadastroCompraSaveEvent>(_salvar);

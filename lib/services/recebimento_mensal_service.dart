@@ -2,7 +2,10 @@ import 'package:app_dinix/app_config/const/app_endpoints.dart';
 import 'package:app_dinix/function/service/http_helper.dart';
 import 'package:muller_package/muller_package.dart';
 
-Future<AppResponse> getRecebimentosMensais({int numPag = 1, int itensPag = 50}) {
+Future<AppResponse> getRecebimentosMensais({
+  int numPag = 1,
+  int itensPag = 50,
+}) {
   return getJson(
     endpoint: AppEndpoints.endpointReceitasMensais,
     parameters: {
@@ -41,9 +44,7 @@ Future<AppResponse> receberRecebimentoMensal(
 }) {
   return postJson(
     endpoint: AppEndpoints.endpointReceitasMensaisReceber(id),
-    parameters: {
-      if (dataIso != null && dataIso.isNotEmpty) 'data': dataIso,
-    },
+    parameters: {if (dataIso != null && dataIso.isNotEmpty) 'data': dataIso},
     body: {'id_conta': idConta},
   );
 }

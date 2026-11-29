@@ -1,3 +1,4 @@
+import 'package:app_dinix/widgets/dinix_app_bar.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/haptic.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
@@ -192,7 +193,12 @@ class FluxoEtapasState extends State<FluxoEtapas> {
         children: [
           Material(
             color: DinixColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(AppRadius.card),
+            // O fundo da tela também é branco: a borda separa o card.
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              side: BorderSide(color: DinixColors.border),
+            ),
+            clipBehavior: Clip.antiAlias,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -231,7 +237,7 @@ class FluxoEtapasState extends State<FluxoEtapas> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
       decoration: BoxDecoration(
-        color: DinixColors.background,
+        color: DinixColors.surfaceElevated,
         border: Border(top: BorderSide(color: corBordaEtapa)),
       ),
       child: SafeArea(
@@ -297,30 +303,20 @@ class FluxoEtapasState extends State<FluxoEtapas> {
         if (!saiu) _voltar();
       },
       child: Scaffold(
-        backgroundColor: DinixColors.background,
+        backgroundColor: DinixColors.surfaceElevated,
         // A seta do scaffold do pacote fecha a tela direto, sem passar pelo
         // PopScope: aqui ela precisa voltar uma etapa.
-        appBar: AppBar(
-          elevation: 0,
-          centerTitle: true,
-          backgroundColor: DinixColors.appBar,
-          iconTheme: IconThemeData(color: DinixColors.onAppBar),
+        appBar: DinixAppBar(
+          title: widget.titulo,
           leading: Builder(
-            builder: (context) => IconButton(
+            builder: (context) => DinixAppBarBotao(
+              icone: Phosphor.caretLeft,
               tooltip: 'Voltar',
-              icon: const Icon(Icons.arrow_back_outlined),
-              onPressed: () => Navigator.of(context).maybePop(),
+              onTap: () => Navigator.of(context).maybePop(),
             ),
           ),
-          title: appText(
-            widget.titulo.toUpperCase(),
-            bold: true,
-            color: DinixColors.onAppBar,
-            fontSize: AppFontSizes.verySmall,
-          ),
         ),
-        body: widget.erro ??
-            (widget.carregando ? appLoadingDinix() : _fluxo()),
+        body: widget.erro ?? (widget.carregando ? appLoadingDinix() : _fluxo()),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:app_dinix/app_config/app_enums.dart';
 import 'package:app_dinix/app_config/apple_intelligence_bridge.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
+import 'package:app_dinix/function/categoria_icone.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
 import 'package:app_dinix/function/validators.dart';
 import 'package:app_dinix/models/compra_model.dart';
@@ -9,6 +10,7 @@ import 'package:app_dinix/models/local_model.dart';
 import 'package:app_dinix/pages/compras/cadastro_compra/cadastro_compra_bloc.dart';
 import 'package:app_dinix/pages/compras/cadastro_compra/cadastro_compra_event.dart';
 import 'package:app_dinix/pages/compras/cadastro_compra/cadastro_compra_state.dart';
+import 'package:app_dinix/pages/locais/cadastro_local/cadastro_local_page.dart';
 import 'package:app_dinix/widgets/app_cadastro_style.dart';
 import 'package:app_dinix/widgets/app_confirm_dialog.dart';
 import 'package:app_dinix/widgets/app_error_state.dart';
@@ -17,7 +19,7 @@ import 'package:app_dinix/widgets/grade_categorias.dart';
 import 'package:app_dinix/widgets/fluxo_etapas.dart';
 import 'package:app_dinix/widgets/fluxo_etapas_opcoes.dart';
 import 'package:app_dinix/widgets/fluxo_etapas_widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
@@ -29,8 +31,10 @@ enum _Etapa {
   pagamento,
   destino,
   parcelas,
-  categoria,
+  // O estabelecimento vem antes: se ele já tem categoria, ela é usada e a
+  // etapa de categoria nem aparece.
   local,
+  categoria,
   observacoes,
 }
 
@@ -137,6 +141,26 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
     _avancarAposEscolha();
   }
 
+  /// Estabelecimentos cadastrados aqui mesmo, durante a compra.
+  final List<LocalModel> _locaisNovos = [];
+
+  List<LocalModel> get _locais => [
+    ..._locaisNovos,
+    ...?_lookups?.locais.where((l) => _locaisNovos.every((n) => n.id != l.id)),
+  ];
+
+  LocalModel? get _localEscolhido =>
+      _locais.where((l) => l.id == _idLocal).firstOrNull;
+
+  /// Categoria do estabelecimento escolhido, quando ele tem uma.
+  String? get _categoriaDoLocal {
+    final id = _localEscolhido?.idCategoria;
+    return id == null || id.isEmpty ? null : id;
+  }
+
+  /// A do estabelecimento vale mais que a escolhida na mão.
+  String? get _categoriaFinal => _categoriaDoLocal ?? _idCategoria;
+
   void _escolherLocal(LocalModel local) {
     // A etapa é opcional: tocar de novo no escolhido desfaz a escolha.
     if (local.id == _idLocal) {
@@ -147,21 +171,39 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
     _avancarAposEscolha();
   }
 
+  Future<void> _cadastrarLocal() async {
+    LocalModel? novo;
+    await Navigator.of(context).push<bool>(
+      CupertinoPageRoute(
+        builder: (_) => CadastroLocalPage(onSalvo: (local) => novo = local),
+      ),
+    );
+    final local = novo;
+    if (!mounted || local == null || local.id == null) return;
+    setState(() => _locaisNovos.insert(0, local));
+    _escolherLocal(local);
+  }
+
   Widget _conteudoLocal() {
-    final locais = _lookups?.locais ?? [];
-    if (locais.isEmpty) {
-      return appText(
-        'Não há estabelecimentos cadastrados.',
-        color: DinixColors.textMuted,
-      );
-    }
+    final locais = _locais;
     return ListaOpcoes(
       opcoes: [
+        OpcaoEtapa(
+          titulo: 'Cadastrar estabelecimento',
+          subtitulo: 'Não achou? Cadastre sem sair da compra.',
+          leading: Icon(Phosphor.plus, size: 24, color: DinixColors.primary),
+          onTap: _cadastrarLocal,
+        ),
         for (final local in locais)
           OpcaoEtapa(
             titulo: local.nome ?? '',
+            subtitulo: (local.nomeCategoria?.isNotEmpty ?? false)
+                ? local.nomeCategoria
+                : null,
             leading: Icon(
-              Phosphor.storefront,
+              (local.nomeCategoria?.isNotEmpty ?? false)
+                  ? iconeCategoria(nome: local.nomeCategoria)
+                  : Phosphor.storefront,
               size: 24,
               color: DinixColors.primary,
             ),
@@ -185,16 +227,18 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
           dataCompra: dateTimeParaIso(_dataCompra),
           horaCompra: widget.compra?.horaCompra ?? horaAtual(),
           valorTotal: valor,
-          idCategoria: _idCategoria,
+          idCategoria: _categoriaFinal,
           idLocal: _idLocal,
           formaPagamento: _formaPagamento,
           idConta: _credito ? null : _idConta,
           idCartaoCredito: _credito ? _idCartao : null,
-          observacoes:
-              _obsForm.value.trim().isEmpty ? null : _obsForm.value.trim(),
+          observacoes: _obsForm.value.trim().isEmpty
+              ? null
+              : _obsForm.value.trim(),
           qtdParcelas: _credito ? _parcelas : 1,
-          dataPrimeiraParcela:
-              _credito && _parcelas > 1 ? dateTimeParaIso(_dataCompra) : null,
+          dataPrimeiraParcela: _credito && _parcelas > 1
+              ? dateTimeParaIso(_dataCompra)
+              : null,
         ),
       ),
     );
@@ -263,12 +307,15 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
   }
 
   List<EtapaFluxo> _etapas() {
-    final categoria =
-        _lookups?.categorias.where((c) => c.id == _idCategoria).firstOrNull;
-    final local = _lookups?.locais.where((c) => c.id == _idLocal).firstOrNull;
+    final categoria = _lookups?.categorias
+        .where((c) => c.id == _categoriaFinal)
+        .firstOrNull;
+    final local = _localEscolhido;
+    final categoriaDoLocal = _categoriaDoLocal != null;
     final conta = _lookups?.contas.where((c) => c.id == _idConta).firstOrNull;
-    final cartao =
-        _lookups?.cartoes.where((c) => c.id == _idCartao).firstOrNull;
+    final cartao = _lookups?.cartoes
+        .where((c) => c.id == _idCartao)
+        .firstOrNull;
     final observacoes = _obsForm.value.trim();
 
     return [
@@ -348,30 +395,37 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
           ),
       ],
       EtapaFluxo(
-        chave: _Etapa.categoria,
-        titulo: 'Em qual categoria ela entra?',
-        explicacao: 'A categoria separa seus gastos nos relatórios.',
-        conteudo: () => GradeCategorias(
-          categorias: _lookups?.categorias ?? [],
-          idSelecionado: _idCategoria,
-          onEscolher: (item) {
-            setState(() => _idCategoria = item.id);
-            _avancarAposEscolha();
-          },
-        ),
-        revisao: {'Categoria': categoria?.nome ?? 'Não informada'},
-        validar: () => _idCategoria == null || _idCategoria!.isEmpty
-            ? 'Selecione uma categoria'
-            : null,
-      ),
-      EtapaFluxo(
         chave: _Etapa.local,
         titulo: 'Onde foi?',
-        explicacao: 'Esta etapa é opcional.',
+        explicacao:
+            'Opcional. Se o estabelecimento tiver categoria, ela já é usada.',
         conteudo: _conteudoLocal,
-        revisao: {'Estabelecimento': local?.nome ?? 'Não informado'},
+        revisao: {
+          'Estabelecimento': local?.nome ?? 'Não informado',
+          // Sem a etapa de categoria, a revisão mostra qual veio do local.
+          if (categoriaDoLocal)
+            'Categoria': '${categoria?.nome ?? ''} (do estabelecimento)',
+        },
         pulavel: _idLocal == null,
       ),
+      if (!categoriaDoLocal)
+        EtapaFluxo(
+          chave: _Etapa.categoria,
+          titulo: 'Em qual categoria ela entra?',
+          explicacao: 'A categoria separa seus gastos nos relatórios.',
+          conteudo: () => GradeCategorias(
+            categorias: _lookups?.categorias ?? [],
+            idSelecionado: _idCategoria,
+            onEscolher: (item) {
+              setState(() => _idCategoria = item.id);
+              _avancarAposEscolha();
+            },
+          ),
+          revisao: {'Categoria': categoria?.nome ?? 'Não informada'},
+          validar: () => _idCategoria == null || _idCategoria!.isEmpty
+              ? 'Selecione uma categoria'
+              : null,
+        ),
       EtapaFluxo(
         chave: _Etapa.observacoes,
         titulo: 'Quer anotar algo?',
@@ -391,8 +445,9 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
       bloc: bloc,
       listener: (_, state) => _onState(state),
       builder: (context, state) {
-        final lookups =
-            state is CadastroCompraReadyState ? state.lookups : _lookups;
+        final lookups = state is CadastroCompraReadyState
+            ? state.lookups
+            : _lookups;
         return FluxoEtapas(
           key: _fluxo,
           titulo: _isEdit ? 'Editar compra' : 'Nova compra',
@@ -402,13 +457,15 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
           tituloSalvar: _isEdit ? AppStrings.salvar : 'Lançar compra',
           onSalvar: _salvarCadastro,
           carregando: lookups == null,
-          salvando: state is CadastroCompraLoadingState ||
+          salvando:
+              state is CadastroCompraLoadingState ||
               state is CadastroCompraSuccessState ||
               state is CadastroCompraDeletedState,
           erro: state is CadastroCompraErrorState && lookups == null
               ? appErrorState(
                   errorModel: state.errorModel,
-                  subtitle: state.errorModel.mensagem ??
+                  subtitle:
+                      state.errorModel.mensagem ??
                       'Não foi possível carregar as opções.',
                   onRetry: () => bloc.add(CadastroCompraLoadEvent()),
                 )

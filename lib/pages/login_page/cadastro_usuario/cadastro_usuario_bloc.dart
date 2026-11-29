@@ -8,7 +8,8 @@ import 'package:app_dinix/pages/login_page/cadastro_usuario/cadastro_usuario_eve
 import 'package:app_dinix/pages/login_page/cadastro_usuario/cadastro_usuario_service.dart';
 import 'package:app_dinix/pages/login_page/cadastro_usuario/cadastro_usuario_state.dart';
 
-class CadastroUsuarioBloc extends Bloc<CadastroUsuarioEvent, CadastroUsuarioState> {
+class CadastroUsuarioBloc
+    extends Bloc<CadastroUsuarioEvent, CadastroUsuarioState> {
   CadastroUsuarioBloc() : super(CadastroUsuarioInitialState()) {
     on<CadastroUsuarioSaveEvent>(_salvar);
   }

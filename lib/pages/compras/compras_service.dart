@@ -58,7 +58,8 @@ Future<Map<String, CartaoCreditoModel>> mapearCartoes() async {
   };
 }
 
-Future<Map<String, CategoriaModel>> mapearCategorias() => mapearCategoriasPorId();
+Future<Map<String, CategoriaModel>> mapearCategorias() =>
+    mapearCategoriasPorId();
 
 String bancoDaCompra({
   required CompraModel compra,
@@ -141,10 +142,11 @@ GrupoDiaCompras _grupoDoDia({
     porBanco[banco] = (porBanco[banco] ?? 0) + valor;
   }
 
-  final bancos = porBanco.entries
-      .map((e) => GastoPorBanco(banco: e.key, valor: e.value))
-      .toList()
-    ..sort((a, b) => b.valor.compareTo(a.valor));
+  final bancos =
+      porBanco.entries
+          .map((e) => GastoPorBanco(banco: e.key, valor: e.value))
+          .toList()
+        ..sort((a, b) => b.valor.compareTo(a.valor));
 
   return GrupoDiaCompras(
     dataIso: dataIso,

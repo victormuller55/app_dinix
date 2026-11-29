@@ -1,19 +1,14 @@
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/fechar_teclado.dart';
+import 'package:app_dinix/widgets/login/login_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:muller_package/muller_package.dart'
-    hide AppRadius, AppFontSizes, AppSpacing;
 
 class CodigoOtpField extends StatefulWidget {
   final ValueChanged<String> onChanged;
   final String? initialValue;
 
-  const CodigoOtpField({
-    super.key,
-    required this.onChanged,
-    this.initialValue,
-  });
+  const CodigoOtpField({super.key, required this.onChanged, this.initialValue});
 
   @override
   State<CodigoOtpField> createState() => _CodigoOtpFieldState();
@@ -145,10 +140,12 @@ class _CodigoOtpFieldState extends State<CodigoOtpField> {
               width: 46,
               height: 54,
               decoration: BoxDecoration(
-                color: DinixColors.surfaceElevated,
+                color: CoresFormClaro.cartao,
                 borderRadius: BorderRadius.circular(AppRadius.input),
                 border: Border.all(
-                  color: preenchido ? DinixColors.primary : AppColors.grey800,
+                  color: preenchido
+                      ? DinixColors.primary
+                      : CoresFormClaro.borda,
                   width: preenchido ? AppBorder.active : AppBorder.thin,
                 ),
               ),
@@ -164,7 +161,7 @@ class _CodigoOtpFieldState extends State<CodigoOtpField> {
                       : TextInputAction.next,
                   style: TextStyle(
                     fontFamily: AppFonts.family,
-                    color: DinixColors.textPrimary,
+                    color: CoresFormClaro.texto,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                     height: 1,

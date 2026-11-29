@@ -36,7 +36,7 @@ Future<T?> showAppSelectSheet<T>({
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: AppColors.grey700,
+                    color: DinixColors.border,
                     borderRadius: BorderRadius.circular(99),
                   ),
                 ),
@@ -68,8 +68,7 @@ Future<T?> showAppSelectSheet<T>({
                     itemCount: items.length,
                     itemBuilder: (_, index) {
                       final item = items[index];
-                      final selectedItem =
-                          selected != null && selected == item;
+                      final selectedItem = selected != null && selected == item;
                       final subtitle = subtitleOf?.call(item);
                       return ListTile(
                         leading: leadingOf?.call(item),

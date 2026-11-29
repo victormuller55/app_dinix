@@ -8,6 +8,7 @@ import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/fade_slide_in.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:muller_package/muller_package.dart'
@@ -73,31 +74,21 @@ class _SobraMensalPageState extends State<SobraMensalPage> {
 
   Widget _cardResumo(SobraMensalResumo resumo) {
     final positiva = resumo.mediaSobra >= 0;
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: DinixColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: positiva
-              ? DinixColors.primary.withValues(alpha: 0.45)
-              : _corDespesa.withValues(alpha: 0.45),
-        ),
-      ),
+    return DinixCardDestaque(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           appText(
             'Média dos próximos ${resumo.meses.length} meses',
-            color: DinixColors.textMuted,
+            color: DinixColors.primary,
+            bold: true,
             fontSize: AppFontSizes.verySmall,
           ),
           appSizedBox(height: 8),
           appText(
             formataMoeda(resumo.mediaSobra),
             bold: true,
-            color: positiva ? DinixColors.primary : _corDespesa,
+            color: positiva ? CoresDestaque.texto : _corDespesa,
             fontSize: 28,
           ),
           appSizedBox(height: 14),
@@ -126,18 +117,14 @@ class _SobraMensalPageState extends State<SobraMensalPage> {
   }
 
   Widget _miniMetrica(String titulo, String valor, Color cor) {
-    return Container(
+    return DinixPilulaDestaque(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: DinixColors.surface,
-        borderRadius: BorderRadius.circular(12),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           appText(
             titulo,
-            color: DinixColors.textMuted,
+            color: CoresDestaque.apagado,
             fontSize: AppFontSizes.verySmall,
           ),
           appSizedBox(height: 4),
@@ -221,7 +208,7 @@ class _SobraMensalPageState extends State<SobraMensalPage> {
         ),
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Divider(height: 1, color: AppColors.grey800),
+          child: Divider(height: 1, color: DinixColors.border),
         ),
         appSizedBox(height: 8),
         _linhaDetalhe(

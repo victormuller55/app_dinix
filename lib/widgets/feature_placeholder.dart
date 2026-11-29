@@ -8,11 +8,7 @@ Widget featurePlaceholder({
   required IconData icon,
 }) {
   return Center(
-    child: emptyMessage(
-      title: title,
-      subtitle: subtitle,
-      icon: icon,
-    ),
+    child: emptyMessage(title: title, subtitle: subtitle, icon: icon),
   );
 }
 

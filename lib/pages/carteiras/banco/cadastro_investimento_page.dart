@@ -56,10 +56,7 @@ class _CadastroInvestimentoPageState extends State<CadastroInvestimentoPage> {
     _nomeForm.controller.text = widget.investimento?.nome ?? '';
   }
 
-  Future<void> _executar(
-    Future<void> Function() acao,
-    String mensagem,
-  ) async {
+  Future<void> _executar(Future<void> Function() acao, String mensagem) async {
     setState(() => _carregando = true);
     try {
       await acao();
@@ -114,9 +111,7 @@ class _CadastroInvestimentoPageState extends State<CadastroInvestimentoPage> {
           controller: _valorController,
           onChanged: () => setState(() {}),
         ),
-        revisao: {
-          rotuloValor: formataMoeda(parseValor(_valorController.text)),
-        },
+        revisao: {rotuloValor: formataMoeda(parseValor(_valorController.text))},
         validar: () => validateValorOpcional(_valorController.text),
       ),
       EtapaFluxo(

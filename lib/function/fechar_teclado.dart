@@ -13,7 +13,8 @@ class FecharTecladoNavigatorObserver extends NavigatorObserver {
   }
 
   @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _fechar();
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _fechar();
 
   @override
   void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _fechar();

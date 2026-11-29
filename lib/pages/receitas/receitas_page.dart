@@ -13,6 +13,7 @@ import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/empty.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -58,7 +59,10 @@ class _ReceitasPageState extends State<ReceitasPage> {
     return conta?.nomeBanco ?? conta?.nome ?? 'Conta';
   }
 
-  String _nomeOrigem(ReceitaModel receita, Map<String, CategoriaModel> categorias) {
+  String _nomeOrigem(
+    ReceitaModel receita,
+    Map<String, CategoriaModel> categorias,
+  ) {
     final categoria = categorias[receita.idCategoria ?? ''];
     return categoria?.nome ?? receita.descricao ?? 'Ganho';
   }
@@ -66,24 +70,22 @@ class _ReceitasPageState extends State<ReceitasPage> {
   Widget _resumoDia(ResumoDiaReceitas resumo) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: appContainer(
-        padding: const EdgeInsets.all(16),
-        backgroundColor: DinixColors.surfaceElevated,
-        radius: BorderRadius.circular(AppRadius.card),
+      child: DinixCardDestaque(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             appText(
               'Hoje · ${isoParaBr(resumo.dataIso)}',
-              color: DinixColors.textMuted,
+              color: DinixColors.primary,
+              bold: true,
               fontSize: AppFontSizes.verySmall,
             ),
             appSizedBox(height: AppSpacing.small),
             appText(
               formataMoeda(resumo.total),
               bold: true,
-              color: const Color(0xFF4CAF50),
-              fontSize: AppFontSizes.big,
+              color: CoresDestaque.texto,
+              fontSize: 28,
             ),
           ],
         ),
@@ -105,10 +107,16 @@ class _ReceitasPageState extends State<ReceitasPage> {
           onTap: () => _abrirCadastro(receita: receita),
           leading: CircleAvatar(
             backgroundColor: const Color(0xFF1B5E20),
-            child: Icon(Phosphor.arrowDown, color: const Color(0xFF4CAF50), size: 20),
+            child: Icon(
+              Phosphor.arrowDown,
+              color: const Color(0xFF4CAF50),
+              size: 20,
+            ),
           ),
           title: appText(
-            receita.descricao?.isNotEmpty == true ? receita.descricao! : _nomeOrigem(receita, categorias),
+            receita.descricao?.isNotEmpty == true
+                ? receita.descricao!
+                : _nomeOrigem(receita, categorias),
             bold: true,
             color: DinixColors.textPrimary,
           ),
@@ -201,7 +209,7 @@ class _ReceitasPageState extends State<ReceitasPage> {
       );
     }
 
-    return scaffold(
+    return dinixScaffold(
       title: 'Entradas',
       centerTitle: true,
       background: DinixColors.background,

@@ -16,6 +16,8 @@ import 'package:app_dinix/widgets/banco_icon.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/empty.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
+import 'package:app_dinix/widgets/login/auth_layout.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -82,29 +84,27 @@ class _CartoesPageState extends State<CartoesPage> {
   }
 
   /// Rótulo pequeno sobre um valor em destaque. Sem [valor], mostra um traço.
-  Widget _info({required String rotulo, String? valor, String? detalhe}) {
+  Widget _info({
+    required String rotulo,
+    String? valor,
+    String? detalhe,
+    bool escuro = false,
+  }) {
+    final apagado = escuro ? CoresDestaque.apagado : DinixColors.textMuted;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        appText(
-          rotulo,
-          color: DinixColors.textMuted,
-          fontSize: AppFontSizes.verySmall,
-        ),
+        appText(rotulo, color: apagado, fontSize: AppFontSizes.verySmall),
         appSizedBox(height: 2),
         appText(
           valor ?? '—',
           bold: true,
-          color: DinixColors.textPrimary,
+          color: escuro ? CoresDestaque.texto : DinixColors.textPrimary,
           fontSize: AppFontSizes.small,
         ),
         if (detalhe != null) ...[
           appSizedBox(height: 2),
-          appText(
-            detalhe,
-            color: DinixColors.textMuted,
-            fontSize: AppFontSizes.verySmall,
-          ),
+          appText(detalhe, color: apagado, fontSize: AppFontSizes.verySmall),
         ],
       ],
     );
@@ -150,7 +150,8 @@ class _CartoesPageState extends State<CartoesPage> {
       final usadoCartao = cartao.limiteUsado ?? 0;
       limite += limiteCartao;
       usado += usadoCartao;
-      disponivel += cartao.limiteDisponivel ??
+      disponivel +=
+          cartao.limiteDisponivel ??
           (limiteCartao - usadoCartao).clamp(0.0, limiteCartao);
     }
     final percentualUsado = formataPercentualLimite(usado, limite);
@@ -161,74 +162,69 @@ class _CartoesPageState extends State<CartoesPage> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: Material(
-        color: DinixColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              appText(
-                'Limite disponível',
-                color: DinixColors.textMuted,
-                fontSize: AppFontSizes.verySmall,
-              ),
-              appSizedBox(height: 4),
-              appText(
-                formataMoeda(disponivel),
-                bold: true,
-                color: DinixColors.textPrimary,
-                fontSize: 28,
-              ),
-              appSizedBox(height: 12),
-              BarraLimiteBancos(limite: limite, usos: usos),
-              appSizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  appText(
-                    percentualUsado == null
-                        ? 'Usado ${formataMoeda(usado)}'
-                        : 'Usado ${formataMoeda(usado)} ($percentualUsado)',
-                    color: DinixColors.textMuted,
-                    fontSize: AppFontSizes.verySmall,
-                  ),
-                  appText(
-                    'Limite ${formataMoeda(limite)}',
-                    color: DinixColors.textMuted,
-                    fontSize: AppFontSizes.verySmall,
-                  ),
-                ],
-              ),
-              appSizedBox(height: 14),
-              _linhaInfos(
-                _info(
-                  rotulo: 'Faturas atuais',
-                  valor: totalFaturas == null
-                      ? null
-                      : formataMoeda(totalFaturas),
-                  detalhe: quantidade == 1 ? '1 cartão' : '$quantidade cartões',
+      child: DinixCardDestaque(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            appText(
+              'Limite disponível',
+              color: DinixColors.primary,
+              bold: true,
+              fontSize: AppFontSizes.verySmall,
+            ),
+            appSizedBox(height: 4),
+            appText(
+              formataMoeda(disponivel),
+              bold: true,
+              color: CoresDestaque.texto,
+              fontSize: 28,
+            ),
+            appSizedBox(height: 12),
+            BarraLimiteBancos(
+              limite: limite,
+              usos: usos,
+              fundo: kAuthTopoPreto,
+            ),
+            appSizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                appText(
+                  percentualUsado == null
+                      ? 'Usado ${formataMoeda(usado)}'
+                      : 'Usado ${formataMoeda(usado)} ($percentualUsado)',
+                  color: CoresDestaque.apagado,
+                  fontSize: AppFontSizes.verySmall,
                 ),
-                _info(
-                  rotulo: 'Próximo vencimento',
-                  valor: vencimento == null
-                      ? null
-                      : rotuloPrazo(vencimento.dias),
-                  detalhe: vencimento?.cartao.banco ?? vencimento?.cartao.nome,
+                appText(
+                  'Limite ${formataMoeda(limite)}',
+                  color: CoresDestaque.apagado,
+                  fontSize: AppFontSizes.verySmall,
                 ),
+              ],
+            ),
+            appSizedBox(height: 14),
+            _linhaInfos(
+              _info(
+                rotulo: 'Faturas atuais',
+                valor: totalFaturas == null ? null : formataMoeda(totalFaturas),
+                detalhe: quantidade == 1 ? '1 cartão' : '$quantidade cartões',
+                escuro: true,
               ),
-            ],
-          ),
+              _info(
+                rotulo: 'Próximo vencimento',
+                valor: vencimento == null ? null : rotuloPrazo(vencimento.dias),
+                detalhe: vencimento?.cartao.banco ?? vencimento?.cartao.nome,
+                escuro: true,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _item(
-    CartaoCreditoModel cartao,
-    List<FaturaCartaoModel>? faturas,
-  ) {
+  Widget _item(CartaoCreditoModel cartao, List<FaturaCartaoModel>? faturas) {
     final limite = cartao.limite ?? 0;
     final usado = cartao.limiteUsado ?? 0;
     final disponivel =
@@ -390,8 +386,7 @@ class _CartoesPageState extends State<CartoesPage> {
         if (state is CartoesErrorState) {
           return appErrorState(
             errorModel: state.errorModel,
-            subtitle:
-                state.errorModel.mensagem ?? 'Erro ao carregar cartões.',
+            subtitle: state.errorModel.mensagem ?? 'Erro ao carregar cartões.',
             onRetry: () => bloc.add(CartoesLoadEvent(forceRefresh: true)),
           );
         }
@@ -409,7 +404,8 @@ class _CartoesPageState extends State<CartoesPage> {
               onRefresh: atualizar,
               child: emptyMessage(
                 title: 'Nenhum cartão',
-                subtitle: 'Cadastre um cartão vinculado a uma conta para compras no crédito.',
+                subtitle:
+                    'Cadastre um cartão vinculado a uma conta para compras no crédito.',
                 icon: Phosphor.creditCard,
               ),
             );

@@ -22,10 +22,22 @@ class Phosphor {
   static const IconData alien = IconData(59558, fontFamily: family);
   static const IconData alignBottom = IconData(58630, fontFamily: family);
   static const IconData alignBottomSimple = IconData(60172, fontFamily: family);
-  static const IconData alignCenterHorizontal = IconData(58634, fontFamily: family);
-  static const IconData alignCenterHorizontalSimple = IconData(60174, fontFamily: family);
-  static const IconData alignCenterVertical = IconData(58636, fontFamily: family);
-  static const IconData alignCenterVerticalSimple = IconData(60176, fontFamily: family);
+  static const IconData alignCenterHorizontal = IconData(
+    58634,
+    fontFamily: family,
+  );
+  static const IconData alignCenterHorizontalSimple = IconData(
+    60174,
+    fontFamily: family,
+  );
+  static const IconData alignCenterVertical = IconData(
+    58636,
+    fontFamily: family,
+  );
+  static const IconData alignCenterVerticalSimple = IconData(
+    60176,
+    fontFamily: family,
+  );
   static const IconData alignLeft = IconData(58638, fontFamily: family);
   static const IconData alignLeftSimple = IconData(60142, fontFamily: family);
   static const IconData alignRight = IconData(58640, fontFamily: family);
@@ -49,36 +61,72 @@ class Phosphor {
   static const IconData armchair = IconData(57362, fontFamily: family);
   static const IconData arrowArcLeft = IconData(57364, fontFamily: family);
   static const IconData arrowArcRight = IconData(57366, fontFamily: family);
-  static const IconData arrowBendDoubleUpLeft = IconData(57402, fontFamily: family);
-  static const IconData arrowBendDoubleUpRight = IconData(57404, fontFamily: family);
+  static const IconData arrowBendDoubleUpLeft = IconData(
+    57402,
+    fontFamily: family,
+  );
+  static const IconData arrowBendDoubleUpRight = IconData(
+    57404,
+    fontFamily: family,
+  );
   static const IconData arrowBendDownLeft = IconData(57368, fontFamily: family);
-  static const IconData arrowBendDownRight = IconData(57370, fontFamily: family);
+  static const IconData arrowBendDownRight = IconData(
+    57370,
+    fontFamily: family,
+  );
   static const IconData arrowBendLeftDown = IconData(57372, fontFamily: family);
   static const IconData arrowBendLeftUp = IconData(57374, fontFamily: family);
-  static const IconData arrowBendRightDown = IconData(57376, fontFamily: family);
+  static const IconData arrowBendRightDown = IconData(
+    57376,
+    fontFamily: family,
+  );
   static const IconData arrowBendRightUp = IconData(57378, fontFamily: family);
   static const IconData arrowBendUpLeft = IconData(57380, fontFamily: family);
   static const IconData arrowBendUpRight = IconData(57382, fontFamily: family);
   static const IconData arrowCircleDown = IconData(57384, fontFamily: family);
-  static const IconData arrowCircleDownLeft = IconData(57386, fontFamily: family);
-  static const IconData arrowCircleDownRight = IconData(57388, fontFamily: family);
+  static const IconData arrowCircleDownLeft = IconData(
+    57386,
+    fontFamily: family,
+  );
+  static const IconData arrowCircleDownRight = IconData(
+    57388,
+    fontFamily: family,
+  );
   static const IconData arrowCircleLeft = IconData(57434, fontFamily: family);
   static const IconData arrowCircleRight = IconData(57390, fontFamily: family);
   static const IconData arrowCircleUp = IconData(57392, fontFamily: family);
   static const IconData arrowCircleUpLeft = IconData(57394, fontFamily: family);
-  static const IconData arrowCircleUpRight = IconData(57396, fontFamily: family);
+  static const IconData arrowCircleUpRight = IconData(
+    57396,
+    fontFamily: family,
+  );
   static const IconData arrowClockwise = IconData(57398, fontFamily: family);
-  static const IconData arrowCounterClockwise = IconData(57400, fontFamily: family);
+  static const IconData arrowCounterClockwise = IconData(
+    57400,
+    fontFamily: family,
+  );
   static const IconData arrowDown = IconData(57406, fontFamily: family);
   static const IconData arrowDownLeft = IconData(57408, fontFamily: family);
   static const IconData arrowDownRight = IconData(57410, fontFamily: family);
-  static const IconData arrowElbowDownLeft = IconData(57412, fontFamily: family);
-  static const IconData arrowElbowDownRight = IconData(57414, fontFamily: family);
+  static const IconData arrowElbowDownLeft = IconData(
+    57412,
+    fontFamily: family,
+  );
+  static const IconData arrowElbowDownRight = IconData(
+    57414,
+    fontFamily: family,
+  );
   static const IconData arrowElbowLeft = IconData(57416, fontFamily: family);
-  static const IconData arrowElbowLeftDown = IconData(57418, fontFamily: family);
+  static const IconData arrowElbowLeftDown = IconData(
+    57418,
+    fontFamily: family,
+  );
   static const IconData arrowElbowLeftUp = IconData(57420, fontFamily: family);
   static const IconData arrowElbowRight = IconData(57422, fontFamily: family);
-  static const IconData arrowElbowRightDown = IconData(57424, fontFamily: family);
+  static const IconData arrowElbowRightDown = IconData(
+    57424,
+    fontFamily: family,
+  );
   static const IconData arrowElbowRightUp = IconData(57426, fontFamily: family);
   static const IconData arrowElbowUpLeft = IconData(57428, fontFamily: family);
   static const IconData arrowElbowUpRight = IconData(57430, fontFamily: family);
@@ -90,14 +138,20 @@ class Phosphor {
   static const IconData arrowFatLineUp = IconData(58658, fontFamily: family);
   static const IconData arrowFatLinesDown = IconData(58660, fontFamily: family);
   static const IconData arrowFatLinesLeft = IconData(58662, fontFamily: family);
-  static const IconData arrowFatLinesRight = IconData(58664, fontFamily: family);
+  static const IconData arrowFatLinesRight = IconData(
+    58664,
+    fontFamily: family,
+  );
   static const IconData arrowFatLinesUp = IconData(58666, fontFamily: family);
   static const IconData arrowFatRight = IconData(58668, fontFamily: family);
   static const IconData arrowFatUp = IconData(58670, fontFamily: family);
   static const IconData arrowLeft = IconData(57432, fontFamily: family);
   static const IconData arrowLineDown = IconData(57436, fontFamily: family);
   static const IconData arrowLineDownLeft = IconData(57438, fontFamily: family);
-  static const IconData arrowLineDownRight = IconData(57440, fontFamily: family);
+  static const IconData arrowLineDownRight = IconData(
+    57440,
+    fontFamily: family,
+  );
   static const IconData arrowLineLeft = IconData(57442, fontFamily: family);
   static const IconData arrowLineRight = IconData(57444, fontFamily: family);
   static const IconData arrowLineUp = IconData(57446, fontFamily: family);
@@ -105,15 +159,24 @@ class Phosphor {
   static const IconData arrowLineUpRight = IconData(57450, fontFamily: family);
   static const IconData arrowRight = IconData(57452, fontFamily: family);
   static const IconData arrowSquareDown = IconData(57454, fontFamily: family);
-  static const IconData arrowSquareDownLeft = IconData(57456, fontFamily: family);
-  static const IconData arrowSquareDownRight = IconData(57458, fontFamily: family);
+  static const IconData arrowSquareDownLeft = IconData(
+    57456,
+    fontFamily: family,
+  );
+  static const IconData arrowSquareDownRight = IconData(
+    57458,
+    fontFamily: family,
+  );
   static const IconData arrowSquareIn = IconData(58844, fontFamily: family);
   static const IconData arrowSquareLeft = IconData(57460, fontFamily: family);
   static const IconData arrowSquareOut = IconData(58846, fontFamily: family);
   static const IconData arrowSquareRight = IconData(57462, fontFamily: family);
   static const IconData arrowSquareUp = IconData(57464, fontFamily: family);
   static const IconData arrowSquareUpLeft = IconData(57466, fontFamily: family);
-  static const IconData arrowSquareUpRight = IconData(57468, fontFamily: family);
+  static const IconData arrowSquareUpRight = IconData(
+    57468,
+    fontFamily: family,
+  );
   static const IconData arrowUDownLeft = IconData(57470, fontFamily: family);
   static const IconData arrowUDownRight = IconData(57472, fontFamily: family);
   static const IconData arrowULeftDown = IconData(57474, fontFamily: family);
@@ -126,20 +189,35 @@ class Phosphor {
   static const IconData arrowUpLeft = IconData(57488, fontFamily: family);
   static const IconData arrowUpRight = IconData(57490, fontFamily: family);
   static const IconData arrowsClockwise = IconData(57492, fontFamily: family);
-  static const IconData arrowsCounterClockwise = IconData(57494, fontFamily: family);
+  static const IconData arrowsCounterClockwise = IconData(
+    57494,
+    fontFamily: family,
+  );
   static const IconData arrowsDownUp = IconData(57496, fontFamily: family);
   static const IconData arrowsHorizontal = IconData(60166, fontFamily: family);
   static const IconData arrowsIn = IconData(57498, fontFamily: family);
   static const IconData arrowsInCardinal = IconData(57500, fontFamily: family);
-  static const IconData arrowsInLineHorizontal = IconData(58672, fontFamily: family);
-  static const IconData arrowsInLineVertical = IconData(58674, fontFamily: family);
+  static const IconData arrowsInLineHorizontal = IconData(
+    58672,
+    fontFamily: family,
+  );
+  static const IconData arrowsInLineVertical = IconData(
+    58674,
+    fontFamily: family,
+  );
   static const IconData arrowsInSimple = IconData(57502, fontFamily: family);
   static const IconData arrowsLeftRight = IconData(57504, fontFamily: family);
   static const IconData arrowsMerge = IconData(60734, fontFamily: family);
   static const IconData arrowsOut = IconData(57506, fontFamily: family);
   static const IconData arrowsOutCardinal = IconData(57508, fontFamily: family);
-  static const IconData arrowsOutLineHorizontal = IconData(58676, fontFamily: family);
-  static const IconData arrowsOutLineVertical = IconData(58678, fontFamily: family);
+  static const IconData arrowsOutLineHorizontal = IconData(
+    58676,
+    fontFamily: family,
+  );
+  static const IconData arrowsOutLineVertical = IconData(
+    58678,
+    fontFamily: family,
+  );
   static const IconData arrowsOutSimple = IconData(57510, fontFamily: family);
   static const IconData arrowsSplit = IconData(60732, fontFamily: family);
   static const IconData arrowsVertical = IconData(60164, fontFamily: family);
@@ -173,21 +251,45 @@ class Phosphor {
   static const IconData basketball = IconData(59172, fontFamily: family);
   static const IconData bathtub = IconData(59422, fontFamily: family);
   static const IconData batteryCharging = IconData(57530, fontFamily: family);
-  static const IconData batteryChargingVertical = IconData(57532, fontFamily: family);
+  static const IconData batteryChargingVertical = IconData(
+    57532,
+    fontFamily: family,
+  );
   static const IconData batteryEmpty = IconData(57534, fontFamily: family);
   static const IconData batteryFull = IconData(57536, fontFamily: family);
   static const IconData batteryHigh = IconData(57538, fontFamily: family);
   static const IconData batteryLow = IconData(57540, fontFamily: family);
   static const IconData batteryMedium = IconData(57542, fontFamily: family);
   static const IconData batteryPlus = IconData(59400, fontFamily: family);
-  static const IconData batteryPlusVertical = IconData(60496, fontFamily: family);
-  static const IconData batteryVerticalEmpty = IconData(59334, fontFamily: family);
-  static const IconData batteryVerticalFull = IconData(59332, fontFamily: family);
-  static const IconData batteryVerticalHigh = IconData(59330, fontFamily: family);
-  static const IconData batteryVerticalLow = IconData(59326, fontFamily: family);
-  static const IconData batteryVerticalMedium = IconData(59328, fontFamily: family);
+  static const IconData batteryPlusVertical = IconData(
+    60496,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalEmpty = IconData(
+    59334,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalFull = IconData(
+    59332,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalHigh = IconData(
+    59330,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalLow = IconData(
+    59326,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalMedium = IconData(
+    59328,
+    fontFamily: family,
+  );
   static const IconData batteryWarning = IconData(57544, fontFamily: family);
-  static const IconData batteryWarningVertical = IconData(57546, fontFamily: family);
+  static const IconData batteryWarningVertical = IconData(
+    57546,
+    fontFamily: family,
+  );
   static const IconData beachBall = IconData(60708, fontFamily: family);
   static const IconData beanie = IconData(59946, fontFamily: family);
   static const IconData bed = IconData(57548, fontFamily: family);
@@ -211,7 +313,10 @@ class Phosphor {
   static const IconData bird = IconData(59180, fontFamily: family);
   static const IconData blueprint = IconData(60832, fontFamily: family);
   static const IconData bluetooth = IconData(57562, fontFamily: family);
-  static const IconData bluetoothConnected = IconData(57564, fontFamily: family);
+  static const IconData bluetoothConnected = IconData(
+    57564,
+    fontFamily: family,
+  );
   static const IconData bluetoothSlash = IconData(57566, fontFamily: family);
   static const IconData bluetoothX = IconData(57568, fontFamily: family);
   static const IconData boat = IconData(59270, fontFamily: family);
@@ -288,10 +393,22 @@ class Phosphor {
   static const IconData cardholder = IconData(58874, fontFamily: family);
   static const IconData cards = IconData(57592, fontFamily: family);
   static const IconData cardsThree = IconData(61008, fontFamily: family);
-  static const IconData caretCircleDoubleDown = IconData(57622, fontFamily: family);
-  static const IconData caretCircleDoubleLeft = IconData(57624, fontFamily: family);
-  static const IconData caretCircleDoubleRight = IconData(57626, fontFamily: family);
-  static const IconData caretCircleDoubleUp = IconData(57628, fontFamily: family);
+  static const IconData caretCircleDoubleDown = IconData(
+    57622,
+    fontFamily: family,
+  );
+  static const IconData caretCircleDoubleLeft = IconData(
+    57624,
+    fontFamily: family,
+  );
+  static const IconData caretCircleDoubleRight = IconData(
+    57626,
+    fontFamily: family,
+  );
+  static const IconData caretCircleDoubleUp = IconData(
+    57628,
+    fontFamily: family,
+  );
   static const IconData caretCircleDown = IconData(57630, fontFamily: family);
   static const IconData caretCircleLeft = IconData(57632, fontFamily: family);
   static const IconData caretCircleRight = IconData(57634, fontFamily: family);
@@ -331,7 +448,10 @@ class Phosphor {
   static const IconData champagne = IconData(60106, fontFamily: family);
   static const IconData chargingStation = IconData(59600, fontFamily: family);
   static const IconData chartBar = IconData(57680, fontFamily: family);
-  static const IconData chartBarHorizontal = IconData(57682, fontFamily: family);
+  static const IconData chartBarHorizontal = IconData(
+    57682,
+    fontFamily: family,
+  );
   static const IconData chartDonut = IconData(60070, fontFamily: family);
   static const IconData chartLine = IconData(57684, fontFamily: family);
   static const IconData chartLineDown = IconData(59574, fontFamily: family);
@@ -389,7 +509,10 @@ class Phosphor {
   static const IconData clockAfternoon = IconData(57756, fontFamily: family);
   static const IconData clockClockwise = IconData(57758, fontFamily: family);
   static const IconData clockCountdown = IconData(60716, fontFamily: family);
-  static const IconData clockCounterClockwise = IconData(57760, fontFamily: family);
+  static const IconData clockCounterClockwise = IconData(
+    57760,
+    fontFamily: family,
+  );
   static const IconData clockUser = IconData(60908, fontFamily: family);
   static const IconData closedCaptioning = IconData(57764, fontFamily: family);
   static const IconData cloud = IconData(57770, fontFamily: family);
@@ -428,7 +551,10 @@ class Phosphor {
   static const IconData compassTool = IconData(59918, fontFamily: family);
   static const IconData computerTower = IconData(58696, fontFamily: family);
   static const IconData confetti = IconData(59418, fontFamily: family);
-  static const IconData contactlessPayment = IconData(60738, fontFamily: family);
+  static const IconData contactlessPayment = IconData(
+    60738,
+    fontFamily: family,
+  );
   static const IconData control = IconData(60582, fontFamily: family);
   static const IconData cookie = IconData(59082, fontFamily: family);
   static const IconData cookingPot = IconData(59236, fontFamily: family);
@@ -458,10 +584,16 @@ class Phosphor {
   static const IconData cubeFocus = IconData(60682, fontFamily: family);
   static const IconData cubeTransparent = IconData(60540, fontFamily: family);
   static const IconData currencyBtc = IconData(58904, fontFamily: family);
-  static const IconData currencyCircleDollar = IconData(58700, fontFamily: family);
+  static const IconData currencyCircleDollar = IconData(
+    58700,
+    fontFamily: family,
+  );
   static const IconData currencyCny = IconData(58702, fontFamily: family);
   static const IconData currencyDollar = IconData(58704, fontFamily: family);
-  static const IconData currencyDollarSimple = IconData(58706, fontFamily: family);
+  static const IconData currencyDollarSimple = IconData(
+    58706,
+    fontFamily: family,
+  );
   static const IconData currencyEth = IconData(60122, fontFamily: family);
   static const IconData currencyEur = IconData(58708, fontFamily: family);
   static const IconData currencyGbp = IconData(58710, fontFamily: family);
@@ -482,13 +614,25 @@ class Phosphor {
   static const IconData detective = IconData(59454, fontFamily: family);
   static const IconData devToLogo = IconData(60686, fontFamily: family);
   static const IconData deviceMobile = IconData(57824, fontFamily: family);
-  static const IconData deviceMobileCamera = IconData(57826, fontFamily: family);
+  static const IconData deviceMobileCamera = IconData(
+    57826,
+    fontFamily: family,
+  );
   static const IconData deviceMobileSlash = IconData(60998, fontFamily: family);
-  static const IconData deviceMobileSpeaker = IconData(57828, fontFamily: family);
+  static const IconData deviceMobileSpeaker = IconData(
+    57828,
+    fontFamily: family,
+  );
   static const IconData deviceRotate = IconData(60914, fontFamily: family);
   static const IconData deviceTablet = IconData(57830, fontFamily: family);
-  static const IconData deviceTabletCamera = IconData(57832, fontFamily: family);
-  static const IconData deviceTabletSpeaker = IconData(57834, fontFamily: family);
+  static const IconData deviceTabletCamera = IconData(
+    57832,
+    fontFamily: family,
+  );
+  static const IconData deviceTabletSpeaker = IconData(
+    57834,
+    fontFamily: family,
+  );
   static const IconData devices = IconData(60324, fontFamily: family);
   static const IconData diamond = IconData(57836, fontFamily: family);
   static const IconData diamondsFour = IconData(59636, fontFamily: family);
@@ -513,9 +657,15 @@ class Phosphor {
   static const IconData dotsSixVertical = IconData(60130, fontFamily: family);
   static const IconData dotsThree = IconData(57854, fontFamily: family);
   static const IconData dotsThreeCircle = IconData(57856, fontFamily: family);
-  static const IconData dotsThreeCircleVertical = IconData(57858, fontFamily: family);
+  static const IconData dotsThreeCircleVertical = IconData(
+    57858,
+    fontFamily: family,
+  );
   static const IconData dotsThreeOutline = IconData(57860, fontFamily: family);
-  static const IconData dotsThreeOutlineVertical = IconData(57862, fontFamily: family);
+  static const IconData dotsThreeOutlineVertical = IconData(
+    57862,
+    fontFamily: family,
+  );
   static const IconData dotsThreeVertical = IconData(57864, fontFamily: family);
   static const IconData download = IconData(57866, fontFamily: family);
   static const IconData downloadSimple = IconData(57868, fontFamily: family);
@@ -541,7 +691,10 @@ class Phosphor {
   static const IconData envelope = IconData(57876, fontFamily: family);
   static const IconData envelopeOpen = IconData(57878, fontFamily: family);
   static const IconData envelopeSimple = IconData(57880, fontFamily: family);
-  static const IconData envelopeSimpleOpen = IconData(57882, fontFamily: family);
+  static const IconData envelopeSimpleOpen = IconData(
+    57882,
+    fontFamily: family,
+  );
   static const IconData equalizer = IconData(60348, fontFamily: family);
   static const IconData equals = IconData(57884, fontFamily: family);
   static const IconData eraser = IconData(57886, fontFamily: family);
@@ -593,7 +746,10 @@ class Phosphor {
   static const IconData fileJs = IconData(60196, fontFamily: family);
   static const IconData fileJsx = IconData(60218, fontFamily: family);
   static const IconData fileLock = IconData(59740, fontFamily: family);
-  static const IconData fileMagnifyingGlass = IconData(57912, fontFamily: family);
+  static const IconData fileMagnifyingGlass = IconData(
+    57912,
+    fontFamily: family,
+  );
   static const IconData fileMd = IconData(60752, fontFamily: family);
   static const IconData fileMinus = IconData(57908, fontFamily: family);
   static const IconData filePdf = IconData(59138, fontFamily: family);
@@ -653,7 +809,10 @@ class Phosphor {
   static const IconData folderOpen = IconData(57942, fontFamily: family);
   static const IconData folderPlus = IconData(57944, fontFamily: family);
   static const IconData folderSimple = IconData(57946, fontFamily: family);
-  static const IconData folderSimpleDashed = IconData(60458, fontFamily: family);
+  static const IconData folderSimpleDashed = IconData(
+    60458,
+    fontFamily: family,
+  );
   static const IconData folderSimpleLock = IconData(60254, fontFamily: family);
   static const IconData folderSimpleMinus = IconData(57948, fontFamily: family);
   static const IconData folderSimplePlus = IconData(57950, fontFamily: family);
@@ -702,8 +861,14 @@ class Phosphor {
   static const IconData gitlabLogo = IconData(59028, fontFamily: family);
   static const IconData gitlabLogoSimple = IconData(59030, fontFamily: family);
   static const IconData globe = IconData(57992, fontFamily: family);
-  static const IconData globeHemisphereEast = IconData(57994, fontFamily: family);
-  static const IconData globeHemisphereWest = IconData(57996, fontFamily: family);
+  static const IconData globeHemisphereEast = IconData(
+    57994,
+    fontFamily: family,
+  );
+  static const IconData globeHemisphereWest = IconData(
+    57996,
+    fontFamily: family,
+  );
   static const IconData globeSimple = IconData(57998, fontFamily: family);
   static const IconData globeSimpleX = IconData(57988, fontFamily: family);
   static const IconData globeStand = IconData(58000, fontFamily: family);
@@ -711,13 +876,19 @@ class Phosphor {
   static const IconData goggles = IconData(60596, fontFamily: family);
   static const IconData golf = IconData(59966, fontFamily: family);
   static const IconData goodreadsLogo = IconData(60688, fontFamily: family);
-  static const IconData googleCardboardLogo = IconData(59318, fontFamily: family);
+  static const IconData googleCardboardLogo = IconData(
+    59318,
+    fontFamily: family,
+  );
   static const IconData googleChromeLogo = IconData(59766, fontFamily: family);
   static const IconData googleDriveLogo = IconData(59638, fontFamily: family);
   static const IconData googleLogo = IconData(58002, fontFamily: family);
   static const IconData googlePhotosLogo = IconData(60306, fontFamily: family);
   static const IconData googlePlayLogo = IconData(58004, fontFamily: family);
-  static const IconData googlePodcastsLogo = IconData(60308, fontFamily: family);
+  static const IconData googlePodcastsLogo = IconData(
+    60308,
+    fontFamily: family,
+  );
   static const IconData gps = IconData(60888, fontFamily: family);
   static const IconData gpsFix = IconData(60886, fontFamily: family);
   static const IconData gpsSlash = IconData(60884, fontFamily: family);
@@ -728,7 +899,10 @@ class Phosphor {
   static const IconData graph = IconData(60248, fontFamily: family);
   static const IconData graphicsCard = IconData(58898, fontFamily: family);
   static const IconData greaterThan = IconData(60868, fontFamily: family);
-  static const IconData greaterThanOrEqual = IconData(60834, fontFamily: family);
+  static const IconData greaterThanOrEqual = IconData(
+    60834,
+    fontFamily: family,
+  );
   static const IconData gridFour = IconData(58006, fontFamily: family);
   static const IconData gridNine = IconData(60556, fontFamily: family);
   static const IconData guitar = IconData(60042, fontFamily: family);
@@ -771,7 +945,10 @@ class Phosphor {
   static const IconData heartBreak = IconData(60392, fontFamily: family);
   static const IconData heartHalf = IconData(60488, fontFamily: family);
   static const IconData heartStraight = IconData(58026, fontFamily: family);
-  static const IconData heartStraightBreak = IconData(60312, fontFamily: family);
+  static const IconData heartStraightBreak = IconData(
+    60312,
+    fontFamily: family,
+  );
   static const IconData heartbeat = IconData(58028, fontFamily: family);
   static const IconData hexagon = IconData(58030, fontFamily: family);
   static const IconData highDefinition = IconData(60046, fontFamily: family);
@@ -787,16 +964,31 @@ class Phosphor {
   static const IconData hourglassLow = IconData(58038, fontFamily: family);
   static const IconData hourglassMedium = IconData(58040, fontFamily: family);
   static const IconData hourglassSimple = IconData(58042, fontFamily: family);
-  static const IconData hourglassSimpleHigh = IconData(58044, fontFamily: family);
-  static const IconData hourglassSimpleLow = IconData(58046, fontFamily: family);
-  static const IconData hourglassSimpleMedium = IconData(58048, fontFamily: family);
+  static const IconData hourglassSimpleHigh = IconData(
+    58044,
+    fontFamily: family,
+  );
+  static const IconData hourglassSimpleLow = IconData(
+    58046,
+    fontFamily: family,
+  );
+  static const IconData hourglassSimpleMedium = IconData(
+    58048,
+    fontFamily: family,
+  );
   static const IconData house = IconData(58050, fontFamily: family);
   static const IconData houseLine = IconData(58052, fontFamily: family);
   static const IconData houseSimple = IconData(58054, fontFamily: family);
   static const IconData hurricane = IconData(59534, fontFamily: family);
   static const IconData iceCream = IconData(59396, fontFamily: family);
-  static const IconData identificationBadge = IconData(59126, fontFamily: family);
-  static const IconData identificationCard = IconData(58056, fontFamily: family);
+  static const IconData identificationBadge = IconData(
+    59126,
+    fontFamily: family,
+  );
+  static const IconData identificationCard = IconData(
+    58056,
+    fontFamily: family,
+  );
   static const IconData image = IconData(58058, fontFamily: family);
   static const IconData imageBroken = IconData(59304, fontFamily: family);
   static const IconData imageSquare = IconData(58060, fontFamily: family);
@@ -852,8 +1044,14 @@ class Phosphor {
   static const IconData linkBreak = IconData(58084, fontFamily: family);
   static const IconData linkSimple = IconData(58086, fontFamily: family);
   static const IconData linkSimpleBreak = IconData(58088, fontFamily: family);
-  static const IconData linkSimpleHorizontal = IconData(58090, fontFamily: family);
-  static const IconData linkSimpleHorizontalBreak = IconData(58092, fontFamily: family);
+  static const IconData linkSimpleHorizontal = IconData(
+    58090,
+    fontFamily: family,
+  );
+  static const IconData linkSimpleHorizontalBreak = IconData(
+    58092,
+    fontFamily: family,
+  );
   static const IconData linkedinLogo = IconData(58094, fontFamily: family);
   static const IconData linktreeLogo = IconData(60910, fontFamily: family);
   static const IconData linuxLogo = IconData(60162, fontFamily: family);
@@ -862,7 +1060,10 @@ class Phosphor {
   static const IconData listChecks = IconData(60124, fontFamily: family);
   static const IconData listDashes = IconData(58100, fontFamily: family);
   static const IconData listHeart = IconData(60382, fontFamily: family);
-  static const IconData listMagnifyingGlass = IconData(60384, fontFamily: family);
+  static const IconData listMagnifyingGlass = IconData(
+    60384,
+    fontFamily: family,
+  );
   static const IconData listNumbers = IconData(58102, fontFamily: family);
   static const IconData listPlus = IconData(58104, fontFamily: family);
   static const IconData listStar = IconData(60380, fontFamily: family);
@@ -880,8 +1081,14 @@ class Phosphor {
   static const IconData magnet = IconData(59008, fontFamily: family);
   static const IconData magnetStraight = IconData(59010, fontFamily: family);
   static const IconData magnifyingGlass = IconData(58124, fontFamily: family);
-  static const IconData magnifyingGlassMinus = IconData(58126, fontFamily: family);
-  static const IconData magnifyingGlassPlus = IconData(58128, fontFamily: family);
+  static const IconData magnifyingGlassMinus = IconData(
+    58126,
+    fontFamily: family,
+  );
+  static const IconData magnifyingGlassPlus = IconData(
+    58128,
+    fontFamily: family,
+  );
   static const IconData mailbox = IconData(60446, fontFamily: family);
   static const IconData mapPin = IconData(58134, fontFamily: family);
   static const IconData mapPinArea = IconData(60986, fontFamily: family);
@@ -914,10 +1121,22 @@ class Phosphor {
   static const IconData microphoneSlash = IconData(58152, fontFamily: family);
   static const IconData microphoneStage = IconData(59228, fontFamily: family);
   static const IconData microscope = IconData(60538, fontFamily: family);
-  static const IconData microsoftExcelLogo = IconData(60268, fontFamily: family);
-  static const IconData microsoftOutlookLogo = IconData(60272, fontFamily: family);
-  static const IconData microsoftPowerpointLogo = IconData(60110, fontFamily: family);
-  static const IconData microsoftTeamsLogo = IconData(60262, fontFamily: family);
+  static const IconData microsoftExcelLogo = IconData(
+    60268,
+    fontFamily: family,
+  );
+  static const IconData microsoftOutlookLogo = IconData(
+    60272,
+    fontFamily: family,
+  );
+  static const IconData microsoftPowerpointLogo = IconData(
+    60110,
+    fontFamily: family,
+  );
+  static const IconData microsoftTeamsLogo = IconData(
+    60262,
+    fontFamily: family,
+  );
   static const IconData microsoftWordLogo = IconData(60266, fontFamily: family);
   static const IconData minus = IconData(58154, fontFamily: family);
   static const IconData minusCircle = IconData(58156, fontFamily: family);
@@ -1010,7 +1229,10 @@ class Phosphor {
   static const IconData package = IconData(58256, fontFamily: family);
   static const IconData paintBrush = IconData(59120, fontFamily: family);
   static const IconData paintBrushBroad = IconData(58768, fontFamily: family);
-  static const IconData paintBrushHousehold = IconData(59122, fontFamily: family);
+  static const IconData paintBrushHousehold = IconData(
+    59122,
+    fontFamily: family,
+  );
   static const IconData paintBucket = IconData(58258, fontFamily: family);
   static const IconData paintRoller = IconData(59124, fontFamily: family);
   static const IconData palette = IconData(59080, fontFamily: family);
@@ -1020,7 +1242,10 @@ class Phosphor {
   static const IconData paperPlaneRight = IconData(58262, fontFamily: family);
   static const IconData paperPlaneTilt = IconData(58264, fontFamily: family);
   static const IconData paperclip = IconData(58266, fontFamily: family);
-  static const IconData paperclipHorizontal = IconData(58770, fontFamily: family);
+  static const IconData paperclipHorizontal = IconData(
+    58770,
+    fontFamily: family,
+  );
   static const IconData parachute = IconData(60028, fontFamily: family);
   static const IconData paragraph = IconData(59744, fontFamily: family);
   static const IconData parallelogram = IconData(60614, fontFamily: family);
@@ -1052,13 +1277,22 @@ class Phosphor {
   static const IconData personArmsSpread = IconData(60670, fontFamily: family);
   static const IconData personSimple = IconData(59182, fontFamily: family);
   static const IconData personSimpleBike = IconData(59188, fontFamily: family);
-  static const IconData personSimpleCircle = IconData(61016, fontFamily: family);
+  static const IconData personSimpleCircle = IconData(
+    61016,
+    fontFamily: family,
+  );
   static const IconData personSimpleHike = IconData(60756, fontFamily: family);
   static const IconData personSimpleRun = IconData(59184, fontFamily: family);
   static const IconData personSimpleSki = IconData(59164, fontFamily: family);
-  static const IconData personSimpleSnowboard = IconData(59166, fontFamily: family);
+  static const IconData personSimpleSnowboard = IconData(
+    59166,
+    fontFamily: family,
+  );
   static const IconData personSimpleSwim = IconData(59190, fontFamily: family);
-  static const IconData personSimpleTaiChi = IconData(60764, fontFamily: family);
+  static const IconData personSimpleTaiChi = IconData(
+    60764,
+    fontFamily: family,
+  );
   static const IconData personSimpleThrow = IconData(59186, fontFamily: family);
   static const IconData personSimpleWalk = IconData(59194, fontFamily: family);
   static const IconData perspective = IconData(60390, fontFamily: family);
@@ -1117,11 +1351,17 @@ class Phosphor {
   static const IconData prohibit = IconData(58334, fontFamily: family);
   static const IconData prohibitInset = IconData(58336, fontFamily: family);
   static const IconData projectorScreen = IconData(58968, fontFamily: family);
-  static const IconData projectorScreenChart = IconData(58970, fontFamily: family);
+  static const IconData projectorScreenChart = IconData(
+    58970,
+    fontFamily: family,
+  );
   static const IconData pulse = IconData(57344, fontFamily: family);
   static const IconData pushPin = IconData(58338, fontFamily: family);
   static const IconData pushPinSimple = IconData(58972, fontFamily: family);
-  static const IconData pushPinSimpleSlash = IconData(58974, fontFamily: family);
+  static const IconData pushPinSimpleSlash = IconData(
+    58974,
+    fontFamily: family,
+  );
   static const IconData pushPinSlash = IconData(58340, fontFamily: family);
   static const IconData puzzlePiece = IconData(58774, fontFamily: family);
   static const IconData qrCode = IconData(58342, fontFamily: family);
@@ -1184,8 +1424,14 @@ class Phosphor {
   static const IconData securityCamera = IconData(60580, fontFamily: family);
   static const IconData selection = IconData(59034, fontFamily: family);
   static const IconData selectionAll = IconData(59206, fontFamily: family);
-  static const IconData selectionBackground = IconData(60152, fontFamily: family);
-  static const IconData selectionForeground = IconData(60150, fontFamily: family);
+  static const IconData selectionBackground = IconData(
+    60152,
+    fontFamily: family,
+  );
+  static const IconData selectionForeground = IconData(
+    60150,
+    fontFamily: family,
+  );
   static const IconData selectionInverse = IconData(59204, fontFamily: family);
   static const IconData selectionPlus = IconData(59036, fontFamily: family);
   static const IconData selectionSlash = IconData(59038, fontFamily: family);
@@ -1207,7 +1453,10 @@ class Phosphor {
   static const IconData shoppingBag = IconData(58390, fontFamily: family);
   static const IconData shoppingBagOpen = IconData(58392, fontFamily: family);
   static const IconData shoppingCart = IconData(58398, fontFamily: family);
-  static const IconData shoppingCartSimple = IconData(58400, fontFamily: family);
+  static const IconData shoppingCartSimple = IconData(
+    58400,
+    fontFamily: family,
+  );
   static const IconData shovel = IconData(59878, fontFamily: family);
   static const IconData shower = IconData(59254, fontFamily: family);
   static const IconData shrimp = IconData(60084, fontFamily: family);
@@ -1264,7 +1513,10 @@ class Phosphor {
   static const IconData speakerSimpleHigh = IconData(58448, fontFamily: family);
   static const IconData speakerSimpleLow = IconData(58450, fontFamily: family);
   static const IconData speakerSimpleNone = IconData(58452, fontFamily: family);
-  static const IconData speakerSimpleSlash = IconData(58454, fontFamily: family);
+  static const IconData speakerSimpleSlash = IconData(
+    58454,
+    fontFamily: family,
+  );
   static const IconData speakerSimpleX = IconData(58456, fontFamily: family);
   static const IconData speakerSlash = IconData(58458, fontFamily: family);
   static const IconData speakerX = IconData(58460, fontFamily: family);
@@ -1282,8 +1534,14 @@ class Phosphor {
   static const IconData squareHalf = IconData(58466, fontFamily: family);
   static const IconData squareHalfBottom = IconData(60182, fontFamily: family);
   static const IconData squareLogo = IconData(59024, fontFamily: family);
-  static const IconData squareSplitHorizontal = IconData(59504, fontFamily: family);
-  static const IconData squareSplitVertical = IconData(59508, fontFamily: family);
+  static const IconData squareSplitHorizontal = IconData(
+    59504,
+    fontFamily: family,
+  );
+  static const IconData squareSplitVertical = IconData(
+    59508,
+    fontFamily: family,
+  );
   static const IconData squaresFour = IconData(58468, fontFamily: family);
   static const IconData stack = IconData(58470, fontFamily: family);
   static const IconData stackMinus = IconData(60916, fontFamily: family);
@@ -1292,7 +1550,10 @@ class Phosphor {
   static const IconData stackSimple = IconData(58472, fontFamily: family);
   static const IconData stairs = IconData(59628, fontFamily: family);
   static const IconData stamp = IconData(59976, fontFamily: family);
-  static const IconData standardDefinition = IconData(60048, fontFamily: family);
+  static const IconData standardDefinition = IconData(
+    60048,
+    fontFamily: family,
+  );
   static const IconData star = IconData(58474, fontFamily: family);
   static const IconData starAndCrescent = IconData(60660, fontFamily: family);
   static const IconData starFour = IconData(59044, fontFamily: family);
@@ -1402,7 +1663,10 @@ class Phosphor {
   static const IconData towel = IconData(60902, fontFamily: family);
   static const IconData tractor = IconData(60526, fontFamily: family);
   static const IconData trademark = IconData(59888, fontFamily: family);
-  static const IconData trademarkRegistered = IconData(58356, fontFamily: family);
+  static const IconData trademarkRegistered = IconData(
+    58356,
+    fontFamily: family,
+  );
   static const IconData trafficCone = IconData(59816, fontFamily: family);
   static const IconData trafficSign = IconData(59002, fontFamily: family);
   static const IconData trafficSignal = IconData(59818, fontFamily: family);
@@ -1540,10 +1804,22 @@ class PhosphorFill {
   static const IconData alien = IconData(59558, fontFamily: family);
   static const IconData alignBottom = IconData(58630, fontFamily: family);
   static const IconData alignBottomSimple = IconData(60172, fontFamily: family);
-  static const IconData alignCenterHorizontal = IconData(58634, fontFamily: family);
-  static const IconData alignCenterHorizontalSimple = IconData(60174, fontFamily: family);
-  static const IconData alignCenterVertical = IconData(58636, fontFamily: family);
-  static const IconData alignCenterVerticalSimple = IconData(60176, fontFamily: family);
+  static const IconData alignCenterHorizontal = IconData(
+    58634,
+    fontFamily: family,
+  );
+  static const IconData alignCenterHorizontalSimple = IconData(
+    60174,
+    fontFamily: family,
+  );
+  static const IconData alignCenterVertical = IconData(
+    58636,
+    fontFamily: family,
+  );
+  static const IconData alignCenterVerticalSimple = IconData(
+    60176,
+    fontFamily: family,
+  );
   static const IconData alignLeft = IconData(58638, fontFamily: family);
   static const IconData alignLeftSimple = IconData(60142, fontFamily: family);
   static const IconData alignRight = IconData(58640, fontFamily: family);
@@ -1567,36 +1843,72 @@ class PhosphorFill {
   static const IconData armchair = IconData(57362, fontFamily: family);
   static const IconData arrowArcLeft = IconData(57364, fontFamily: family);
   static const IconData arrowArcRight = IconData(57366, fontFamily: family);
-  static const IconData arrowBendDoubleUpLeft = IconData(57402, fontFamily: family);
-  static const IconData arrowBendDoubleUpRight = IconData(57404, fontFamily: family);
+  static const IconData arrowBendDoubleUpLeft = IconData(
+    57402,
+    fontFamily: family,
+  );
+  static const IconData arrowBendDoubleUpRight = IconData(
+    57404,
+    fontFamily: family,
+  );
   static const IconData arrowBendDownLeft = IconData(57368, fontFamily: family);
-  static const IconData arrowBendDownRight = IconData(57370, fontFamily: family);
+  static const IconData arrowBendDownRight = IconData(
+    57370,
+    fontFamily: family,
+  );
   static const IconData arrowBendLeftDown = IconData(57372, fontFamily: family);
   static const IconData arrowBendLeftUp = IconData(57374, fontFamily: family);
-  static const IconData arrowBendRightDown = IconData(57376, fontFamily: family);
+  static const IconData arrowBendRightDown = IconData(
+    57376,
+    fontFamily: family,
+  );
   static const IconData arrowBendRightUp = IconData(57378, fontFamily: family);
   static const IconData arrowBendUpLeft = IconData(57380, fontFamily: family);
   static const IconData arrowBendUpRight = IconData(57382, fontFamily: family);
   static const IconData arrowCircleDown = IconData(57384, fontFamily: family);
-  static const IconData arrowCircleDownLeft = IconData(57386, fontFamily: family);
-  static const IconData arrowCircleDownRight = IconData(57388, fontFamily: family);
+  static const IconData arrowCircleDownLeft = IconData(
+    57386,
+    fontFamily: family,
+  );
+  static const IconData arrowCircleDownRight = IconData(
+    57388,
+    fontFamily: family,
+  );
   static const IconData arrowCircleLeft = IconData(57434, fontFamily: family);
   static const IconData arrowCircleRight = IconData(57390, fontFamily: family);
   static const IconData arrowCircleUp = IconData(57392, fontFamily: family);
   static const IconData arrowCircleUpLeft = IconData(57394, fontFamily: family);
-  static const IconData arrowCircleUpRight = IconData(57396, fontFamily: family);
+  static const IconData arrowCircleUpRight = IconData(
+    57396,
+    fontFamily: family,
+  );
   static const IconData arrowClockwise = IconData(57398, fontFamily: family);
-  static const IconData arrowCounterClockwise = IconData(57400, fontFamily: family);
+  static const IconData arrowCounterClockwise = IconData(
+    57400,
+    fontFamily: family,
+  );
   static const IconData arrowDown = IconData(57406, fontFamily: family);
   static const IconData arrowDownLeft = IconData(57408, fontFamily: family);
   static const IconData arrowDownRight = IconData(57410, fontFamily: family);
-  static const IconData arrowElbowDownLeft = IconData(57412, fontFamily: family);
-  static const IconData arrowElbowDownRight = IconData(57414, fontFamily: family);
+  static const IconData arrowElbowDownLeft = IconData(
+    57412,
+    fontFamily: family,
+  );
+  static const IconData arrowElbowDownRight = IconData(
+    57414,
+    fontFamily: family,
+  );
   static const IconData arrowElbowLeft = IconData(57416, fontFamily: family);
-  static const IconData arrowElbowLeftDown = IconData(57418, fontFamily: family);
+  static const IconData arrowElbowLeftDown = IconData(
+    57418,
+    fontFamily: family,
+  );
   static const IconData arrowElbowLeftUp = IconData(57420, fontFamily: family);
   static const IconData arrowElbowRight = IconData(57422, fontFamily: family);
-  static const IconData arrowElbowRightDown = IconData(57424, fontFamily: family);
+  static const IconData arrowElbowRightDown = IconData(
+    57424,
+    fontFamily: family,
+  );
   static const IconData arrowElbowRightUp = IconData(57426, fontFamily: family);
   static const IconData arrowElbowUpLeft = IconData(57428, fontFamily: family);
   static const IconData arrowElbowUpRight = IconData(57430, fontFamily: family);
@@ -1608,14 +1920,20 @@ class PhosphorFill {
   static const IconData arrowFatLineUp = IconData(58658, fontFamily: family);
   static const IconData arrowFatLinesDown = IconData(58660, fontFamily: family);
   static const IconData arrowFatLinesLeft = IconData(58662, fontFamily: family);
-  static const IconData arrowFatLinesRight = IconData(58664, fontFamily: family);
+  static const IconData arrowFatLinesRight = IconData(
+    58664,
+    fontFamily: family,
+  );
   static const IconData arrowFatLinesUp = IconData(58666, fontFamily: family);
   static const IconData arrowFatRight = IconData(58668, fontFamily: family);
   static const IconData arrowFatUp = IconData(58670, fontFamily: family);
   static const IconData arrowLeft = IconData(57432, fontFamily: family);
   static const IconData arrowLineDown = IconData(57436, fontFamily: family);
   static const IconData arrowLineDownLeft = IconData(57438, fontFamily: family);
-  static const IconData arrowLineDownRight = IconData(57440, fontFamily: family);
+  static const IconData arrowLineDownRight = IconData(
+    57440,
+    fontFamily: family,
+  );
   static const IconData arrowLineLeft = IconData(57442, fontFamily: family);
   static const IconData arrowLineRight = IconData(57444, fontFamily: family);
   static const IconData arrowLineUp = IconData(57446, fontFamily: family);
@@ -1623,15 +1941,24 @@ class PhosphorFill {
   static const IconData arrowLineUpRight = IconData(57450, fontFamily: family);
   static const IconData arrowRight = IconData(57452, fontFamily: family);
   static const IconData arrowSquareDown = IconData(57454, fontFamily: family);
-  static const IconData arrowSquareDownLeft = IconData(57456, fontFamily: family);
-  static const IconData arrowSquareDownRight = IconData(57458, fontFamily: family);
+  static const IconData arrowSquareDownLeft = IconData(
+    57456,
+    fontFamily: family,
+  );
+  static const IconData arrowSquareDownRight = IconData(
+    57458,
+    fontFamily: family,
+  );
   static const IconData arrowSquareIn = IconData(58844, fontFamily: family);
   static const IconData arrowSquareLeft = IconData(57460, fontFamily: family);
   static const IconData arrowSquareOut = IconData(58846, fontFamily: family);
   static const IconData arrowSquareRight = IconData(57462, fontFamily: family);
   static const IconData arrowSquareUp = IconData(57464, fontFamily: family);
   static const IconData arrowSquareUpLeft = IconData(57466, fontFamily: family);
-  static const IconData arrowSquareUpRight = IconData(57468, fontFamily: family);
+  static const IconData arrowSquareUpRight = IconData(
+    57468,
+    fontFamily: family,
+  );
   static const IconData arrowUDownLeft = IconData(57470, fontFamily: family);
   static const IconData arrowUDownRight = IconData(57472, fontFamily: family);
   static const IconData arrowULeftDown = IconData(57474, fontFamily: family);
@@ -1644,20 +1971,35 @@ class PhosphorFill {
   static const IconData arrowUpLeft = IconData(57488, fontFamily: family);
   static const IconData arrowUpRight = IconData(57490, fontFamily: family);
   static const IconData arrowsClockwise = IconData(57492, fontFamily: family);
-  static const IconData arrowsCounterClockwise = IconData(57494, fontFamily: family);
+  static const IconData arrowsCounterClockwise = IconData(
+    57494,
+    fontFamily: family,
+  );
   static const IconData arrowsDownUp = IconData(57496, fontFamily: family);
   static const IconData arrowsHorizontal = IconData(60166, fontFamily: family);
   static const IconData arrowsIn = IconData(57498, fontFamily: family);
   static const IconData arrowsInCardinal = IconData(57500, fontFamily: family);
-  static const IconData arrowsInLineHorizontal = IconData(58672, fontFamily: family);
-  static const IconData arrowsInLineVertical = IconData(58674, fontFamily: family);
+  static const IconData arrowsInLineHorizontal = IconData(
+    58672,
+    fontFamily: family,
+  );
+  static const IconData arrowsInLineVertical = IconData(
+    58674,
+    fontFamily: family,
+  );
   static const IconData arrowsInSimple = IconData(57502, fontFamily: family);
   static const IconData arrowsLeftRight = IconData(57504, fontFamily: family);
   static const IconData arrowsMerge = IconData(60734, fontFamily: family);
   static const IconData arrowsOut = IconData(57506, fontFamily: family);
   static const IconData arrowsOutCardinal = IconData(57508, fontFamily: family);
-  static const IconData arrowsOutLineHorizontal = IconData(58676, fontFamily: family);
-  static const IconData arrowsOutLineVertical = IconData(58678, fontFamily: family);
+  static const IconData arrowsOutLineHorizontal = IconData(
+    58676,
+    fontFamily: family,
+  );
+  static const IconData arrowsOutLineVertical = IconData(
+    58678,
+    fontFamily: family,
+  );
   static const IconData arrowsOutSimple = IconData(57510, fontFamily: family);
   static const IconData arrowsSplit = IconData(60732, fontFamily: family);
   static const IconData arrowsVertical = IconData(60164, fontFamily: family);
@@ -1691,21 +2033,45 @@ class PhosphorFill {
   static const IconData basketball = IconData(59172, fontFamily: family);
   static const IconData bathtub = IconData(59422, fontFamily: family);
   static const IconData batteryCharging = IconData(57530, fontFamily: family);
-  static const IconData batteryChargingVertical = IconData(57532, fontFamily: family);
+  static const IconData batteryChargingVertical = IconData(
+    57532,
+    fontFamily: family,
+  );
   static const IconData batteryEmpty = IconData(57534, fontFamily: family);
   static const IconData batteryFull = IconData(57536, fontFamily: family);
   static const IconData batteryHigh = IconData(57538, fontFamily: family);
   static const IconData batteryLow = IconData(57540, fontFamily: family);
   static const IconData batteryMedium = IconData(57542, fontFamily: family);
   static const IconData batteryPlus = IconData(59400, fontFamily: family);
-  static const IconData batteryPlusVertical = IconData(60496, fontFamily: family);
-  static const IconData batteryVerticalEmpty = IconData(59334, fontFamily: family);
-  static const IconData batteryVerticalFull = IconData(59332, fontFamily: family);
-  static const IconData batteryVerticalHigh = IconData(59330, fontFamily: family);
-  static const IconData batteryVerticalLow = IconData(59326, fontFamily: family);
-  static const IconData batteryVerticalMedium = IconData(59328, fontFamily: family);
+  static const IconData batteryPlusVertical = IconData(
+    60496,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalEmpty = IconData(
+    59334,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalFull = IconData(
+    59332,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalHigh = IconData(
+    59330,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalLow = IconData(
+    59326,
+    fontFamily: family,
+  );
+  static const IconData batteryVerticalMedium = IconData(
+    59328,
+    fontFamily: family,
+  );
   static const IconData batteryWarning = IconData(57544, fontFamily: family);
-  static const IconData batteryWarningVertical = IconData(57546, fontFamily: family);
+  static const IconData batteryWarningVertical = IconData(
+    57546,
+    fontFamily: family,
+  );
   static const IconData beachBall = IconData(60708, fontFamily: family);
   static const IconData beanie = IconData(59946, fontFamily: family);
   static const IconData bed = IconData(57548, fontFamily: family);
@@ -1729,7 +2095,10 @@ class PhosphorFill {
   static const IconData bird = IconData(59180, fontFamily: family);
   static const IconData blueprint = IconData(60832, fontFamily: family);
   static const IconData bluetooth = IconData(57562, fontFamily: family);
-  static const IconData bluetoothConnected = IconData(57564, fontFamily: family);
+  static const IconData bluetoothConnected = IconData(
+    57564,
+    fontFamily: family,
+  );
   static const IconData bluetoothSlash = IconData(57566, fontFamily: family);
   static const IconData bluetoothX = IconData(57568, fontFamily: family);
   static const IconData boat = IconData(59270, fontFamily: family);
@@ -1806,10 +2175,22 @@ class PhosphorFill {
   static const IconData cardholder = IconData(58874, fontFamily: family);
   static const IconData cards = IconData(57592, fontFamily: family);
   static const IconData cardsThree = IconData(61008, fontFamily: family);
-  static const IconData caretCircleDoubleDown = IconData(57622, fontFamily: family);
-  static const IconData caretCircleDoubleLeft = IconData(57624, fontFamily: family);
-  static const IconData caretCircleDoubleRight = IconData(57626, fontFamily: family);
-  static const IconData caretCircleDoubleUp = IconData(57628, fontFamily: family);
+  static const IconData caretCircleDoubleDown = IconData(
+    57622,
+    fontFamily: family,
+  );
+  static const IconData caretCircleDoubleLeft = IconData(
+    57624,
+    fontFamily: family,
+  );
+  static const IconData caretCircleDoubleRight = IconData(
+    57626,
+    fontFamily: family,
+  );
+  static const IconData caretCircleDoubleUp = IconData(
+    57628,
+    fontFamily: family,
+  );
   static const IconData caretCircleDown = IconData(57630, fontFamily: family);
   static const IconData caretCircleLeft = IconData(57632, fontFamily: family);
   static const IconData caretCircleRight = IconData(57634, fontFamily: family);
@@ -1849,7 +2230,10 @@ class PhosphorFill {
   static const IconData champagne = IconData(60106, fontFamily: family);
   static const IconData chargingStation = IconData(59600, fontFamily: family);
   static const IconData chartBar = IconData(57680, fontFamily: family);
-  static const IconData chartBarHorizontal = IconData(57682, fontFamily: family);
+  static const IconData chartBarHorizontal = IconData(
+    57682,
+    fontFamily: family,
+  );
   static const IconData chartDonut = IconData(60070, fontFamily: family);
   static const IconData chartLine = IconData(57684, fontFamily: family);
   static const IconData chartLineDown = IconData(59574, fontFamily: family);
@@ -1907,7 +2291,10 @@ class PhosphorFill {
   static const IconData clockAfternoon = IconData(57756, fontFamily: family);
   static const IconData clockClockwise = IconData(57758, fontFamily: family);
   static const IconData clockCountdown = IconData(60716, fontFamily: family);
-  static const IconData clockCounterClockwise = IconData(57760, fontFamily: family);
+  static const IconData clockCounterClockwise = IconData(
+    57760,
+    fontFamily: family,
+  );
   static const IconData clockUser = IconData(60908, fontFamily: family);
   static const IconData closedCaptioning = IconData(57764, fontFamily: family);
   static const IconData cloud = IconData(57770, fontFamily: family);
@@ -1946,7 +2333,10 @@ class PhosphorFill {
   static const IconData compassTool = IconData(59918, fontFamily: family);
   static const IconData computerTower = IconData(58696, fontFamily: family);
   static const IconData confetti = IconData(59418, fontFamily: family);
-  static const IconData contactlessPayment = IconData(60738, fontFamily: family);
+  static const IconData contactlessPayment = IconData(
+    60738,
+    fontFamily: family,
+  );
   static const IconData control = IconData(60582, fontFamily: family);
   static const IconData cookie = IconData(59082, fontFamily: family);
   static const IconData cookingPot = IconData(59236, fontFamily: family);
@@ -1976,10 +2366,16 @@ class PhosphorFill {
   static const IconData cubeFocus = IconData(60682, fontFamily: family);
   static const IconData cubeTransparent = IconData(60540, fontFamily: family);
   static const IconData currencyBtc = IconData(58904, fontFamily: family);
-  static const IconData currencyCircleDollar = IconData(58700, fontFamily: family);
+  static const IconData currencyCircleDollar = IconData(
+    58700,
+    fontFamily: family,
+  );
   static const IconData currencyCny = IconData(58702, fontFamily: family);
   static const IconData currencyDollar = IconData(58704, fontFamily: family);
-  static const IconData currencyDollarSimple = IconData(58706, fontFamily: family);
+  static const IconData currencyDollarSimple = IconData(
+    58706,
+    fontFamily: family,
+  );
   static const IconData currencyEth = IconData(60122, fontFamily: family);
   static const IconData currencyEur = IconData(58708, fontFamily: family);
   static const IconData currencyGbp = IconData(58710, fontFamily: family);
@@ -2000,13 +2396,25 @@ class PhosphorFill {
   static const IconData detective = IconData(59454, fontFamily: family);
   static const IconData devToLogo = IconData(60686, fontFamily: family);
   static const IconData deviceMobile = IconData(57824, fontFamily: family);
-  static const IconData deviceMobileCamera = IconData(57826, fontFamily: family);
+  static const IconData deviceMobileCamera = IconData(
+    57826,
+    fontFamily: family,
+  );
   static const IconData deviceMobileSlash = IconData(60998, fontFamily: family);
-  static const IconData deviceMobileSpeaker = IconData(57828, fontFamily: family);
+  static const IconData deviceMobileSpeaker = IconData(
+    57828,
+    fontFamily: family,
+  );
   static const IconData deviceRotate = IconData(60914, fontFamily: family);
   static const IconData deviceTablet = IconData(57830, fontFamily: family);
-  static const IconData deviceTabletCamera = IconData(57832, fontFamily: family);
-  static const IconData deviceTabletSpeaker = IconData(57834, fontFamily: family);
+  static const IconData deviceTabletCamera = IconData(
+    57832,
+    fontFamily: family,
+  );
+  static const IconData deviceTabletSpeaker = IconData(
+    57834,
+    fontFamily: family,
+  );
   static const IconData devices = IconData(60324, fontFamily: family);
   static const IconData diamond = IconData(57836, fontFamily: family);
   static const IconData diamondsFour = IconData(59636, fontFamily: family);
@@ -2031,9 +2439,15 @@ class PhosphorFill {
   static const IconData dotsSixVertical = IconData(60130, fontFamily: family);
   static const IconData dotsThree = IconData(57854, fontFamily: family);
   static const IconData dotsThreeCircle = IconData(57856, fontFamily: family);
-  static const IconData dotsThreeCircleVertical = IconData(57858, fontFamily: family);
+  static const IconData dotsThreeCircleVertical = IconData(
+    57858,
+    fontFamily: family,
+  );
   static const IconData dotsThreeOutline = IconData(57860, fontFamily: family);
-  static const IconData dotsThreeOutlineVertical = IconData(57862, fontFamily: family);
+  static const IconData dotsThreeOutlineVertical = IconData(
+    57862,
+    fontFamily: family,
+  );
   static const IconData dotsThreeVertical = IconData(57864, fontFamily: family);
   static const IconData download = IconData(57866, fontFamily: family);
   static const IconData downloadSimple = IconData(57868, fontFamily: family);
@@ -2059,7 +2473,10 @@ class PhosphorFill {
   static const IconData envelope = IconData(57876, fontFamily: family);
   static const IconData envelopeOpen = IconData(57878, fontFamily: family);
   static const IconData envelopeSimple = IconData(57880, fontFamily: family);
-  static const IconData envelopeSimpleOpen = IconData(57882, fontFamily: family);
+  static const IconData envelopeSimpleOpen = IconData(
+    57882,
+    fontFamily: family,
+  );
   static const IconData equalizer = IconData(60348, fontFamily: family);
   static const IconData equals = IconData(57884, fontFamily: family);
   static const IconData eraser = IconData(57886, fontFamily: family);
@@ -2111,7 +2528,10 @@ class PhosphorFill {
   static const IconData fileJs = IconData(60196, fontFamily: family);
   static const IconData fileJsx = IconData(60218, fontFamily: family);
   static const IconData fileLock = IconData(59740, fontFamily: family);
-  static const IconData fileMagnifyingGlass = IconData(57912, fontFamily: family);
+  static const IconData fileMagnifyingGlass = IconData(
+    57912,
+    fontFamily: family,
+  );
   static const IconData fileMd = IconData(60752, fontFamily: family);
   static const IconData fileMinus = IconData(57908, fontFamily: family);
   static const IconData filePdf = IconData(59138, fontFamily: family);
@@ -2171,7 +2591,10 @@ class PhosphorFill {
   static const IconData folderOpen = IconData(57942, fontFamily: family);
   static const IconData folderPlus = IconData(57944, fontFamily: family);
   static const IconData folderSimple = IconData(57946, fontFamily: family);
-  static const IconData folderSimpleDashed = IconData(60458, fontFamily: family);
+  static const IconData folderSimpleDashed = IconData(
+    60458,
+    fontFamily: family,
+  );
   static const IconData folderSimpleLock = IconData(60254, fontFamily: family);
   static const IconData folderSimpleMinus = IconData(57948, fontFamily: family);
   static const IconData folderSimplePlus = IconData(57950, fontFamily: family);
@@ -2220,8 +2643,14 @@ class PhosphorFill {
   static const IconData gitlabLogo = IconData(59028, fontFamily: family);
   static const IconData gitlabLogoSimple = IconData(59030, fontFamily: family);
   static const IconData globe = IconData(57992, fontFamily: family);
-  static const IconData globeHemisphereEast = IconData(57994, fontFamily: family);
-  static const IconData globeHemisphereWest = IconData(57996, fontFamily: family);
+  static const IconData globeHemisphereEast = IconData(
+    57994,
+    fontFamily: family,
+  );
+  static const IconData globeHemisphereWest = IconData(
+    57996,
+    fontFamily: family,
+  );
   static const IconData globeSimple = IconData(57998, fontFamily: family);
   static const IconData globeSimpleX = IconData(57988, fontFamily: family);
   static const IconData globeStand = IconData(58000, fontFamily: family);
@@ -2229,13 +2658,19 @@ class PhosphorFill {
   static const IconData goggles = IconData(60596, fontFamily: family);
   static const IconData golf = IconData(59966, fontFamily: family);
   static const IconData goodreadsLogo = IconData(60688, fontFamily: family);
-  static const IconData googleCardboardLogo = IconData(59318, fontFamily: family);
+  static const IconData googleCardboardLogo = IconData(
+    59318,
+    fontFamily: family,
+  );
   static const IconData googleChromeLogo = IconData(59766, fontFamily: family);
   static const IconData googleDriveLogo = IconData(59638, fontFamily: family);
   static const IconData googleLogo = IconData(58002, fontFamily: family);
   static const IconData googlePhotosLogo = IconData(60306, fontFamily: family);
   static const IconData googlePlayLogo = IconData(58004, fontFamily: family);
-  static const IconData googlePodcastsLogo = IconData(60308, fontFamily: family);
+  static const IconData googlePodcastsLogo = IconData(
+    60308,
+    fontFamily: family,
+  );
   static const IconData gps = IconData(60888, fontFamily: family);
   static const IconData gpsFix = IconData(60886, fontFamily: family);
   static const IconData gpsSlash = IconData(60884, fontFamily: family);
@@ -2246,7 +2681,10 @@ class PhosphorFill {
   static const IconData graph = IconData(60248, fontFamily: family);
   static const IconData graphicsCard = IconData(58898, fontFamily: family);
   static const IconData greaterThan = IconData(60868, fontFamily: family);
-  static const IconData greaterThanOrEqual = IconData(60834, fontFamily: family);
+  static const IconData greaterThanOrEqual = IconData(
+    60834,
+    fontFamily: family,
+  );
   static const IconData gridFour = IconData(58006, fontFamily: family);
   static const IconData gridNine = IconData(60556, fontFamily: family);
   static const IconData guitar = IconData(60042, fontFamily: family);
@@ -2289,7 +2727,10 @@ class PhosphorFill {
   static const IconData heartBreak = IconData(60392, fontFamily: family);
   static const IconData heartHalf = IconData(60488, fontFamily: family);
   static const IconData heartStraight = IconData(58026, fontFamily: family);
-  static const IconData heartStraightBreak = IconData(60312, fontFamily: family);
+  static const IconData heartStraightBreak = IconData(
+    60312,
+    fontFamily: family,
+  );
   static const IconData heartbeat = IconData(58028, fontFamily: family);
   static const IconData hexagon = IconData(58030, fontFamily: family);
   static const IconData highDefinition = IconData(60046, fontFamily: family);
@@ -2305,16 +2746,31 @@ class PhosphorFill {
   static const IconData hourglassLow = IconData(58038, fontFamily: family);
   static const IconData hourglassMedium = IconData(58040, fontFamily: family);
   static const IconData hourglassSimple = IconData(58042, fontFamily: family);
-  static const IconData hourglassSimpleHigh = IconData(58044, fontFamily: family);
-  static const IconData hourglassSimpleLow = IconData(58046, fontFamily: family);
-  static const IconData hourglassSimpleMedium = IconData(58048, fontFamily: family);
+  static const IconData hourglassSimpleHigh = IconData(
+    58044,
+    fontFamily: family,
+  );
+  static const IconData hourglassSimpleLow = IconData(
+    58046,
+    fontFamily: family,
+  );
+  static const IconData hourglassSimpleMedium = IconData(
+    58048,
+    fontFamily: family,
+  );
   static const IconData house = IconData(58050, fontFamily: family);
   static const IconData houseLine = IconData(58052, fontFamily: family);
   static const IconData houseSimple = IconData(58054, fontFamily: family);
   static const IconData hurricane = IconData(59534, fontFamily: family);
   static const IconData iceCream = IconData(59396, fontFamily: family);
-  static const IconData identificationBadge = IconData(59126, fontFamily: family);
-  static const IconData identificationCard = IconData(58056, fontFamily: family);
+  static const IconData identificationBadge = IconData(
+    59126,
+    fontFamily: family,
+  );
+  static const IconData identificationCard = IconData(
+    58056,
+    fontFamily: family,
+  );
   static const IconData image = IconData(58058, fontFamily: family);
   static const IconData imageBroken = IconData(59304, fontFamily: family);
   static const IconData imageSquare = IconData(58060, fontFamily: family);
@@ -2370,8 +2826,14 @@ class PhosphorFill {
   static const IconData linkBreak = IconData(58084, fontFamily: family);
   static const IconData linkSimple = IconData(58086, fontFamily: family);
   static const IconData linkSimpleBreak = IconData(58088, fontFamily: family);
-  static const IconData linkSimpleHorizontal = IconData(58090, fontFamily: family);
-  static const IconData linkSimpleHorizontalBreak = IconData(58092, fontFamily: family);
+  static const IconData linkSimpleHorizontal = IconData(
+    58090,
+    fontFamily: family,
+  );
+  static const IconData linkSimpleHorizontalBreak = IconData(
+    58092,
+    fontFamily: family,
+  );
   static const IconData linkedinLogo = IconData(58094, fontFamily: family);
   static const IconData linktreeLogo = IconData(60910, fontFamily: family);
   static const IconData linuxLogo = IconData(60162, fontFamily: family);
@@ -2380,7 +2842,10 @@ class PhosphorFill {
   static const IconData listChecks = IconData(60124, fontFamily: family);
   static const IconData listDashes = IconData(58100, fontFamily: family);
   static const IconData listHeart = IconData(60382, fontFamily: family);
-  static const IconData listMagnifyingGlass = IconData(60384, fontFamily: family);
+  static const IconData listMagnifyingGlass = IconData(
+    60384,
+    fontFamily: family,
+  );
   static const IconData listNumbers = IconData(58102, fontFamily: family);
   static const IconData listPlus = IconData(58104, fontFamily: family);
   static const IconData listStar = IconData(60380, fontFamily: family);
@@ -2398,8 +2863,14 @@ class PhosphorFill {
   static const IconData magnet = IconData(59008, fontFamily: family);
   static const IconData magnetStraight = IconData(59010, fontFamily: family);
   static const IconData magnifyingGlass = IconData(58124, fontFamily: family);
-  static const IconData magnifyingGlassMinus = IconData(58126, fontFamily: family);
-  static const IconData magnifyingGlassPlus = IconData(58128, fontFamily: family);
+  static const IconData magnifyingGlassMinus = IconData(
+    58126,
+    fontFamily: family,
+  );
+  static const IconData magnifyingGlassPlus = IconData(
+    58128,
+    fontFamily: family,
+  );
   static const IconData mailbox = IconData(60446, fontFamily: family);
   static const IconData mapPin = IconData(58134, fontFamily: family);
   static const IconData mapPinArea = IconData(60986, fontFamily: family);
@@ -2432,10 +2903,22 @@ class PhosphorFill {
   static const IconData microphoneSlash = IconData(58152, fontFamily: family);
   static const IconData microphoneStage = IconData(59228, fontFamily: family);
   static const IconData microscope = IconData(60538, fontFamily: family);
-  static const IconData microsoftExcelLogo = IconData(60268, fontFamily: family);
-  static const IconData microsoftOutlookLogo = IconData(60272, fontFamily: family);
-  static const IconData microsoftPowerpointLogo = IconData(60110, fontFamily: family);
-  static const IconData microsoftTeamsLogo = IconData(60262, fontFamily: family);
+  static const IconData microsoftExcelLogo = IconData(
+    60268,
+    fontFamily: family,
+  );
+  static const IconData microsoftOutlookLogo = IconData(
+    60272,
+    fontFamily: family,
+  );
+  static const IconData microsoftPowerpointLogo = IconData(
+    60110,
+    fontFamily: family,
+  );
+  static const IconData microsoftTeamsLogo = IconData(
+    60262,
+    fontFamily: family,
+  );
   static const IconData microsoftWordLogo = IconData(60266, fontFamily: family);
   static const IconData minus = IconData(58154, fontFamily: family);
   static const IconData minusCircle = IconData(58156, fontFamily: family);
@@ -2528,7 +3011,10 @@ class PhosphorFill {
   static const IconData package = IconData(58256, fontFamily: family);
   static const IconData paintBrush = IconData(59120, fontFamily: family);
   static const IconData paintBrushBroad = IconData(58768, fontFamily: family);
-  static const IconData paintBrushHousehold = IconData(59122, fontFamily: family);
+  static const IconData paintBrushHousehold = IconData(
+    59122,
+    fontFamily: family,
+  );
   static const IconData paintBucket = IconData(58258, fontFamily: family);
   static const IconData paintRoller = IconData(59124, fontFamily: family);
   static const IconData palette = IconData(59080, fontFamily: family);
@@ -2538,7 +3024,10 @@ class PhosphorFill {
   static const IconData paperPlaneRight = IconData(58262, fontFamily: family);
   static const IconData paperPlaneTilt = IconData(58264, fontFamily: family);
   static const IconData paperclip = IconData(58266, fontFamily: family);
-  static const IconData paperclipHorizontal = IconData(58770, fontFamily: family);
+  static const IconData paperclipHorizontal = IconData(
+    58770,
+    fontFamily: family,
+  );
   static const IconData parachute = IconData(60028, fontFamily: family);
   static const IconData paragraph = IconData(59744, fontFamily: family);
   static const IconData parallelogram = IconData(60614, fontFamily: family);
@@ -2570,13 +3059,22 @@ class PhosphorFill {
   static const IconData personArmsSpread = IconData(60670, fontFamily: family);
   static const IconData personSimple = IconData(59182, fontFamily: family);
   static const IconData personSimpleBike = IconData(59188, fontFamily: family);
-  static const IconData personSimpleCircle = IconData(61016, fontFamily: family);
+  static const IconData personSimpleCircle = IconData(
+    61016,
+    fontFamily: family,
+  );
   static const IconData personSimpleHike = IconData(60756, fontFamily: family);
   static const IconData personSimpleRun = IconData(59184, fontFamily: family);
   static const IconData personSimpleSki = IconData(59164, fontFamily: family);
-  static const IconData personSimpleSnowboard = IconData(59166, fontFamily: family);
+  static const IconData personSimpleSnowboard = IconData(
+    59166,
+    fontFamily: family,
+  );
   static const IconData personSimpleSwim = IconData(59190, fontFamily: family);
-  static const IconData personSimpleTaiChi = IconData(60764, fontFamily: family);
+  static const IconData personSimpleTaiChi = IconData(
+    60764,
+    fontFamily: family,
+  );
   static const IconData personSimpleThrow = IconData(59186, fontFamily: family);
   static const IconData personSimpleWalk = IconData(59194, fontFamily: family);
   static const IconData perspective = IconData(60390, fontFamily: family);
@@ -2635,11 +3133,17 @@ class PhosphorFill {
   static const IconData prohibit = IconData(58334, fontFamily: family);
   static const IconData prohibitInset = IconData(58336, fontFamily: family);
   static const IconData projectorScreen = IconData(58968, fontFamily: family);
-  static const IconData projectorScreenChart = IconData(58970, fontFamily: family);
+  static const IconData projectorScreenChart = IconData(
+    58970,
+    fontFamily: family,
+  );
   static const IconData pulse = IconData(57344, fontFamily: family);
   static const IconData pushPin = IconData(58338, fontFamily: family);
   static const IconData pushPinSimple = IconData(58972, fontFamily: family);
-  static const IconData pushPinSimpleSlash = IconData(58974, fontFamily: family);
+  static const IconData pushPinSimpleSlash = IconData(
+    58974,
+    fontFamily: family,
+  );
   static const IconData pushPinSlash = IconData(58340, fontFamily: family);
   static const IconData puzzlePiece = IconData(58774, fontFamily: family);
   static const IconData qrCode = IconData(58342, fontFamily: family);
@@ -2702,8 +3206,14 @@ class PhosphorFill {
   static const IconData securityCamera = IconData(60580, fontFamily: family);
   static const IconData selection = IconData(59034, fontFamily: family);
   static const IconData selectionAll = IconData(59206, fontFamily: family);
-  static const IconData selectionBackground = IconData(60152, fontFamily: family);
-  static const IconData selectionForeground = IconData(60150, fontFamily: family);
+  static const IconData selectionBackground = IconData(
+    60152,
+    fontFamily: family,
+  );
+  static const IconData selectionForeground = IconData(
+    60150,
+    fontFamily: family,
+  );
   static const IconData selectionInverse = IconData(59204, fontFamily: family);
   static const IconData selectionPlus = IconData(59036, fontFamily: family);
   static const IconData selectionSlash = IconData(59038, fontFamily: family);
@@ -2725,7 +3235,10 @@ class PhosphorFill {
   static const IconData shoppingBag = IconData(58390, fontFamily: family);
   static const IconData shoppingBagOpen = IconData(58392, fontFamily: family);
   static const IconData shoppingCart = IconData(58398, fontFamily: family);
-  static const IconData shoppingCartSimple = IconData(58400, fontFamily: family);
+  static const IconData shoppingCartSimple = IconData(
+    58400,
+    fontFamily: family,
+  );
   static const IconData shovel = IconData(59878, fontFamily: family);
   static const IconData shower = IconData(59254, fontFamily: family);
   static const IconData shrimp = IconData(60084, fontFamily: family);
@@ -2782,7 +3295,10 @@ class PhosphorFill {
   static const IconData speakerSimpleHigh = IconData(58448, fontFamily: family);
   static const IconData speakerSimpleLow = IconData(58450, fontFamily: family);
   static const IconData speakerSimpleNone = IconData(58452, fontFamily: family);
-  static const IconData speakerSimpleSlash = IconData(58454, fontFamily: family);
+  static const IconData speakerSimpleSlash = IconData(
+    58454,
+    fontFamily: family,
+  );
   static const IconData speakerSimpleX = IconData(58456, fontFamily: family);
   static const IconData speakerSlash = IconData(58458, fontFamily: family);
   static const IconData speakerX = IconData(58460, fontFamily: family);
@@ -2800,8 +3316,14 @@ class PhosphorFill {
   static const IconData squareHalf = IconData(58466, fontFamily: family);
   static const IconData squareHalfBottom = IconData(60182, fontFamily: family);
   static const IconData squareLogo = IconData(59024, fontFamily: family);
-  static const IconData squareSplitHorizontal = IconData(59504, fontFamily: family);
-  static const IconData squareSplitVertical = IconData(59508, fontFamily: family);
+  static const IconData squareSplitHorizontal = IconData(
+    59504,
+    fontFamily: family,
+  );
+  static const IconData squareSplitVertical = IconData(
+    59508,
+    fontFamily: family,
+  );
   static const IconData squaresFour = IconData(58468, fontFamily: family);
   static const IconData stack = IconData(58470, fontFamily: family);
   static const IconData stackMinus = IconData(60916, fontFamily: family);
@@ -2810,7 +3332,10 @@ class PhosphorFill {
   static const IconData stackSimple = IconData(58472, fontFamily: family);
   static const IconData stairs = IconData(59628, fontFamily: family);
   static const IconData stamp = IconData(59976, fontFamily: family);
-  static const IconData standardDefinition = IconData(60048, fontFamily: family);
+  static const IconData standardDefinition = IconData(
+    60048,
+    fontFamily: family,
+  );
   static const IconData star = IconData(58474, fontFamily: family);
   static const IconData starAndCrescent = IconData(60660, fontFamily: family);
   static const IconData starFour = IconData(59044, fontFamily: family);
@@ -2920,7 +3445,10 @@ class PhosphorFill {
   static const IconData towel = IconData(60902, fontFamily: family);
   static const IconData tractor = IconData(60526, fontFamily: family);
   static const IconData trademark = IconData(59888, fontFamily: family);
-  static const IconData trademarkRegistered = IconData(58356, fontFamily: family);
+  static const IconData trademarkRegistered = IconData(
+    58356,
+    fontFamily: family,
+  );
   static const IconData trafficCone = IconData(59816, fontFamily: family);
   static const IconData trafficSign = IconData(59002, fontFamily: family);
   static const IconData trafficSignal = IconData(59818, fontFamily: family);

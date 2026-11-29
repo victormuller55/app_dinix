@@ -19,6 +19,8 @@ import 'package:app_dinix/widgets/app_error_state.dart';
 import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/dinix_card_destaque.dart';
+import 'package:app_dinix/widgets/login/auth_layout.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -52,9 +54,9 @@ class _PerfilPageState extends State<PerfilPage> {
   }
 
   Future<void> _abrir(Widget page) async {
-    final atualizou = await Navigator.of(context).push<bool>(
-      CupertinoPageRoute(builder: (_) => page),
-    );
+    final atualizou = await Navigator.of(
+      context,
+    ).push<bool>(CupertinoPageRoute(builder: (_) => page));
     if (atualizou == true && mounted) {
       bloc.add(PerfilLoadEvent(silencioso: true));
     }
@@ -87,7 +89,9 @@ class _PerfilPageState extends State<PerfilPage> {
       context: context,
       backgroundColor: DinixColors.surfaceElevated,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.card),
+        ),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -105,18 +109,30 @@ class _PerfilPageState extends State<PerfilPage> {
               ),
               ListTile(
                 leading: Icon(Phosphor.camera, color: DinixColors.primary),
-                title: appText('Câmera', color: DinixColors.textPrimary, bold: true),
+                title: appText(
+                  'Câmera',
+                  color: DinixColors.textPrimary,
+                  bold: true,
+                ),
                 onTap: () => Navigator.pop(ctx, 'camera'),
               ),
               ListTile(
                 leading: Icon(Phosphor.image, color: DinixColors.primary),
-                title: appText('Galeria', color: DinixColors.textPrimary, bold: true),
+                title: appText(
+                  'Galeria',
+                  color: DinixColors.textPrimary,
+                  bold: true,
+                ),
                 onTap: () => Navigator.pop(ctx, 'galeria'),
               ),
               if (_urlFoto(usuario) != null)
                 ListTile(
                   leading: Icon(Phosphor.trash, color: AppColors.red),
-                  title: appText('Remover foto', color: AppColors.red, bold: true),
+                  title: appText(
+                    'Remover foto',
+                    color: AppColors.red,
+                    bold: true,
+                  ),
                   onTap: () => Navigator.pop(ctx, 'remover'),
                 ),
               appSizedBox(height: AppSpacing.small),
@@ -226,14 +242,12 @@ class _PerfilPageState extends State<PerfilPage> {
             decoration: BoxDecoration(
               color: DinixColors.surfaceElevated,
               shape: BoxShape.circle,
-              border: Border.all(color: DinixColors.background, width: 2),
+              border: Border.all(color: kAuthTopoPreto, width: 2),
             ),
             child: _enviandoFoto
                 ? const Padding(
                     padding: EdgeInsets.all(6),
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                    ),
+                    child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : Icon(Phosphor.camera, size: 14, color: DinixColors.primary),
           ),
@@ -243,38 +257,35 @@ class _PerfilPageState extends State<PerfilPage> {
   }
 
   Widget _hero(UsuarioModel usuario) {
-    return Material(
-      color: DinixColors.surfaceElevated,
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
-        child: Column(
-          children: [
-            _avatar(usuario),
-            appSizedBox(height: AppSpacing.medium),
-            GestureDetector(
-              onTap: () => _abrir(EditarPerfilPage(nomeAtual: usuario.nome ?? '')),
-              child: Column(
-                children: [
-                  appText(
-                    usuario.nome ?? '',
-                    bold: true,
-                    color: DinixColors.textPrimary,
-                    fontSize: AppFontSizes.medium,
-                    textAlign: TextAlign.center,
-                  ),
-                  appSizedBox(height: 6),
-                  appText(
-                    usuario.email ?? '',
-                    color: DinixColors.textMuted,
-                    fontSize: AppFontSizes.verySmall,
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
+    return DinixCardDestaque(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+      child: Column(
+        children: [
+          _avatar(usuario),
+          appSizedBox(height: AppSpacing.medium),
+          GestureDetector(
+            onTap: () =>
+                _abrir(EditarPerfilPage(nomeAtual: usuario.nome ?? '')),
+            child: Column(
+              children: [
+                appText(
+                  usuario.nome ?? '',
+                  bold: true,
+                  color: CoresDestaque.texto,
+                  fontSize: AppFontSizes.medium,
+                  textAlign: TextAlign.center,
+                ),
+                appSizedBox(height: 6),
+                appText(
+                  usuario.email ?? '',
+                  color: CoresDestaque.apagado,
+                  fontSize: AppFontSizes.verySmall,
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -301,7 +312,12 @@ class _PerfilPageState extends State<PerfilPage> {
               for (var i = 0; i < itens.length; i++) ...[
                 itens[i],
                 if (i < itens.length - 1)
-                  Divider(height: 1, color: AppColors.grey800, indent: 60, endIndent: 16),
+                  Divider(
+                    height: 1,
+                    color: DinixColors.border,
+                    indent: 60,
+                    endIndent: 16,
+                  ),
               ],
             ],
           ),
@@ -351,11 +367,7 @@ class _PerfilPageState extends State<PerfilPage> {
   (IconData icon, String titulo, String descricao) _infoTema(ThemeMode mode) {
     switch (mode) {
       case ThemeMode.light:
-        return (
-          Phosphor.sun,
-          'Modo claro',
-          'Fundo claro e detalhes em azul',
-        );
+        return (Phosphor.sun, 'Modo claro', 'Fundo claro e detalhes em azul');
       case ThemeMode.dark:
         return (
           Phosphor.moon,
@@ -376,7 +388,9 @@ class _PerfilPageState extends State<PerfilPage> {
       context: context,
       backgroundColor: DinixColors.surfaceElevated,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.card),
+        ),
       ),
       builder: (ctx) {
         return ListenableBuilder(
@@ -456,7 +470,11 @@ class _PerfilPageState extends State<PerfilPage> {
       subtitle: subtitle == null
           ? null
           : appText(subtitle, color: DinixColors.textMuted, fontSize: 12),
-      trailing: Icon(Phosphor.caretRight, color: DinixColors.textMuted, size: 16),
+      trailing: Icon(
+        Phosphor.caretRight,
+        color: DinixColors.textMuted,
+        size: 16,
+      ),
     );
   }
 
@@ -488,13 +506,15 @@ class _PerfilPageState extends State<PerfilPage> {
                 icon: Phosphor.userCircle,
                 title: 'Editar perfil',
                 subtitle: 'Nome exibido no app',
-                onTap: () => _abrir(EditarPerfilPage(nomeAtual: usuario.nome ?? '')),
+                onTap: () =>
+                    _abrir(EditarPerfilPage(nomeAtual: usuario.nome ?? '')),
               ),
               _linha(
                 icon: Phosphor.envelopeSimple,
                 title: 'Trocar e-mail',
                 subtitle: usuario.email,
-                onTap: () => _abrir(TrocarEmailPage(emailAtual: usuario.email ?? '')),
+                onTap: () =>
+                    _abrir(TrocarEmailPage(emailAtual: usuario.email ?? '')),
               ),
               _linha(
                 icon: Phosphor.lockKey,
