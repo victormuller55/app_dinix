@@ -276,7 +276,9 @@ class _HomeShellState extends State<HomeShell> {
     const alturaBarra = 72.0;
     final media = MediaQuery.of(context);
     return EspacoBarraInferior(
-      altura: alturaBarra,
+      // Fim das listas: a barra mais a área do indicador de início do iPhone.
+      altura: alturaBarra + media.padding.bottom,
+      acrescimo: alturaBarra,
       child: MediaQuery(
         data: media.copyWith(
           padding: media.padding.copyWith(

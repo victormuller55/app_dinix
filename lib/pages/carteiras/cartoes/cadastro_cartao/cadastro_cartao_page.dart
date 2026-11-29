@@ -1,4 +1,5 @@
 import 'package:app_dinix/app_config/bancos_catalogo.dart';
+import 'package:app_dinix/app_config/cartao_bandeiras.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
@@ -16,12 +17,30 @@ import 'package:app_dinix/widgets/app_form_field_dinix.dart';
 import 'package:app_dinix/widgets/fluxo_etapas.dart';
 import 'package:app_dinix/widgets/fluxo_etapas_opcoes.dart';
 import 'package:app_dinix/widgets/fluxo_etapas_widgets.dart';
+import 'package:app_dinix/widgets/logo_bandeira.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
 
-enum _Etapa { limite, nome, banco, conta, dias }
+enum _Etapa { limite, nome, banco, bandeira, nivel, dados, conta, dias }
+
+/// Só números, no máximo 4 (os últimos dígitos do cartão).
+class _DigitosFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    var digitos = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digitos.length > 4) digitos = digitos.substring(0, 4);
+    return TextEditingValue(
+      text: digitos,
+      selection: TextSelection.collapsed(offset: digitos.length),
+    );
+  }
+}
 
 class CadastroCartaoPage extends StatefulWidget {
   final CartaoCreditoModel? cartao;
@@ -38,7 +57,11 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
   final TextEditingController _limiteController = TextEditingController();
 
   late final AppFormField _nomeForm;
+  late final AppFormField _digitosForm;
   late final bool _isEdit;
+
+  String? _bandeira;
+  String? _nivel;
 
   bool _contasCarregadas = false;
   List<ContaModel> _contas = [];
@@ -77,6 +100,15 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
       hint: 'Nome do cartão',
       icon: Phosphor.creditCard,
     );
+    void atualizar(String _) => setState(() {});
+    _digitosForm = criarCampoDinix(
+      context: context,
+      hint: '4 últimos números (ex.: 1234)',
+      icon: Phosphor.hash,
+      textInputType: TextInputType.number,
+      textInputFormatter: _DigitosFormatter(),
+      onChange: atualizar,
+    );
   }
 
   void _preencher() {
@@ -86,6 +118,65 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
     }
     if (cartao == null) return;
     _nomeForm.controller.text = cartao.nome ?? '';
+    _digitosForm.controller.text = cartao.ultimosDigitos ?? '';
+    _bandeira = cartao.bandeira;
+    _nivel = cartao.nivel;
+  }
+
+  /// Lista de bandeiras ou níveis. Opcional: tocar de novo desfaz a escolha.
+  /// Mini cartão escuro com a logo da bandeira (algumas são brancas).
+  Widget _miniCartao(String codigo) {
+    return Container(
+      width: 56,
+      height: 36,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFF1F1F22),
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: FittedBox(child: LogoBandeira(codigo: codigo, altura: 20)),
+    );
+  }
+
+  Widget _opcoesCartao({
+    required List<OpcaoCartao> opcoes,
+    required String? selecionado,
+    required ValueChanged<String?> onEscolher,
+    bool comLogo = false,
+  }) {
+    return ListaOpcoes(
+      opcoes: [
+        for (final opcao in opcoes)
+          OpcaoEtapa(
+            titulo: opcao.nome,
+            leading: comLogo
+                ? _miniCartao(opcao.codigo)
+                : Icon(
+                    Phosphor.creditCard,
+                    size: 24,
+                    color: DinixColors.primary,
+                  ),
+            selecionada: opcao.codigo == selecionado,
+            onTap: () {
+              if (opcao.codigo == selecionado) {
+                onEscolher(null);
+                return;
+              }
+              onEscolher(opcao.codigo);
+              _avancarAposEscolha();
+            },
+          ),
+      ],
+    );
+  }
+
+  String? _validarDados() {
+    final digitos = _digitosForm.value.trim();
+    if (digitos.isNotEmpty && digitos.length != 4) {
+      return 'Informe os 4 últimos números do cartão';
+    }
+    return null;
   }
 
   void _avancarAposEscolha() => _fluxo.currentState?.avancarAposEscolha();
@@ -105,6 +196,9 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
           limite: limite,
           diaFechamento: _diaFechamento,
           diaVencimento: _diaVencimento,
+          bandeira: _bandeira,
+          nivel: _nivel,
+          ultimosDigitos: _digitosForm.value.trim(),
         ),
       ),
     );
@@ -156,6 +250,7 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
 
   List<EtapaFluxo> _etapas() {
     final conta = _contas.where((c) => c.id == _idConta).firstOrNull;
+    final digitos = _digitosForm.value.trim();
 
     return [
       EtapaFluxo(
@@ -190,6 +285,47 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
         ),
         revisao: {'Banco': _banco?.nome ?? 'Não informado'},
         validar: () => _banco == null ? 'Selecione o banco' : null,
+      ),
+      EtapaFluxo(
+        chave: _Etapa.bandeira,
+        titulo: 'Qual é a bandeira?',
+        explicacao: 'Esta etapa é opcional.',
+        conteudo: () => _opcoesCartao(
+          opcoes: CartaoBandeiras.todas,
+          comLogo: true,
+          selecionado: _bandeira,
+          onEscolher: (v) => setState(() => _bandeira = v),
+        ),
+        revisao: {
+          'Bandeira': CartaoBandeiras.nome(_bandeira) ?? 'Não informada',
+        },
+        pulavel: _bandeira == null,
+      ),
+      EtapaFluxo(
+        chave: _Etapa.nivel,
+        titulo: 'Qual é o nível do cartão?',
+        explicacao: 'Esta etapa é opcional.',
+        conteudo: () => _opcoesCartao(
+          opcoes: CartaoNiveis.todos,
+          selecionado: _nivel,
+          onEscolher: (v) => setState(() => _nivel = v),
+        ),
+        revisao: {'Nível': CartaoNiveis.nome(_nivel) ?? 'Não informado'},
+        pulavel: _nivel == null,
+      ),
+      EtapaFluxo(
+        chave: _Etapa.dados,
+        titulo: 'Quais os 4 últimos números?',
+        explicacao:
+            'Opcional. Só os 4 últimos, guardados criptografados. O código '
+            'de segurança (CVV) nunca é pedido.',
+        conteudo: () => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [_digitosForm.formulario],
+        ),
+        revisao: {'Final': digitos.isEmpty ? 'Não informado' : '•••• $digitos'},
+        validar: _validarDados,
+        pulavel: digitos.isEmpty,
       ),
       EtapaFluxo(
         chave: _Etapa.conta,

@@ -107,25 +107,31 @@ class _BarraSegmentada extends StatelessWidget {
                 : DinixColors.textMuted.withValues(alpha: 0.2),
             child: escala <= 0
                 ? null
-                : LayoutBuilder(
-                    builder: (_, constraints) {
-                      final largura = constraints.maxWidth;
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (final trecho in trechos)
-                            Container(
-                              width: trecho.valor / escala * largura,
-                              padding: const EdgeInsets.only(
-                                right: _espacoEntreTrechos,
+                // Os trechos enchem a partir do zero ao aparecer.
+                : TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 700),
+                    curve: Curves.easeOutCubic,
+                    builder: (_, progresso, _) => LayoutBuilder(
+                      builder: (_, constraints) {
+                        final largura = constraints.maxWidth * progresso;
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final trecho in trechos)
+                              Container(
+                                width: trecho.valor / escala * largura,
+                                padding: const EdgeInsets.only(
+                                  right: _espacoEntreTrechos,
+                                ),
+                                // O vão mostra a superfície do card, não o trilho.
+                                color: fundo ?? DinixColors.surfaceElevated,
+                                child: ColoredBox(color: trecho.cor),
                               ),
-                              // O vão mostra a superfície do card, não o trilho.
-                              color: fundo ?? DinixColors.surfaceElevated,
-                              child: ColoredBox(color: trecho.cor),
-                            ),
-                        ],
-                      );
-                    },
+                          ],
+                        );
+                      },
+                    ),
                   ),
           ),
         ),

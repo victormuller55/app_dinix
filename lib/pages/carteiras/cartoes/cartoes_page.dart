@@ -1,3 +1,4 @@
+import 'package:app_dinix/app_config/app_auth.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/await_bloc_refresh.dart';
 import 'package:app_dinix/function/app_formatters.dart';
@@ -16,7 +17,9 @@ import 'package:app_dinix/widgets/banco_icon.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/empty.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/cartao_visual.dart';
 import 'package:app_dinix/widgets/dinix_card_destaque.dart';
+import 'package:app_dinix/widgets/paginas_com_altura.dart';
 import 'package:app_dinix/widgets/login/auth_layout.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +46,26 @@ class _CartoesPageState extends State<CartoesPage> {
     super.initState();
     _scrollController.addListener(_onScroll);
     bloc.add(CartoesLoadEvent());
+    _carregarTitular();
+  }
+
+  /// Nome impresso nos cartões desenhados: o do usuário da conta.
+  String? _titular;
+
+  /// Página do topo: 0 é o resumo (lista mostra todos os cartões); a partir
+  /// de 1, o cartão desenhado escolhido (lista mostra só ele).
+  int _pagina = 0;
+
+  List<CartaoCreditoModel> _cartoesVisiveis(List<CartaoCreditoModel> todos) {
+    final indice = _pagina - 1;
+    if (indice < 0 || indice >= todos.length) return todos;
+    return [todos[indice]];
+  }
+
+  Future<void> _carregarTitular() async {
+    final usuario = await getUsuarioLogado();
+    if (!mounted) return;
+    setState(() => _titular = usuario?.nome);
   }
 
   void _onScroll() {
@@ -71,14 +94,27 @@ class _CartoesPageState extends State<CartoesPage> {
     }
   }
 
+  /// Barra do limite usado: enche a partir do zero ao aparecer e, quando o
+  /// card troca de cartão, desliza até o novo uso e muda de cor aos poucos.
   Widget _barraUso(double percentual, Color cor) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: LinearProgressIndicator(
-        value: percentual,
-        minHeight: 6,
-        color: cor,
-        backgroundColor: DinixColors.textMuted.withValues(alpha: 0.2),
+    const duracao = Duration(milliseconds: 600);
+    return TweenAnimationBuilder<Color?>(
+      tween: ColorTween(end: cor),
+      duration: duracao,
+      curve: Curves.easeInOutCubic,
+      builder: (_, corAtual, _) => TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: percentual.clamp(0.0, 1.0)),
+        duration: duracao,
+        curve: Curves.easeInOutCubic,
+        builder: (_, valor, _) => ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: LinearProgressIndicator(
+            value: valor,
+            minHeight: 6,
+            color: corAtual ?? cor,
+            backgroundColor: DinixColors.textMuted.withValues(alpha: 0.2),
+          ),
+        ),
       ),
     );
   }
@@ -162,64 +198,129 @@ class _CartoesPageState extends State<CartoesPage> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
-      child: DinixCardDestaque(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            appText(
-              'Limite disponível',
-              color: DinixColors.primary,
-              bold: true,
-              fontSize: AppFontSizes.verySmall,
-            ),
-            appSizedBox(height: 4),
-            appText(
-              formataMoeda(disponivel),
-              bold: true,
-              color: CoresDestaque.texto,
-              fontSize: 28,
-            ),
-            appSizedBox(height: 12),
-            BarraLimiteBancos(
-              limite: limite,
-              usos: usos,
-              fundo: kAuthTopoPreto,
-            ),
-            appSizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: PaginasComAltura(
+        onMudou: (pagina) => setState(() => _pagina = pagina),
+        paginas: [
+          DinixCardDestaque(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 appText(
-                  percentualUsado == null
-                      ? 'Usado ${formataMoeda(usado)}'
-                      : 'Usado ${formataMoeda(usado)} ($percentualUsado)',
-                  color: CoresDestaque.apagado,
+                  'Limite disponível',
+                  color: DinixColors.primary,
+                  bold: true,
                   fontSize: AppFontSizes.verySmall,
                 ),
+                appSizedBox(height: 4),
                 appText(
-                  'Limite ${formataMoeda(limite)}',
-                  color: CoresDestaque.apagado,
-                  fontSize: AppFontSizes.verySmall,
+                  formataMoeda(disponivel),
+                  bold: true,
+                  color: CoresDestaque.texto,
+                  fontSize: 28,
+                ),
+                appSizedBox(height: 12),
+                BarraLimiteBancos(
+                  limite: limite,
+                  usos: usos,
+                  fundo: kAuthTopoPreto,
+                ),
+                appSizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    appText(
+                      percentualUsado == null
+                          ? 'Usado ${formataMoeda(usado)}'
+                          : 'Usado ${formataMoeda(usado)} ($percentualUsado)',
+                      color: CoresDestaque.apagado,
+                      fontSize: AppFontSizes.verySmall,
+                    ),
+                    appText(
+                      'Limite ${formataMoeda(limite)}',
+                      color: CoresDestaque.apagado,
+                      fontSize: AppFontSizes.verySmall,
+                    ),
+                  ],
+                ),
+                appSizedBox(height: 14),
+                _linhaInfos(
+                  _info(
+                    rotulo: 'Faturas atuais',
+                    valor: totalFaturas == null
+                        ? null
+                        : formataMoeda(totalFaturas),
+                    detalhe: quantidade == 1
+                        ? '1 cartão'
+                        : '$quantidade cartões',
+                    escuro: true,
+                  ),
+                  _info(
+                    rotulo: 'Próximo vencimento',
+                    valor: vencimento == null
+                        ? null
+                        : rotuloPrazo(vencimento.dias),
+                    detalhe:
+                        vencimento?.cartao.banco ?? vencimento?.cartao.nome,
+                    escuro: true,
+                  ),
                 ),
               ],
             ),
-            appSizedBox(height: 14),
-            _linhaInfos(
-              _info(
-                rotulo: 'Faturas atuais',
-                valor: totalFaturas == null ? null : formataMoeda(totalFaturas),
-                detalhe: quantidade == 1 ? '1 cartão' : '$quantidade cartões',
-                escuro: true,
-              ),
-              _info(
-                rotulo: 'Próximo vencimento',
-                valor: vencimento == null ? null : rotuloPrazo(vencimento.dias),
-                detalhe: vencimento?.cartao.banco ?? vencimento?.cartao.nome,
-                escuro: true,
-              ),
+          ),
+          // Passando para o lado: cada cartão desenhado, com o número mascarado.
+          for (final cartao in state.cartoes)
+            CartaoVisual(
+              cartao: cartao,
+              titular: _titular,
+              onTap: () => _abrirDetalhe(cartao),
             ),
-          ],
+        ],
+      ),
+    );
+  }
+
+  /// Cards de baixo.
+  ///
+  /// No resumo aparecem todos. Num cartão escolhido no topo aparece um card
+  /// só, que é sempre o mesmo: ao passar para outro cartão ele troca os dados,
+  /// a altura se ajusta animada e a barra desliza até o novo uso. A lista
+  /// completa só volta (esmaecendo) ao voltar para o resumo.
+  Widget _listaCartoes(
+    CartoesSuccessState state,
+    List<CartaoCreditoModel> visiveis,
+  ) {
+    final selecionado = _pagina > 0 && visiveis.length == 1
+        ? visiveis.first
+        : null;
+    const duracao = Duration(milliseconds: 380);
+    return AnimatedSize(
+      duration: duracao,
+      curve: Curves.easeInOutCubic,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 280),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (atual, anteriores) => Stack(
+          alignment: Alignment.topCenter,
+          children: [...anteriores, ?atual],
         ),
+        transitionBuilder: (child, animacao) =>
+            FadeTransition(opacity: animacao, child: child),
+        child: selecionado == null
+            ? Column(
+                key: const ValueKey('todos'),
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final cartao in state.cartoes)
+                    _item(cartao, state.faturas[cartao.id]),
+                ],
+              )
+            // Mesma chave para qualquer cartão: o card não é recriado.
+            : KeyedSubtree(
+                key: const ValueKey('um'),
+                child: _item(selecionado, state.faturas[selecionado.id]),
+              ),
       ),
     );
   }
@@ -250,129 +351,159 @@ class _CartoesPageState extends State<CartoesPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    bancoIcon(
-                      banco: cartao.banco,
-                      fallback: cartao.nome,
-                      size: 32,
-                    ),
-                    appSizedBox(width: AppSpacing.normal),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                _trocaSuave(
+                  chave: cartao.id,
+                  child: Row(
+                    children: [
+                      bancoIcon(
+                        banco: cartao.banco,
+                        fallback: cartao.nome,
+                        size: 32,
+                      ),
+                      appSizedBox(width: AppSpacing.normal),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            appText(
+                              cartao.nome ?? '',
+                              bold: true,
+                              color: DinixColors.textPrimary,
+                            ),
+                            appText(
+                              cartao.banco ?? '',
+                              color: DinixColors.textMuted,
+                              fontSize: AppFontSizes.verySmall,
+                            ),
+                          ],
+                        ),
+                      ),
+                      appSizedBox(width: AppSpacing.normal),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           appText(
-                            cartao.nome ?? '',
-                            bold: true,
-                            color: DinixColors.textPrimary,
-                          ),
-                          appText(
-                            cartao.banco ?? '',
+                            'Disponível',
                             color: DinixColors.textMuted,
                             fontSize: AppFontSizes.verySmall,
                           ),
+                          appText(
+                            formataMoeda(disponivel),
+                            bold: true,
+                            color: DinixColors.textPrimary,
+                            fontSize: AppFontSizes.normal,
+                          ),
                         ],
-                      ),
-                    ),
-                    appSizedBox(width: AppSpacing.normal),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        appText(
-                          'Disponível',
-                          color: DinixColors.textMuted,
-                          fontSize: AppFontSizes.verySmall,
-                        ),
-                        appText(
-                          formataMoeda(disponivel),
-                          bold: true,
-                          color: DinixColors.textPrimary,
-                          fontSize: AppFontSizes.normal,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-                appSizedBox(height: 12),
-                _barraUso(percentual, corBanco),
-                appSizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    appText(
-                      '${formataMoeda(usado)} de ${formataMoeda(limite)}',
-                      color: DinixColors.textMuted,
-                      fontSize: AppFontSizes.verySmall,
-                    ),
-                    if (percentualUsado != null)
-                      appText(
-                        percentualUsado,
-                        color: DinixColors.textMuted,
-                        fontSize: AppFontSizes.verySmall,
-                      ),
-                  ],
-                ),
-                if (alerta != AlertaLimite.nenhum) ...[
-                  appSizedBox(height: 8),
-                  _alerta(alerta),
-                ],
-                if (fechadas > 0) ...[
-                  appSizedBox(height: 8),
-                  Row(
-                    children: [
-                      Icon(
-                        Phosphor.receipt,
-                        size: 16,
-                        color: DinixColors.textMuted,
-                      ),
-                      appSizedBox(width: 6),
-                      Expanded(
-                        child: appText(
-                          'Fatura fechada a pagar: ${formataMoeda(fechadas)}',
-                          bold: true,
-                          color: DinixColors.textPrimary,
-                          fontSize: AppFontSizes.verySmall,
-                        ),
                       ),
                     ],
                   ),
-                ],
+                ),
                 appSizedBox(height: 12),
-                _linhaInfos(
-                  _info(
-                    rotulo: 'Fatura atual',
-                    valor: faturas == null
-                        ? null
-                        : formataMoeda(totalFaturaAtual(faturas)),
-                  ),
-                  _info(
-                    rotulo: 'Próxima fatura',
-                    valor: faturas == null
-                        ? null
-                        : formataMoeda(proximaFatura(faturas)?.valor ?? 0),
+                _barraUso(percentual, corBanco),
+                _trocaSuave(
+                  chave: cartao.id,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      appSizedBox(height: 6),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          appText(
+                            '${formataMoeda(usado)} de ${formataMoeda(limite)}',
+                            color: DinixColors.textMuted,
+                            fontSize: AppFontSizes.verySmall,
+                          ),
+                          if (percentualUsado != null)
+                            appText(
+                              percentualUsado,
+                              color: DinixColors.textMuted,
+                              fontSize: AppFontSizes.verySmall,
+                            ),
+                        ],
+                      ),
+                      if (alerta != AlertaLimite.nenhum) ...[
+                        appSizedBox(height: 8),
+                        _alerta(alerta),
+                      ],
+                      if (fechadas > 0) ...[
+                        appSizedBox(height: 8),
+                        Row(
+                          children: [
+                            Icon(
+                              Phosphor.receipt,
+                              size: 16,
+                              color: DinixColors.textMuted,
+                            ),
+                            appSizedBox(width: 6),
+                            Expanded(
+                              child: appText(
+                                'Fatura fechada a pagar: ${formataMoeda(fechadas)}',
+                                bold: true,
+                                color: DinixColors.textPrimary,
+                                fontSize: AppFontSizes.verySmall,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      appSizedBox(height: 12),
+                      _linhaInfos(
+                        _info(
+                          rotulo: 'Fatura atual',
+                          valor: faturas == null
+                              ? null
+                              : formataMoeda(totalFaturaAtual(faturas)),
+                        ),
+                        _info(
+                          rotulo: 'Próxima fatura',
+                          valor: faturas == null
+                              ? null
+                              : formataMoeda(
+                                  proximaFatura(faturas)?.valor ?? 0,
+                                ),
+                        ),
+                      ),
+                      if (diaVencimento != null && diaFechamento != null) ...[
+                        appSizedBox(height: 10),
+                        _linhaInfos(
+                          _info(
+                            rotulo: 'Vence dia $diaVencimento',
+                            valor: rotuloPrazo(
+                              diasAteDia(diaVencimento, DateTime.now()),
+                            ),
+                          ),
+                          _info(
+                            rotulo: 'Melhor dia de compra',
+                            valor: 'Dia ${melhorDiaCompra(diaFechamento)}',
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                if (diaVencimento != null && diaFechamento != null) ...[
-                  appSizedBox(height: 10),
-                  _linhaInfos(
-                    _info(
-                      rotulo: 'Vence dia $diaVencimento',
-                      valor: rotuloPrazo(
-                        diasAteDia(diaVencimento, DateTime.now()),
-                      ),
-                    ),
-                    _info(
-                      rotulo: 'Melhor dia de compra',
-                      valor: 'Dia ${melhorDiaCompra(diaFechamento)}',
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
         ),
       ),
+    );
+  }
+
+  /// Textos do card: ao trocar de cartão ([chave] muda), o antigo esmaece e
+  /// o novo aparece. Com o mesmo cartão (ex.: ao atualizar), não anima.
+  Widget _trocaSuave({required Object? chave, required Widget child}) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 280),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      layoutBuilder: (atual, anteriores) => Stack(
+        alignment: Alignment.topLeft,
+        children: [...anteriores, ?atual],
+      ),
+      transitionBuilder: (child, animacao) =>
+          FadeTransition(opacity: animacao, child: child),
+      child: KeyedSubtree(key: ValueKey(chave), child: child),
     );
   }
 
@@ -410,22 +541,20 @@ class _CartoesPageState extends State<CartoesPage> {
               ),
             );
           }
+          final visiveis = _cartoesVisiveis(state.cartoes);
+          final filtrando = visiveis.length != state.cartoes.length;
           return listaRefreshBuilder(
             onRefresh: atualizar,
             controller: _scrollController,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            itemCount: state.cartoes.length + 1 + (state.loadingMore ? 1 : 0),
+            itemCount: 2 + (state.loadingMore && !filtrando ? 1 : 0),
             itemBuilder: (_, index) {
               if (index == 0) return _resumoGeral(state);
-              final indiceCartao = index - 1;
-              if (indiceCartao >= state.cartoes.length) {
-                return Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: appLoadingDinix(size: 24),
-                );
-              }
-              final cartao = state.cartoes[indiceCartao];
-              return _item(cartao, state.faturas[cartao.id]);
+              if (index == 1) return _listaCartoes(state, visiveis);
+              return Padding(
+                padding: const EdgeInsets.all(16),
+                child: appLoadingDinix(size: 24),
+              );
             },
           );
         }

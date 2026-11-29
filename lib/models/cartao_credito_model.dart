@@ -11,6 +11,15 @@ class CartaoCreditoModel {
   int? diaFechamento;
   int? diaVencimento;
 
+  /// Código da bandeira (VISA, MASTERCARD...). Ver `CartaoBandeiras`.
+  String? bandeira;
+
+  /// Código do nível (GOLD, PLATINUM, BLACK, INFINITE).
+  String? nivel;
+
+  /// Os 4 últimos números, só para identificar o cartão.
+  String? ultimosDigitos;
+
   CartaoCreditoModel({
     this.id,
     this.idConta,
@@ -21,6 +30,9 @@ class CartaoCreditoModel {
     this.limiteDisponivel,
     this.diaFechamento,
     this.diaVencimento,
+    this.bandeira,
+    this.nivel,
+    this.ultimosDigitos,
   });
 
   factory CartaoCreditoModel.empty() {
@@ -43,6 +55,9 @@ class CartaoCreditoModel {
     limiteDisponivel = parseDecimal(json['limite_disponivel']);
     diaFechamento = _asInt(json['dia_fechamento']);
     diaVencimento = _asInt(json['dia_vencimento']);
+    bandeira = _texto(json['bandeira']);
+    nivel = _texto(json['nivel']);
+    ultimosDigitos = _texto(json['ultimos_digitos']);
   }
 
   Map<String, dynamic> toJsonCadastro() {
@@ -53,6 +68,9 @@ class CartaoCreditoModel {
       'limite': (limite ?? 0).toStringAsFixed(2),
       'dia_fechamento': diaFechamento ?? 1,
       'dia_vencimento': diaVencimento ?? 1,
+      'bandeira': _texto(bandeira),
+      'nivel': _texto(nivel),
+      'ultimos_digitos': _texto(ultimosDigitos),
     };
   }
 
@@ -67,7 +85,15 @@ class CartaoCreditoModel {
       'limite_disponivel': limiteDisponivel,
       'dia_fechamento': diaFechamento,
       'dia_vencimento': diaVencimento,
+      'bandeira': bandeira,
+      'nivel': nivel,
+      'ultimos_digitos': ultimosDigitos,
     };
+  }
+
+  static String? _texto(dynamic value) {
+    final texto = value?.toString().trim();
+    return texto == null || texto.isEmpty ? null : texto;
   }
 
   static int? _asInt(dynamic value) {

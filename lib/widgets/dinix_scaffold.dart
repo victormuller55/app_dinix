@@ -2,6 +2,7 @@ import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/app_config/theme/dinix_theme_scope.dart';
 import 'package:app_dinix/widgets/dinix_app_bar.dart';
 import 'package:app_dinix/widgets/dinix_drawer.dart';
+import 'package:app_dinix/widgets/espaco_barra_inferior.dart';
 import 'package:flutter/material.dart';
 
 /// Indica se algum drawer Dinix está aberto (ex.: para esconder a CNTabBar no iOS).
@@ -63,7 +64,10 @@ Widget dinixMenuScaffold({
         extendBody: extendBody,
         floatingActionButton: floatingActionButton,
         bottomNavigationBar: bottomNavigationBar,
-        drawer: showDrawer ? const DinixAppDrawer() : null,
+        // O drawer cobre a barra de vidro: usa o espaço real do fim da tela.
+        drawer: showDrawer
+            ? EspacoBarraInferior.semBarra(context, const DinixAppDrawer())
+            : null,
         drawerScrimColor: Colors.black.withValues(alpha: 0.55),
         drawerEnableOpenDragGesture: true,
         onDrawerChanged: showDrawer
@@ -87,7 +91,13 @@ Widget dinixMenuScaffold({
           ),
           actions: acoes,
         ),
-        body: SafeArea(top: false, child: body),
+        // Nas abas do iOS a barra de vidro flutua sobre o conteúdo: ele vai até
+        // o fim da tela (atrás dela) e só as listas ganham espaço no final.
+        body: SafeArea(
+          top: false,
+          bottom: EspacoBarraInferior.of(context) == 0,
+          child: body,
+        ),
       );
     },
   );

@@ -1,6 +1,7 @@
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'dart:convert';
 
+import 'package:app_dinix/app_config/cartao_bandeiras.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
@@ -245,6 +246,12 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
                       color: CoresDestaque.apagado,
                       fontSize: AppFontSizes.verySmall,
                     ),
+                    if (descricaoCartao(_cartao) != null)
+                      appText(
+                        descricaoCartao(_cartao)!,
+                        color: CoresDestaque.apagado,
+                        fontSize: AppFontSizes.verySmall,
+                      ),
                   ],
                 ),
               ),
