@@ -8,7 +8,7 @@ class CadastroReceitaLoadEvent extends CadastroReceitaEvent {}
 
 class CadastroReceitaSaveEvent extends CadastroReceitaEvent {
   final ReceitaModel receita;
-  /// Se false, grava como recebimento mensal do próximo mês (confirma no dia 1).
+  /// Se false, grava como recebimento mensal no mesmo dia do mês seguinte.
   final bool creditarAgora;
 
   CadastroReceitaSaveEvent({

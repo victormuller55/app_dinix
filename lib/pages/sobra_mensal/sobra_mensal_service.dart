@@ -9,6 +9,21 @@ import 'package:app_dinix/pages/gastos_mensais/gastos_mensais_service.dart';
 import 'package:app_dinix/pages/recebimentos_mensais/recebimentos_mensais_service.dart';
 import 'package:app_dinix/services/fatura_cartao_service.dart';
 
+/// Um lançamento previsto que compõe o total de um mês da projeção.
+class ItemSobraProjecao {
+  final String nome;
+  final double valor;
+  final int? dia;
+  final String? detalhe;
+
+  const ItemSobraProjecao({
+    required this.nome,
+    required this.valor,
+    this.dia,
+    this.detalhe,
+  });
+}
+
 class MesSobraProjecao {
   final int mes;
   final int ano;
@@ -18,6 +33,10 @@ class MesSobraProjecao {
   final double faturasCartoes;
   final double totalSaidas;
   final double sobra;
+  final List<ItemSobraProjecao> itensReceitas;
+  final List<ItemSobraProjecao> itensGastos;
+  final List<ItemSobraProjecao> itensAssinaturas;
+  final List<ItemSobraProjecao> itensFaturas;
 
   const MesSobraProjecao({
     required this.mes,
@@ -28,6 +47,10 @@ class MesSobraProjecao {
     required this.faturasCartoes,
     required this.totalSaidas,
     required this.sobra,
+    this.itensReceitas = const [],
+    this.itensGastos = const [],
+    this.itensAssinaturas = const [],
+    this.itensFaturas = const [],
   });
 }
 
@@ -152,17 +175,37 @@ double _valorRecebimentoNoMes(RecebimentoMensalModel item, int mes, int ano) {
   return _valorMensalEquivalente(valor, item.recorrencia);
 }
 
-double _faturasNoMes(List<FaturaCartaoModel> faturas, int mes, int ano) {
-  return faturas
-      .where((f) => f.mes == mes && f.ano == ano && !f.isPaga)
-      .fold<double>(0, (acc, f) => acc + (f.valor ?? 0));
+String _nomeItem(String? nome, String? alternativo, String padrao) {
+  final n = (nome ?? '').trim();
+  if (n.isNotEmpty) return n;
+  final a = (alternativo ?? '').trim();
+  return a.isNotEmpty ? a : padrao;
 }
+
+String? _rotuloRecorrencia(String? recorrencia) {
+  switch (recorrencia) {
+    case Recorrencia.anual:
+      return 'Anual';
+    case Recorrencia.semanal:
+      return 'Semanal (x4)';
+    default:
+      return null;
+  }
+}
+
+List<ItemSobraProjecao> _ordenar(List<ItemSobraProjecao> itens) =>
+    itens..sort((a, b) => b.valor.compareTo(a.valor));
+
+double _somar(List<ItemSobraProjecao> itens) =>
+    itens.fold<double>(0, (acc, i) => acc + i.valor);
 
 SobraMensalResumo projetarSobraMensal({
   required List<RecebimentoMensalModel> recebimentos,
   required List<GastoMensalModel> gastos,
   required List<AssinaturaModel> assinaturas,
   required List<FaturaCartaoModel> faturas,
+  Map<String, String> nomesCartoes = const {},
+  Map<String, int> diasVencimentoCartoes = const {},
   int quantidadeMeses = 6,
   DateTime? aPartirDe,
 }) {
@@ -175,22 +218,54 @@ SobraMensalResumo projetarSobraMensal({
     final mes = ref.month;
     final ano = ref.year;
 
-    final totalReceitas = recebimentos.fold<double>(
-      0,
-      (acc, r) => acc + _valorRecebimentoNoMes(r, mes, ano),
-    );
+    final itensReceitas = _ordenar([
+      for (final r in recebimentos)
+        if (_valorRecebimentoNoMes(r, mes, ano) != 0)
+          ItemSobraProjecao(
+            nome: _nomeItem(r.nome, r.descricao, 'Recebimento'),
+            valor: _valorRecebimentoNoMes(r, mes, ano),
+            dia: r.diaRecebimento,
+            detalhe: _rotuloRecorrencia(r.recorrencia),
+          ),
+    ]);
 
-    final totalGastos = gastos.fold<double>(
-      0,
-      (acc, g) => acc + _valorGastoNoMes(g, mes, ano),
-    );
+    final itensGastos = _ordenar([
+      for (final g in gastos)
+        if (_valorGastoNoMes(g, mes, ano) != 0)
+          ItemSobraProjecao(
+            nome: _nomeItem(g.nome, g.descricao, 'Gasto mensal'),
+            valor: _valorGastoNoMes(g, mes, ano),
+            dia: g.diaVencimento,
+            detalhe: _rotuloRecorrencia(g.recorrencia),
+          ),
+    ]);
 
-    final totalAssinaturas = assinaturas.fold<double>(
-      0,
-      (acc, a) => acc + _valorAssinaturaNoMes(a, mes, ano),
-    );
+    final itensAssinaturas = _ordenar([
+      for (final a in assinaturas)
+        if (_valorAssinaturaNoMes(a, mes, ano) != 0)
+          ItemSobraProjecao(
+            nome: _nomeItem(a.nome, a.descricao, 'Assinatura'),
+            valor: _valorAssinaturaNoMes(a, mes, ano),
+            dia: a.diaCobranca,
+            detalhe: _rotuloRecorrencia(a.recorrencia),
+          ),
+    ]);
 
-    final totalFaturas = _faturasNoMes(faturas, mes, ano);
+    final itensFaturas = _ordenar([
+      for (final f in faturas)
+        if (f.mes == mes && f.ano == ano && !f.isPaga && (f.valor ?? 0) != 0)
+          ItemSobraProjecao(
+            nome: nomesCartoes[f.idCartaoCredito] ?? 'Cartão de crédito',
+            valor: f.valor ?? 0,
+            dia: diasVencimentoCartoes[f.idCartaoCredito],
+            detalhe: f.rotuloStatus,
+          ),
+    ]);
+
+    final totalReceitas = _somar(itensReceitas);
+    final totalGastos = _somar(itensGastos);
+    final totalAssinaturas = _somar(itensAssinaturas);
+    final totalFaturas = _somar(itensFaturas);
     final saidas = totalGastos + totalAssinaturas + totalFaturas;
 
     meses.add(
@@ -203,6 +278,10 @@ SobraMensalResumo projetarSobraMensal({
         faturasCartoes: totalFaturas,
         totalSaidas: saidas,
         sobra: totalReceitas - saidas,
+        itensReceitas: itensReceitas,
+        itensGastos: itensGastos,
+        itensAssinaturas: itensAssinaturas,
+        itensFaturas: itensFaturas,
       ),
     );
   }
@@ -220,12 +299,25 @@ SobraMensalResumo projetarSobraMensal({
   );
 }
 
-Future<List<FaturaCartaoModel>> _carregarTodasFaturas() async {
+class _FaturasCartoes {
+  final List<FaturaCartaoModel> faturas;
+  final Map<String, String> nomes;
+  final Map<String, int> diasVencimento;
+
+  const _FaturasCartoes(this.faturas, this.nomes, this.diasVencimento);
+}
+
+Future<_FaturasCartoes> _carregarTodasFaturas() async {
   final cartoes = await listarCartoes(forceRefresh: false);
   final todas = <FaturaCartaoModel>[];
+  final nomes = <String, String>{};
+  final dias = <String, int>{};
   for (final cartao in cartoes.itens) {
     final id = cartao.id;
     if (id == null || id.isEmpty) continue;
+    nomes[id] = _nomeItem(cartao.nome, cartao.banco, 'Cartão de crédito');
+    final vencimento = cartao.diaVencimento;
+    if (vencimento != null) dias[id] = vencimento;
     try {
       final faturas = await listarFaturasCartao(id);
       todas.addAll(faturas);
@@ -233,15 +325,16 @@ Future<List<FaturaCartaoModel>> _carregarTodasFaturas() async {
       // Cartão sem faturas ou falha pontual — segue com os demais.
     }
   }
-  return todas;
+  return _FaturasCartoes(todas, nomes, dias);
 }
 
 Future<SobraMensalResumo> carregarProjecaoSobra({
   bool forceRefresh = false,
   int quantidadeMeses = 6,
 }) async {
-  final recebimentosFuture =
-      listarRecebimentosMensais(forceRefresh: forceRefresh);
+  final recebimentosFuture = listarRecebimentosMensais(
+    forceRefresh: forceRefresh,
+  );
   final gastosFuture = listarGastosMensais(forceRefresh: forceRefresh);
   final assinaturasFuture = listarAssinaturas(forceRefresh: forceRefresh);
   final faturasFuture = _carregarTodasFaturas();
@@ -255,7 +348,9 @@ Future<SobraMensalResumo> carregarProjecaoSobra({
     recebimentos: recebimentos.itens,
     gastos: gastos.itens,
     assinaturas: assinaturas.itens,
-    faturas: faturas,
+    faturas: faturas.faturas,
+    nomesCartoes: faturas.nomes,
+    diasVencimentoCartoes: faturas.diasVencimento,
     quantidadeMeses: quantidadeMeses,
   );
 }

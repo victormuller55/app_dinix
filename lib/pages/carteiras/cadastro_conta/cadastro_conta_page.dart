@@ -1,24 +1,22 @@
 import 'package:app_dinix/app_config/app_enums.dart';
 import 'package:app_dinix/app_config/bancos_catalogo.dart';
-import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
-import 'package:app_dinix/function/form_validation.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
 import 'package:app_dinix/function/validators.dart';
 import 'package:app_dinix/models/conta_model.dart';
 import 'package:app_dinix/pages/carteiras/cadastro_conta/cadastro_conta_bloc.dart';
 import 'package:app_dinix/pages/carteiras/cadastro_conta/cadastro_conta_event.dart';
 import 'package:app_dinix/pages/carteiras/cadastro_conta/cadastro_conta_state.dart';
-import 'package:app_dinix/widgets/app_cadastro_style.dart';
 import 'package:app_dinix/widgets/app_confirm_dialog.dart';
-import 'package:app_dinix/widgets/app_elevated_button.dart';
-import 'package:app_dinix/widgets/app_loading.dart';
-import 'package:app_dinix/widgets/banco_icon.dart';
-import 'package:app_dinix/widgets/banco_select_sheet.dart';
+import 'package:app_dinix/widgets/fluxo_etapas.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_opcoes.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
+
+enum _Etapa { banco, tipo, saldo }
 
 class CadastroContaPage extends StatefulWidget {
   final ContaModel? conta;
@@ -31,9 +29,8 @@ class CadastroContaPage extends StatefulWidget {
 
 class _CadastroContaPageState extends State<CadastroContaPage> {
   final CadastroContaBloc bloc = CadastroContaBloc();
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FluxoEtapasState> _fluxo = GlobalKey();
   final TextEditingController _saldoController = TextEditingController();
-  final FocusNode _saldoFocus = FocusNode();
 
   late final bool _isEdit;
   String _tipoConta = TipoConta.contaCorrente;
@@ -46,7 +43,6 @@ class _CadastroContaPageState extends State<CadastroContaPage> {
     _tipoConta = widget.conta?.tipoConta ?? TipoConta.contaCorrente;
     _banco = _resolverBanco(widget.conta?.nomeBanco);
     _preencher();
-    _saldoFocus.addListener(_aoFocarSaldo);
   }
 
   BancoOpcao? _resolverBanco(String? nome) {
@@ -56,15 +52,6 @@ class _CadastroContaPageState extends State<CadastroContaPage> {
     return BancoOpcao(
       nome: nome.trim(),
       cor: widget.conta?.cor ?? '#FF9800',
-    );
-  }
-
-  void _aoFocarSaldo() {
-    if (_saldoFocus.hasFocus) return;
-    normalizarValorCampo(
-      _saldoController,
-      min: 0,
-      fallback: 0,
     );
   }
 
@@ -78,21 +65,9 @@ class _CadastroContaPageState extends State<CadastroContaPage> {
     _saldoController.text = formataMoedaCampo(saldo ?? 0);
   }
 
-  Future<void> _escolherBanco() async {
-    final selecionado = await showBancoSelectSheet(
-      context: context,
-      selected: _banco,
-    );
-    if (selecionado == null) return;
-    setState(() => _banco = selecionado);
-  }
+  void _avancarAposEscolha() => _fluxo.currentState?.avancarAposEscolha();
 
   void _salvarCadastro() {
-    if (_banco == null) {
-      showToastWarning(message: 'Selecione o banco');
-      return;
-    }
-    if (!validarFormularioComFeedback(_formKey)) return;
     final saldo = parseValor(_saldoController.text) ?? 0;
     bloc.add(
       CadastroContaSaveEvent(
@@ -139,96 +114,78 @@ class _CadastroContaPageState extends State<CadastroContaPage> {
     }
   }
 
-  Widget _formulario() {
-    return Form(
-      key: _formKey,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-        children: [
-          cadastroSecao(
-            'Banco',
-            cadastroBotaoSeletor(
-              tituloVazio: 'Selecionar banco',
-              valor: _banco?.nome,
-              leading: _banco == null
-                  ? Icon(Phosphor.bank, color: DinixColors.primary)
-                  : bancoIcon(
-                      banco: _banco!.nome,
-                      size: 28,
-                      gradient: _banco!.gradiente,
-                    ),
-              onTap: _escolherBanco,
-            ),
-          ),
-          cadastroSecao(
-            'Tipo de conta',
-            cadastroGradeChips(
-              [
-                for (final tipo in TipoConta.valores)
-                  cadastroChip(
-                    label: TipoConta.rotulo(tipo),
-                    selecionado: _tipoConta == tipo,
-                    onTap: () => setState(() => _tipoConta = tipo),
-                  ),
-              ],
-              colunas: 2,
-            ),
-          ),
-          cadastroCampoValor(
-            titulo: 'Saldo atual',
-            controller: _saldoController,
-            focusNode: _saldoFocus,
-            min: 0,
-            padrao: 0,
-            validator: validateValorOpcional,
-            onChanged: () => setState(() {}),
-          ),
-          appSizedBox(height: AppSpacing.medium),
-          appElevatedButtonDinix(
-            title: _isEdit ? AppStrings.salvar : 'Cadastrar',
-            onTap: _salvarCadastro,
-            height: 52,
-          ),
-          if (_isEdit) ...[
-            appSizedBox(height: AppSpacing.normal),
-            appElevatedButtonDinix(
-              title: 'Remover',
-              invertedStyle: true,
-              onTap: _confirmarExclusao,
-              height: 52,
-            ),
-          ],
-        ],
+  List<EtapaFluxo> _etapas() {
+    return [
+      EtapaFluxo(
+        chave: _Etapa.banco,
+        titulo: 'Qual é o banco?',
+        explicacao: 'O nome e a cor da conta vêm do banco escolhido.',
+        conteudo: () => opcoesBanco(
+          selecionado: _banco,
+          onEscolher: (banco) {
+            setState(() => _banco = banco);
+            _avancarAposEscolha();
+          },
+        ),
+        revisao: {'Banco': _banco?.nome ?? 'Não informado'},
+        validar: () => _banco == null ? 'Selecione o banco' : null,
       ),
-    );
+      EtapaFluxo(
+        chave: _Etapa.tipo,
+        titulo: 'Que tipo de conta é?',
+        explicacao: 'Ajuda a separar seu dinheiro em Carteiras.',
+        conteudo: () => opcoesEtapa<String>(
+          valores: TipoConta.valores,
+          selecionado: _tipoConta,
+          rotulo: TipoConta.rotulo,
+          onEscolher: (tipo) {
+            setState(() => _tipoConta = tipo);
+            _avancarAposEscolha();
+          },
+        ),
+        revisao: {'Tipo de conta': TipoConta.rotulo(_tipoConta)},
+      ),
+      EtapaFluxo(
+        chave: _Etapa.saldo,
+        titulo: 'Quanto tem nessa conta hoje?',
+        explicacao: 'Deixe zerado se a conta estiver vazia.',
+        conteudo: () => ValorEtapa(
+          controller: _saldoController,
+          onChanged: () => setState(() {}),
+        ),
+        revisao: {
+          'Saldo atual': formataMoeda(parseValor(_saldoController.text)),
+        },
+        validar: () => validateValorOpcional(_saldoController.text),
+      ),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
-    return scaffold(
-      title: _isEdit ? 'Editar conta' : 'Nova conta',
-      centerTitle: true,
-      background: DinixColors.background,
-      appBarColor: DinixColors.appBar,
-      titleColor: DinixColors.onAppBar,
-      drawerColor: DinixColors.onAppBar,
-      body: BlocConsumer<CadastroContaBloc, CadastroContaState>(
-        bloc: bloc,
-        listener: (_, state) => _onState(state),
-        builder: (context, state) {
-          if (state is CadastroContaLoadingState) return appLoadingDinix();
-          return _formulario();
-        },
+    return BlocConsumer<CadastroContaBloc, CadastroContaState>(
+      bloc: bloc,
+      listener: (_, state) => _onState(state),
+      builder: (context, state) => FluxoEtapas(
+        key: _fluxo,
+        titulo: _isEdit ? 'Editar conta' : 'Nova conta',
+        etapas: _etapas,
+        edicao: _isEdit,
+        tituloRevisao: _isEdit ? 'Dados da conta' : 'Está tudo certo?',
+        tituloSalvar: _isEdit ? AppStrings.salvar : 'Cadastrar',
+        onSalvar: _salvarCadastro,
+        salvando: state is CadastroContaLoadingState ||
+            state is CadastroContaSuccessState ||
+            state is CadastroContaDeletedState,
+        tituloExcluir: 'Remover',
+        onExcluir: _isEdit ? _confirmarExclusao : null,
       ),
     );
   }
 
   @override
   void dispose() {
-    _saldoFocus.removeListener(_aoFocarSaldo);
     _saldoController.dispose();
-    _saldoFocus.dispose();
     bloc.close();
     super.dispose();
   }

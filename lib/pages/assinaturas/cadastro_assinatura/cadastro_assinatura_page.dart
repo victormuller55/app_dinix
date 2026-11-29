@@ -2,28 +2,35 @@ import 'package:app_dinix/app_config/app_enums.dart';
 import 'package:app_dinix/app_config/apple_intelligence_bridge.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
-import 'package:app_dinix/function/categoria_icone.dart';
-import 'package:app_dinix/function/form_validation.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
 import 'package:app_dinix/function/validators.dart';
 import 'package:app_dinix/models/assinatura_model.dart';
-import 'package:app_dinix/models/cartao_credito_model.dart';
-import 'package:app_dinix/models/conta_model.dart';
 import 'package:app_dinix/pages/assinaturas/cadastro_assinatura/cadastro_assinatura_bloc.dart';
 import 'package:app_dinix/pages/assinaturas/cadastro_assinatura/cadastro_assinatura_event.dart';
 import 'package:app_dinix/pages/assinaturas/cadastro_assinatura/cadastro_assinatura_state.dart';
 import 'package:app_dinix/widgets/app_cadastro_style.dart';
 import 'package:app_dinix/widgets/app_confirm_dialog.dart';
-import 'package:app_dinix/widgets/app_elevated_button.dart';
+import 'package:app_dinix/widgets/app_error_state.dart';
 import 'package:app_dinix/widgets/app_form_field_dinix.dart';
-import 'package:app_dinix/widgets/app_loading.dart';
-import 'package:app_dinix/widgets/app_select_sheet.dart';
-import 'package:app_dinix/widgets/banco_icon.dart';
-import 'package:app_dinix/widgets/categoria_select_sheet.dart';
+import 'package:app_dinix/widgets/grade_categorias.dart';
+import 'package:app_dinix/widgets/fluxo_etapas.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_opcoes.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
+
+enum _Etapa {
+  valor,
+  nome,
+  categoria,
+  pagamento,
+  destino,
+  recorrencia,
+  dia,
+  inicio,
+}
 
 class CadastroAssinaturaPage extends StatefulWidget {
   final AssinaturaModel? assinatura;
@@ -36,9 +43,8 @@ class CadastroAssinaturaPage extends StatefulWidget {
 
 class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
   final CadastroAssinaturaBloc bloc = CadastroAssinaturaBloc();
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FluxoEtapasState> _fluxo = GlobalKey();
   final TextEditingController _valorController = TextEditingController();
-  final FocusNode _valorFocus = FocusNode();
 
   late final AppFormField _nomeForm;
   late final bool _isEdit;
@@ -52,6 +58,8 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
   late DateTime _dataInicio;
   int _diaCobranca = 1;
   bool _pagamentoHoje = false;
+
+  bool get _credito => FormaPagamento.usaCartao(_formaPagamento);
 
   @override
   void initState() {
@@ -70,7 +78,6 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
     _dataInicio = _parseDataInicial(widget.assinatura?.dataInicio);
     _criarCampos();
     _preencher();
-    _valorFocus.addListener(_aoFocarValor);
     bloc.add(CadastroAssinaturaLoadEvent());
     final id = widget.assinatura?.id;
     if (id != null && id.isNotEmpty) {
@@ -80,11 +87,6 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
         title: widget.assinatura?.nome,
       );
     }
-  }
-
-  void _aoFocarValor() {
-    if (_valorFocus.hasFocus) return;
-    normalizarValorCampo(_valorController);
   }
 
   DateTime _parseDataInicial(String? iso) {
@@ -101,7 +103,6 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
       context: context,
       hint: 'Nome da assinatura',
       icon: PhosphorFill.stack,
-      validator: (v) => validateObrigatorio(v, campo: 'Nome'),
     );
   }
 
@@ -109,12 +110,12 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
     final item = widget.assinatura;
     if (item?.valor != null) {
       _valorController.text = formataMoedaCampo(item!.valor);
-    } else if (!_isEdit) {
-      _valorController.text = formataMoedaCampo(kCadastroValorPadrao);
     }
     if (item == null) return;
     _nomeForm.controller.text = item.nome ?? '';
   }
+
+  void _avancarAposEscolha() => _fluxo.currentState?.avancarAposEscolha();
 
   void _selecionarPagamento(String forma) {
     setState(() {
@@ -125,109 +126,11 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
         _idCartao = null;
       }
     });
-  }
-
-  Future<void> _escolherCategoria() async {
-    final items = _lookups?.categorias ?? [];
-    if (items.isEmpty) return;
-    final selecionada = await showCategoriaSelectSheet(
-      context: context,
-      title: 'Categoria',
-      categorias: items,
-      selected: items.where((c) => c.id == _idCategoria).firstOrNull,
-    );
-    if (selecionada == null) return;
-    setState(() => _idCategoria = selecionada.id);
-  }
-
-  Future<void> _escolherDestinoPagamento() async {
-    if (FormaPagamento.usaCartao(_formaPagamento)) {
-      final items = _lookups?.cartoes ?? [];
-      if (items.isEmpty) {
-        showToastWarning(message: 'Cadastre um cartão antes.');
-        return;
-      }
-      final selecionado = await showAppSelectSheet<CartaoCreditoModel>(
-        context: context,
-        title: 'Cartão',
-        items: items,
-        labelOf: (c) => c.nome ?? '',
-        subtitleOf: (c) => c.banco,
-        selected: items.where((c) => c.id == _idCartao).firstOrNull,
-        leadingOf: (c) => bancoIcon(banco: c.banco ?? c.nome, size: 32),
-      );
-      if (selecionado == null) return;
-      setState(() => _idCartao = selecionado.id);
-      return;
-    }
-
-    final items = _lookups?.contas ?? [];
-    if (items.isEmpty) {
-      showToastWarning(message: 'Cadastre uma conta antes.');
-      return;
-    }
-    final selecionada = await showAppSelectSheet<ContaModel>(
-      context: context,
-      title: 'Conta',
-      items: items,
-      labelOf: (c) => c.nome ?? '',
-      subtitleOf: (c) => TipoConta.rotulo(c.tipoConta),
-      selected: items.where((c) => c.id == _idConta).firstOrNull,
-      leadingOf: (c) => bancoIcon(banco: c.nomeBanco ?? c.nome, size: 32),
-    );
-    if (selecionada == null) return;
-    setState(() => _idConta = selecionada.id);
-  }
-
-  Widget _campoDestino() {
-    final credito = FormaPagamento.usaCartao(_formaPagamento);
-    if (credito) {
-      final cartao =
-          _lookups?.cartoes.where((c) => c.id == _idCartao).firstOrNull;
-      return cadastroSecao(
-        'Cartão',
-        cadastroBotaoSeletor(
-          tituloVazio: 'Selecionar cartão',
-          valor: cartao?.nome,
-          leading: cartao == null
-              ? Icon(Phosphor.creditCard, color: DinixColors.primary)
-              : bancoIcon(banco: cartao.banco ?? cartao.nome, size: 28),
-          onTap: _escolherDestinoPagamento,
-        ),
-      );
-    }
-
-    final conta = _lookups?.contas.where((c) => c.id == _idConta).firstOrNull;
-    return cadastroSecao(
-      'Conta',
-      cadastroBotaoSeletor(
-        tituloVazio: 'Selecionar conta',
-        valor: conta?.nome,
-        leading: conta == null
-            ? Icon(Phosphor.wallet, color: DinixColors.primary)
-            : bancoIcon(banco: conta.nomeBanco ?? conta.nome, size: 28),
-        onTap: _escolherDestinoPagamento,
-      ),
-    );
+    _avancarAposEscolha();
   }
 
   void _salvarCadastro() {
-    if (!validarFormularioComFeedback(_formKey)) return;
-    if (_idCategoria == null || _idCategoria!.isEmpty) {
-      showToastWarning(message: 'Selecione uma categoria');
-      return;
-    }
-    final credito = FormaPagamento.usaCartao(_formaPagamento);
-    if (credito && (_idCartao == null || _idCartao!.isEmpty)) {
-      showToastWarning(message: 'Selecione um cartão');
-      return;
-    }
-    if (!credito && (_idConta == null || _idConta!.isEmpty)) {
-      showToastWarning(message: 'Selecione uma conta');
-      return;
-    }
-
-    final valor = (parseValor(_valorController.text) ?? kCadastroValorPadrao)
+    final valor = parseValor(_valorController.text)!
         .clamp(kCadastroValorMinimo, kCadastroValorMaximo)
         .toDouble();
 
@@ -239,8 +142,8 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
           valor: valor,
           idCategoria: _idCategoria,
           formaPagamento: _formaPagamento,
-          idConta: credito ? null : _idConta,
-          idCartaoCredito: credito ? _idCartao : null,
+          idConta: _credito ? null : _idConta,
+          idCartaoCredito: _credito ? _idCartao : null,
           diaCobranca: _diaCobranca,
           dataInicio: dateTimeParaIso(_dataInicio),
           recorrencia: _recorrencia,
@@ -277,143 +180,211 @@ class _CadastroAssinaturaPageState extends State<CadastroAssinaturaPage> {
       showToastSuccess(message: 'Assinatura cancelada');
       Navigator.of(context).pop(true);
     }
-    if (state is CadastroAssinaturaErrorState) {
+    // Sem as opções, o erro já ocupa a tela com o botão de tentar de novo.
+    if (state is CadastroAssinaturaErrorState && _lookups != null) {
       showAppErrorSnackbar(state.errorModel);
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _conteudoDestino() {
+    void escolher(void Function() marcar) {
+      setState(marcar);
+      _avancarAposEscolha();
+    }
+
+    if (_credito) {
+      return opcoesCartao(
+        cartoes: _lookups?.cartoes ?? [],
+        idSelecionado: _idCartao,
+        onEscolher: (id) => escolher(() => _idCartao = id),
+      );
+    }
+    return opcoesConta(
+      contas: _lookups?.contas ?? [],
+      idSelecionado: _idConta,
+      onEscolher: (id) => escolher(() => _idConta = id),
+    );
+  }
+
+  String? _validarDestino() {
+    if (_credito) {
+      return _idCartao == null || _idCartao!.isEmpty
+          ? 'Selecione um cartão'
+          : null;
+    }
+    return _idConta == null || _idConta!.isEmpty ? 'Selecione uma conta' : null;
+  }
+
+  List<EtapaFluxo> _etapas() {
     final categoria =
         _lookups?.categorias.where((c) => c.id == _idCategoria).firstOrNull;
+    final conta = _lookups?.contas.where((c) => c.id == _idConta).firstOrNull;
+    final cartao =
+        _lookups?.cartoes.where((c) => c.id == _idCartao).firstOrNull;
 
-    return scaffold(
-      title: _isEdit ? 'Editar assinatura' : 'Nova assinatura',
-      centerTitle: true,
-      background: DinixColors.background,
-      appBarColor: DinixColors.appBar,
-      titleColor: DinixColors.onAppBar,
-      drawerColor: DinixColors.onAppBar,
-      body: BlocConsumer<CadastroAssinaturaBloc, CadastroAssinaturaState>(
-        bloc: bloc,
-        listener: (_, state) => _onState(state),
-        builder: (context, state) {
-          if (state is CadastroAssinaturaLoadingState ||
-              state is CadastroAssinaturaInitialState) {
-            return appLoadingDinix();
-          }
-          return Form(
-            key: _formKey,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-              children: [
-                cadastroCampoValor(
-                  titulo: 'Valor',
-                  controller: _valorController,
-                  focusNode: _valorFocus,
-                  validator: validateValor,
-                  onChanged: () => setState(() {}),
-                ),
-                cadastroSecao('Nome', _nomeForm.formulario),
-                cadastroSecao(
-                  'Categoria',
-                  cadastroBotaoSeletor(
-                    tituloVazio: 'Selecionar categoria',
-                    valor: categoria?.nome,
-                    leading: Icon(
-                      iconeDaCategoria(categoria),
-                      color: DinixColors.primary,
-                    ),
-                    onTap: _escolherCategoria,
-                  ),
-                ),
-                cadastroSecao(
-                  'Pagamento',
-                  cadastroGradeChips(
-                    [
-                      for (final forma in FormaPagamento.valores)
-                        cadastroChip(
-                          label: FormaPagamento.rotulo(forma),
-                          selecionado: _formaPagamento == forma,
-                          onTap: () => _selecionarPagamento(forma),
-                        ),
-                    ],
-                    colunas: 2,
-                  ),
-                ),
-                _campoDestino(),
-                cadastroCampoInteiro(
-                  titulo: 'Dia da cobrança',
-                  valor: _diaCobranca,
-                  min: 1,
-                  max: 31,
-                  onChanged: (v) => setState(() => _diaCobranca = v),
-                  rotulo: (v) => 'Dia $v',
-                ),
-                cadastroCampoQuando(
-                  titulo: 'Início',
-                  data: _dataInicio,
-                  onChanged: (d) => setState(() => _dataInicio = d),
-                ),
-                  if (!_isEdit)
-                  cadastroSwitch(
-                    titulo: 'Pagamento foi hoje',
-                    subtitulo:
-                        'Já registra o pagamento agora. Se desmarcado, a cobrança aparece pendente no dia da cobrança em Compras.',
-                    value: _pagamentoHoje,
-                    onChanged: (v) => setState(() {
-                      _pagamentoHoje = v;
-                      if (v) {
-                        final agora = DateTime.now();
-                        _dataInicio =
-                            DateTime(agora.year, agora.month, agora.day);
-                      }
-                    }),
-                  ),
-                cadastroSecao(
-                  'Recorrência',
-                  cadastroGradeChips(
-                    [
-                      for (final item in Recorrencia.valores)
-                        cadastroChip(
-                          label: Recorrencia.rotulo(item),
-                          selecionado: _recorrencia == item,
-                          onTap: () => setState(() => _recorrencia = item),
-                        ),
-                    ],
-                    colunas: 2,
-                  ),
-                ),
-                appSizedBox(height: AppSpacing.medium),
-                appElevatedButtonDinix(
-                  title: _isEdit ? AppStrings.salvar : 'Cadastrar',
-                  onTap: _salvarCadastro,
-                  height: 52,
-                ),
-                if (_isEdit) ...[
-                  appSizedBox(height: AppSpacing.normal),
-                  appElevatedButtonDinix(
-                    title: 'Cancelar assinatura',
-                    invertedStyle: true,
-                    onTap: _confirmarExclusao,
-                    height: 52,
-                  ),
-                ],
-              ],
+    return [
+      EtapaFluxo(
+        chave: _Etapa.valor,
+        titulo: 'Quanto custa?',
+        explicacao: 'Digite o valor de cada cobrança.',
+        conteudo: () => ValorEtapa(
+          controller: _valorController,
+          onChanged: () => setState(() {}),
+        ),
+        revisao: {'Valor': formataMoeda(parseValor(_valorController.text))},
+        validar: () => validateValor(_valorController.text),
+      ),
+      EtapaFluxo(
+        chave: _Etapa.nome,
+        titulo: 'Qual é a assinatura?',
+        explicacao: 'Como um streaming, um app ou um clube.',
+        conteudo: () => _nomeForm.formulario,
+        revisao: {'Nome': _nomeForm.value.trim()},
+        validar: () => validateObrigatorio(_nomeForm.value, campo: 'Nome'),
+      ),
+      EtapaFluxo(
+        chave: _Etapa.categoria,
+        titulo: 'Em qual categoria ela entra?',
+        explicacao: 'A categoria separa seus gastos nos relatórios.',
+        conteudo: () => GradeCategorias(
+          categorias: _lookups?.categorias ?? [],
+          idSelecionado: _idCategoria,
+          onEscolher: (item) {
+            setState(() => _idCategoria = item.id);
+            _avancarAposEscolha();
+          },
+        ),
+        revisao: {'Categoria': categoria?.nome ?? 'Não informada'},
+        validar: () => _idCategoria == null || _idCategoria!.isEmpty
+            ? 'Selecione uma categoria'
+            : null,
+      ),
+      EtapaFluxo(
+        chave: _Etapa.pagamento,
+        titulo: 'Como ela é paga?',
+        explicacao: 'Define de onde o dinheiro sai a cada cobrança.',
+        conteudo: () => opcoesEtapa<String>(
+          valores: FormaPagamento.valores,
+          selecionado: _formaPagamento,
+          rotulo: FormaPagamento.rotulo,
+          onEscolher: _selecionarPagamento,
+        ),
+        revisao: {'Pagamento': FormaPagamento.rotulo(_formaPagamento)},
+      ),
+      EtapaFluxo(
+        chave: _Etapa.destino,
+        titulo: _credito ? 'Em qual cartão?' : 'De qual conta sai?',
+        explicacao: _credito
+            ? 'A assinatura entra na fatura desse cartão.'
+            : 'O saldo dessa conta diminui a cada cobrança.',
+        conteudo: _conteudoDestino,
+        revisao: _credito
+            ? {'Cartão': cartao?.nome ?? 'Não informado'}
+            : {'Conta': conta?.nome ?? 'Não informada'},
+        validar: _validarDestino,
+      ),
+      EtapaFluxo(
+        chave: _Etapa.recorrencia,
+        titulo: 'De quanto em quanto tempo?',
+        explicacao: 'A frequência em que a cobrança se repete.',
+        conteudo: () => opcoesEtapa<String>(
+          valores: Recorrencia.valores,
+          selecionado: _recorrencia,
+          rotulo: Recorrencia.rotulo,
+          onEscolher: (item) {
+            setState(() => _recorrencia = item);
+            _avancarAposEscolha();
+          },
+        ),
+        revisao: {'Recorrência': Recorrencia.rotulo(_recorrencia)},
+      ),
+      EtapaFluxo(
+        chave: _Etapa.dia,
+        titulo: 'Em que dia é cobrada?',
+        explicacao: 'A cobrança aparece nesse dia.',
+        conteudo: () => cadastroCampoInteiro(
+          valor: _diaCobranca,
+          min: 1,
+          max: 31,
+          onChanged: (v) => setState(() => _diaCobranca = v),
+          rotulo: (v) => 'Dia $v',
+        ),
+        revisao: {'Dia da cobrança': 'Dia $_diaCobranca'},
+      ),
+      EtapaFluxo(
+        chave: _Etapa.inicio,
+        titulo: 'Quando ela começou?',
+        explicacao: 'A primeira cobrança considera essa data.',
+        conteudo: () => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            opcoesData(
+              data: _dataInicio,
+              onEscolher: (d) => setState(() => _dataInicio = d),
             ),
-          );
+            if (!_isEdit)
+              cadastroSwitch(
+                titulo: 'Pagamento foi hoje',
+                subtitulo:
+                    'Já registra o pagamento agora. Se desmarcado, a cobrança aparece pendente no dia da cobrança em Compras.',
+                value: _pagamentoHoje,
+                onChanged: (v) => setState(() {
+                  _pagamentoHoje = v;
+                  if (v) {
+                    final agora = DateTime.now();
+                    _dataInicio = DateTime(agora.year, agora.month, agora.day);
+                  }
+                }),
+              ),
+          ],
+        ),
+        revisao: {
+          'Início': isoParaBr(dateTimeParaIso(_dataInicio)),
+          if (!_isEdit) 'Pagamento foi hoje': _pagamentoHoje ? 'Sim' : 'Não',
         },
       ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<CadastroAssinaturaBloc, CadastroAssinaturaState>(
+      bloc: bloc,
+      listener: (_, state) => _onState(state),
+      builder: (context, state) {
+        final lookups =
+            state is CadastroAssinaturaReadyState ? state.lookups : _lookups;
+        return FluxoEtapas(
+          key: _fluxo,
+          titulo: _isEdit ? 'Editar assinatura' : 'Nova assinatura',
+          etapas: _etapas,
+          edicao: _isEdit,
+          tituloRevisao: _isEdit ? 'Dados da assinatura' : 'Está tudo certo?',
+          tituloSalvar: _isEdit ? AppStrings.salvar : 'Cadastrar',
+          onSalvar: _salvarCadastro,
+          carregando: lookups == null,
+          salvando: state is CadastroAssinaturaLoadingState ||
+              state is CadastroAssinaturaSuccessState ||
+              state is CadastroAssinaturaDeletedState,
+          erro: state is CadastroAssinaturaErrorState && lookups == null
+              ? appErrorState(
+                  errorModel: state.errorModel,
+                  subtitle: state.errorModel.mensagem ??
+                      'Não foi possível carregar as opções.',
+                  onRetry: () => bloc.add(CadastroAssinaturaLoadEvent()),
+                )
+              : null,
+          tituloExcluir: 'Cancelar assinatura',
+          onExcluir: _isEdit ? _confirmarExclusao : null,
+        );
+      },
     );
   }
 
   @override
   void dispose() {
     clearAppleIntelligenceOnScreenEntity();
-    _valorFocus.removeListener(_aoFocarValor);
     _valorController.dispose();
-    _valorFocus.dispose();
     bloc.close();
     super.dispose();
   }

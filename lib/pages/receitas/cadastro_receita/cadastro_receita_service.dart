@@ -53,27 +53,40 @@ Future<void> salvarReceita(ReceitaModel receita) async {
   await PageDataCache.invalidate(CacheKeys.contas);
 }
 
-/// Cria recebimento mensal a partir do próximo mês (confirmação no dia 1).
-/// Se [recorrente] for false, vale só para o próximo mês.
-Future<void> salvarGanhoParaProximoMes(ReceitaModel receita) async {
-  final agora = DateTime.now();
-  final proximoMes = DateTime(agora.year, agora.month + 1, 1);
-  final fimProximoMes = DateTime(agora.year, agora.month + 2, 0);
+/// Mesmo dia de [hoje] no mês seguinte, ou o último dia se ele for mais curto.
+DateTime entradaNoProximoMes(DateTime hoje) {
+  final ultimoDia = DateTime(hoje.year, hoje.month + 2, 0).day;
+  final dia = hoje.day > ultimoDia ? ultimoDia : hoje.day;
+  return DateTime(hoje.year, hoje.month + 1, dia);
+}
+
+/// Recebimento mensal que começa no mês seguinte, no mesmo dia de [hoje].
+/// Se o ganho não for recorrente, vale só para esse mês.
+RecebimentoMensalModel recebimentoDoProximoMes(
+  ReceitaModel receita,
+  DateTime hoje,
+) {
+  final proximoMes = DateTime(hoje.year, hoje.month + 1, 1);
+  final fimProximoMes = DateTime(hoje.year, hoje.month + 2, 0);
   final recorrente = receita.recorrente == true;
 
+  return RecebimentoMensalModel(
+    nome: receita.descricao ?? 'Ganho',
+    descricao: receita.observacoes,
+    valor: receita.valor,
+    idCategoria: receita.idCategoria,
+    idConta: receita.idConta,
+    diaRecebimento: hoje.day,
+    dataInicio: dateTimeParaIso(proximoMes),
+    dataFim: recorrente ? null : dateTimeParaIso(fimProximoMes),
+    recorrencia: Recorrencia.mensal,
+    recebimentoHoje: false,
+  );
+}
+
+Future<void> salvarGanhoParaProximoMes(ReceitaModel receita) async {
   await salvarRecebimentoMensal(
-    RecebimentoMensalModel(
-      nome: receita.descricao ?? 'Ganho',
-      descricao: receita.observacoes,
-      valor: receita.valor,
-      idCategoria: receita.idCategoria,
-      idConta: receita.idConta,
-      diaRecebimento: 1,
-      dataInicio: dateTimeParaIso(proximoMes),
-      dataFim: recorrente ? null : dateTimeParaIso(fimProximoMes),
-      recorrencia: Recorrencia.mensal,
-      recebimentoHoje: false,
-    ),
+    recebimentoDoProximoMes(receita, DateTime.now()),
   );
   await PageDataCache.invalidate(CacheKeys.receitas);
 }

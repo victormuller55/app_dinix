@@ -8,6 +8,7 @@ import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/empty.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:app_dinix/widgets/seletor_data_nativo.dart';
 import 'package:flutter/material.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
@@ -165,32 +166,14 @@ class _ExtratoPageState extends State<ExtratoPage> {
     final inicial = _filtro.modo == ExtratoModoFiltro.dia
         ? _filtro.referencia
         : DateTime(_filtro.ano, _filtro.mes, 1);
-    final escolhido = await showDatePicker(
-      context: context,
-      initialDate: inicial,
-      firstDate: DateTime(2020),
-      lastDate: DateTime(DateTime.now().year + 2),
-      helpText: _filtro.modo == ExtratoModoFiltro.dia
+    final escolhido = await escolherDataNativa(
+      context,
+      inicial: inicial,
+      primeira: DateTime(2020),
+      ultima: DateTime(DateTime.now().year + 2),
+      titulo: _filtro.modo == ExtratoModoFiltro.dia
           ? 'Escolher dia'
           : 'Escolher mês',
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: ColorScheme(
-              brightness: Theme.of(context).brightness,
-              primary: DinixColors.primary,
-              onPrimary: DinixColors.onPrimary,
-              secondary: DinixColors.secondary,
-              onSecondary: DinixColors.onPrimary,
-              error: AppColors.red,
-              onError: Colors.white,
-              surface: DinixColors.surfaceElevated,
-              onSurface: DinixColors.textPrimary,
-            ),
-          ),
-          child: child!,
-        );
-      },
     );
     if (escolhido == null || !mounted) return;
     if (_filtro.modo == ExtratoModoFiltro.dia) {

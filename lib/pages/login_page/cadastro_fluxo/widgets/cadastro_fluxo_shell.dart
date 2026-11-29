@@ -3,6 +3,7 @@ import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/pages/login_page/cadastro_fluxo/cadastro_fluxo_passo.dart';
 import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/app_elevated_button.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:muller_package/muller_package.dart'
@@ -13,9 +14,12 @@ class CadastroFluxoShell extends StatelessWidget {
   final Widget child;
   final String botaoTitulo;
   final VoidCallback onContinuar;
-  final VoidCallback? onVoltar;
+  final VoidCallback onVoltar;
   final VoidCallback? onPular;
   final bool carregando;
+
+  /// Define para que lado a etapa desliza.
+  final bool avancando;
 
   const CadastroFluxoShell({
     super.key,
@@ -23,98 +27,85 @@ class CadastroFluxoShell extends StatelessWidget {
     required this.child,
     required this.botaoTitulo,
     required this.onContinuar,
-    this.onVoltar,
+    required this.onVoltar,
+    required this.avancando,
     this.onPular,
     this.carregando = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: kAppSystemUiOverlay,
-      child: Scaffold(
-        backgroundColor: DinixColors.background,
-        appBar: AppBar(
-          backgroundColor: DinixColors.appBar,
-          elevation: 0,
-          leading: onVoltar == null
-              ? null
-              : IconButton(
-                  onPressed: onVoltar,
-                  icon: Icon(Phosphor.arrowLeft, color: DinixColors.onAppBar),
-                ),
-          title: appText(
-            'Cadastro',
-            color: DinixColors.onAppBar,
-            fontSize: AppFontSizes.small,
-            bold: true,
+    return PopScope(
+      canPop: passo.anterior == null,
+      onPopInvokedWithResult: (saiu, _) {
+        if (!saiu) onVoltar();
+      },
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: kAppSystemUiOverlay,
+        child: Scaffold(
+          backgroundColor: DinixColors.background,
+          appBar: AppBar(
+            backgroundColor: DinixColors.appBar,
+            elevation: 0,
+            leading: IconButton(
+              onPressed: onVoltar,
+              icon: Icon(Phosphor.arrowLeft, color: DinixColors.onAppBar),
+            ),
+            title: appText(
+              'CADASTRO',
+              color: DinixColors.onAppBar,
+              fontSize: AppFontSizes.verySmall,
+              bold: true,
+            ),
+            centerTitle: true,
           ),
-          centerTitle: true,
-        ),
-        body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: passo.progresso,
-                    minHeight: 4,
-                    color: DinixColors.primary,
-                    backgroundColor: AppColors.grey800,
+          body: SafeArea(
+            child: Column(
+              children: [
+                ProgressoEtapas(
+                  atual: passo.indice + 1,
+                  total: CadastroFluxoPasso.values.length,
+                ),
+                Expanded(
+                  child: TransicaoEtapas(
+                    chave: passo,
+                    avancando: avancando,
+                    child: ConteudoEtapa(
+                      titulo: passo.titulo,
+                      explicacao: passo.subtitulo,
+                      child: child,
+                    ),
                   ),
                 ),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 16),
-                  physics: const BouncingScrollPhysics(),
+                Container(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  decoration: BoxDecoration(
+                    color: DinixColors.background,
+                    border: Border(top: BorderSide(color: corBordaEtapa)),
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      appText(
-                        passo.titulo,
-                        bold: true,
-                        color: DinixColors.textPrimary,
-                        fontSize: AppFontSizes.medium,
-                      ),
-                      appSizedBox(height: AppSpacing.small),
-                      appText(
-                        passo.subtitulo,
-                        color: DinixColors.textMuted,
-                        fontSize: AppFontSizes.verySmall,
-                      ),
-                      appSizedBox(height: AppSpacing.big),
-                      child,
+                      if (onPular != null) ...[
+                        appTextButton(
+                          text: 'Pular por agora',
+                          color: DinixColors.textMuted,
+                          onTap: () => onPular!(),
+                        ),
+                        appSizedBox(height: AppSpacing.small),
+                      ],
+                      carregando
+                          ? Center(child: appLoadingDinix(size: 22))
+                          : appElevatedButtonDinix(
+                              title: botaoTitulo,
+                              onTap: onContinuar,
+                              height: 52,
+                            ),
                     ],
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (onPular != null) ...[
-                      appTextButton(
-                        text: 'Pular por agora',
-                        color: DinixColors.textMuted,
-                        onTap: () => onPular!(),
-                      ),
-                      appSizedBox(height: AppSpacing.small),
-                    ],
-                    carregando
-                        ? Center(child: appLoadingDinix(size: 22))
-                        : appElevatedButtonDinix(
-                            title: botaoTitulo,
-                            onTap: onContinuar,
-                            height: 52,
-                          ),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

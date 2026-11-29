@@ -35,6 +35,7 @@ class _CadastroFluxoPageState extends State<CadastroFluxoPage> {
   final CadastroFluxoDados _dados = CadastroFluxoDados();
   CadastroFluxoPasso _passo = CadastroFluxoPasso.nome;
   bool _carregando = false;
+  bool _avancando = true;
   bool _aceitouPolitica = false;
 
   final GlobalKey<FormState> _formNome = GlobalKey<FormState>();
@@ -46,7 +47,10 @@ class _CadastroFluxoPageState extends State<CadastroFluxoPage> {
 
   void _irPara(CadastroFluxoPasso passo) {
     fecharTeclado();
-    setState(() => _passo = passo);
+    setState(() {
+      _avancando = passo.indice > _passo.indice;
+      _passo = passo;
+    });
   }
 
   void _voltar() {
@@ -319,25 +323,8 @@ class _CadastroFluxoPageState extends State<CadastroFluxoPage> {
       onVoltar: _voltar,
       onPular: _passo == CadastroFluxoPasso.cartoes ? _concluirCadastro : null,
       carregando: _carregando,
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 320),
-        switchInCurve: Curves.easeOutCubic,
-        switchOutCurve: Curves.easeInCubic,
-        transitionBuilder: (child, animation) {
-          final slide = Tween<Offset>(
-            begin: const Offset(0.08, 0),
-            end: Offset.zero,
-          ).animate(animation);
-          return FadeTransition(
-            opacity: animation,
-            child: SlideTransition(position: slide, child: child),
-          );
-        },
-        child: KeyedSubtree(
-          key: ValueKey(_passo),
-          child: _conteudoPasso(),
-        ),
-      ),
+      avancando: _avancando,
+      child: _conteudoPasso(),
     );
   }
 }

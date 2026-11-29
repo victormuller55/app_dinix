@@ -34,4 +34,5 @@ class DinixColors {
   static Color get textPrimary => _palette.textPrimary;
   static Color get textMuted => _palette.textMuted;
   static Color get onPrimary => _palette.onPrimary;
+  static List<Color> get series => _palette.series;
 }

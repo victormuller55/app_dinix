@@ -21,6 +21,12 @@ enum NativeUI {
             return
           }
           showActionSheet(args: args, result: result)
+        case "showDatePicker":
+          guard let args = call.arguments as? [String: Any] else {
+            result(FlutterError(code: "bad_args", message: "Argumentos inválidos", details: nil))
+            return
+          }
+          showDatePicker(args: args, result: result)
         default:
           result(FlutterMethodNotImplemented)
         }
@@ -104,5 +110,116 @@ enum NativeUI {
     }
 
     host.present(sheet, animated: true)
+  }
+
+  private static func showDatePicker(args: [String: Any], result: @escaping FlutterResult) {
+    guard let host = topViewController() else {
+      result(FlutterError(code: "no_vc", message: "Nenhuma tela disponível", details: nil))
+      return
+    }
+
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US_POSIX")
+    formatter.calendar = Calendar(identifier: .gregorian)
+    formatter.dateFormat = "yyyy-MM-dd"
+
+    guard
+      let initial = (args["initial"] as? String).flatMap(formatter.date(from:)),
+      let first = (args["first"] as? String).flatMap(formatter.date(from:)),
+      let last = (args["last"] as? String).flatMap(formatter.date(from:))
+    else {
+      result(FlutterError(code: "bad_args", message: "Datas inválidas", details: nil))
+      return
+    }
+
+    let picker = NativeDatePickerController(
+      initial: initial,
+      first: first,
+      last: last,
+      title: args["title"] as? String,
+      onFinish: { date in
+        result(date.map(formatter.string(from:)))
+      }
+    )
+    let navigation = UINavigationController(rootViewController: picker)
+    navigation.overrideUserInterfaceStyle = (args["dark"] as? Bool ?? false) ? .dark : .light
+    navigation.presentationController?.delegate = picker
+    if let sheet = navigation.sheetPresentationController {
+      sheet.detents = [.large()]
+    }
+    host.present(navigation, animated: true)
+  }
+}
+
+/// Calendário do sistema com Cancelar e OK na barra superior.
+private final class NativeDatePickerController: UIViewController,
+  UIAdaptivePresentationControllerDelegate {
+  private let picker = UIDatePicker()
+  private let onFinish: (Date?) -> Void
+  private var finished = false
+
+  init(
+    initial: Date,
+    first: Date,
+    last: Date,
+    title: String?,
+    onFinish: @escaping (Date?) -> Void
+  ) {
+    self.onFinish = onFinish
+    super.init(nibName: nil, bundle: nil)
+    self.title = title
+    picker.datePickerMode = .date
+    picker.preferredDatePickerStyle = .inline
+    picker.minimumDate = first
+    picker.maximumDate = last
+    picker.date = initial
+  }
+
+  required init?(coder: NSCoder) {
+    fatalError("init(coder:) não é usado")
+  }
+
+  override func viewDidLoad() {
+    super.viewDidLoad()
+    view.backgroundColor = .systemBackground
+    navigationItem.leftBarButtonItem = UIBarButtonItem(
+      barButtonSystemItem: .cancel,
+      target: self,
+      action: #selector(cancel)
+    )
+    navigationItem.rightBarButtonItem = UIBarButtonItem(
+      barButtonSystemItem: .done,
+      target: self,
+      action: #selector(confirm)
+    )
+
+    picker.translatesAutoresizingMaskIntoConstraints = false
+    view.addSubview(picker)
+    NSLayoutConstraint.activate([
+      picker.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+      picker.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
+      picker.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
+    ])
+  }
+
+  @objc private func cancel() {
+    finish(with: nil)
+    dismiss(animated: true)
+  }
+
+  @objc private func confirm() {
+    finish(with: picker.date)
+    dismiss(animated: true)
+  }
+
+  /// Fechar arrastando a folha para baixo conta como cancelar.
+  func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+    finish(with: nil)
+  }
+
+  private func finish(with date: Date?) {
+    guard !finished else { return }
+    finished = true
+    onFinish(date)
   }
 }

@@ -8,6 +8,7 @@ import 'package:app_dinix/models/conta_model.dart';
 import 'package:app_dinix/models/fatura_cartao_model.dart';
 import 'package:app_dinix/pages/carteiras/carteiras_service.dart';
 import 'package:app_dinix/pages/carteiras/cartoes/cadastro_cartao/cadastro_cartao_page.dart';
+import 'package:app_dinix/pages/carteiras/cartoes/detalhe_cartao/barra_limite_cartao.dart';
 import 'package:app_dinix/pages/carteiras/cartoes/detalhe_cartao/cadastro_fatura_cartao_page.dart';
 import 'package:app_dinix/services/cartao_service.dart';
 import 'package:app_dinix/services/fatura_cartao_service.dart';
@@ -203,11 +204,20 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
     }
   }
 
+  /// Faturas em aberto primeiro: as pagas já não ocupam o limite.
+  List<FaturaCartaoModel> get _faturasOrdenadas => [
+        ..._faturas.where((f) => !f.isPaga),
+        ..._faturas.where((f) => f.isPaga),
+      ];
+
   Widget _resumo() {
     final limite = _cartao.limite ?? 0;
     final usado = _cartao.limiteUsado ?? 0;
     final disponivel =
         _cartao.limiteDisponivel ?? (limite - usado).clamp(0.0, limite);
+    final percentualUsado = formataPercentualLimite(usado, limite);
+    final diaFechamento = _cartao.diaFechamento;
+    final diaVencimento = _cartao.diaVencimento;
 
     return Material(
       color: DinixColors.surfaceElevated,
@@ -215,6 +225,7 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
@@ -250,19 +261,51 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
               color: DinixColors.textMuted,
               fontSize: AppFontSizes.verySmall,
             ),
-            appSizedBox(height: 6),
+            appSizedBox(height: 4),
             appText(
               formataMoeda(disponivel),
               bold: true,
               color: DinixColors.textPrimary,
               fontSize: 28,
             ),
+            appSizedBox(height: 14),
+            BarraLimiteCartao(limite: limite, faturas: _faturas),
             appSizedBox(height: 8),
-            appText(
-              '${formataMoeda(usado)} / ${formataMoeda(limite)}',
-              color: DinixColors.textMuted,
-              fontSize: AppFontSizes.verySmall,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                appText(
+                  percentualUsado == null
+                      ? 'Usado ${formataMoeda(usado)}'
+                      : 'Usado ${formataMoeda(usado)} ($percentualUsado)',
+                  color: DinixColors.textMuted,
+                  fontSize: AppFontSizes.verySmall,
+                ),
+                appText(
+                  'Limite ${formataMoeda(limite)}',
+                  color: DinixColors.textMuted,
+                  fontSize: AppFontSizes.verySmall,
+                ),
+              ],
             ),
+            if (diaFechamento != null && diaVencimento != null) ...[
+              appSizedBox(height: 12),
+              Row(
+                children: [
+                  Icon(
+                    Phosphor.calendarBlank,
+                    size: 16,
+                    color: DinixColors.textMuted,
+                  ),
+                  appSizedBox(width: 6),
+                  appText(
+                    'Fecha dia $diaFechamento · Vence dia $diaVencimento',
+                    color: DinixColors.textMuted,
+                    fontSize: AppFontSizes.verySmall,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),
@@ -270,18 +313,39 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
   }
 
   Widget _itemFatura(FaturaCartaoModel fatura) {
+    final percentual = fatura.isPaga
+        ? null
+        : formataPercentualLimite(fatura.valor ?? 0, _cartao.limite ?? 0);
+    final formato = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      side: fatura.isAtual
+          ? BorderSide(color: DinixColors.primary.withValues(alpha: 0.6))
+          : BorderSide.none,
+    );
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: DinixColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(AppRadius.card),
+        shape: formato,
         child: InkWell(
           onTap: fatura.isPaga ? null : () => _abrirFatura(fatura: fatura),
-          borderRadius: BorderRadius.circular(AppRadius.card),
+          customBorder: formato,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
             child: Row(
               children: [
+                Container(
+                  width: 6,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: fatura.isPaga
+                        ? DinixColors.textMuted.withValues(alpha: 0.25)
+                        : corDaFatura(fatura),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                appSizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,7 +355,7 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
                         bold: true,
                         color: DinixColors.textPrimary,
                       ),
-                      appSizedBox(height: 4),
+                      appSizedBox(height: 2),
                       appText(
                         fatura.rotuloStatus,
                         color: fatura.isAtual
@@ -302,35 +366,57 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
                     ],
                   ),
                 ),
-                appText(
-                  formataMoeda(fatura.valor),
-                  bold: true,
-                  color: DinixColors.textPrimary,
-                  fontSize: AppFontSizes.medium,
-                ),
-                if (!fatura.isAtual && !fatura.isPaga) ...[
-                  appSizedBox(width: 4),
-                  PopupMenuButton<String>(
-                    icon: Icon(Phosphor.dotsThreeVertical, color: DinixColors.textMuted),
-                    color: DinixColors.surfaceElevated,
-                    onSelected: (value) {
-                      if (value == 'pagar') _pagarFatura(fatura);
-                      if (value == 'excluir') _excluirFatura(fatura);
-                    },
-                    itemBuilder: (_) => [
-                      if (fatura.isFechada)
-                        const PopupMenuItem(
-                          value: 'pagar',
-                          child: Text('Marcar como paga'),
-                        ),
-                      if (!fatura.isAtual)
-                        const PopupMenuItem(
-                          value: 'excluir',
-                          child: Text('Remover'),
-                        ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    appText(
+                      formataMoeda(fatura.valor),
+                      bold: true,
+                      color: fatura.isPaga
+                          ? DinixColors.textMuted
+                          : DinixColors.textPrimary,
+                      fontSize: AppFontSizes.normal,
+                    ),
+                    if (percentual != null) ...[
+                      appSizedBox(height: 2),
+                      appText(
+                        '$percentual do limite',
+                        color: DinixColors.textMuted,
+                        fontSize: AppFontSizes.verySmall,
+                      ),
                     ],
-                  ),
-                ],
+                  ],
+                ),
+                // Reserva o espaço do menu em todas as linhas para os valores
+                // ficarem alinhados na mesma coluna.
+                SizedBox(
+                  width: 36,
+                  child: !fatura.isAtual && !fatura.isPaga
+                      ? PopupMenuButton<String>(
+                          padding: EdgeInsets.zero,
+                          icon: Icon(
+                            Phosphor.dotsThreeVertical,
+                            color: DinixColors.textMuted,
+                          ),
+                          color: DinixColors.surfaceElevated,
+                          onSelected: (value) {
+                            if (value == 'pagar') _pagarFatura(fatura);
+                            if (value == 'excluir') _excluirFatura(fatura);
+                          },
+                          itemBuilder: (_) => [
+                            if (fatura.isFechada)
+                              const PopupMenuItem(
+                                value: 'pagar',
+                                child: Text('Marcar como paga'),
+                              ),
+                            const PopupMenuItem(
+                              value: 'excluir',
+                              child: Text('Remover'),
+                            ),
+                          ],
+                        )
+                      : null,
+                ),
               ],
             ),
           ),
@@ -400,7 +486,7 @@ class _DetalheCartaoPageState extends State<DetalheCartaoPage> {
                           icon: Phosphor.receipt,
                         )
                       else
-                        ..._faturas.asMap().entries.map(
+                        ..._faturasOrdenadas.asMap().entries.map(
                           (entry) => FadeSlideIn(
                             index: entry.key + 1,
                             child: _itemFatura(entry.value),

@@ -1,12 +1,14 @@
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
 import 'package:app_dinix/function/service/api_error.dart';
+import 'package:app_dinix/pages/sobra_mensal/detalhe_mes_sobra_page.dart';
 import 'package:app_dinix/pages/sobra_mensal/sobra_mensal_service.dart';
 import 'package:app_dinix/widgets/app_error_state.dart';
 import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/widgets/fade_slide_in.dart';
 import 'package:app_dinix/widgets/lista_refresh.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
@@ -139,72 +141,95 @@ class _SobraMensalPageState extends State<SobraMensalPage> {
             fontSize: AppFontSizes.verySmall,
           ),
           appSizedBox(height: 4),
-          appText(
-            valor,
-            bold: true,
-            color: cor,
-            fontSize: AppFontSizes.small,
-          ),
+          appText(valor, bold: true, color: cor, fontSize: AppFontSizes.small),
         ],
+      ),
+    );
+  }
+
+  void _abrirDetalheMes(MesSobraProjecao mes) {
+    Navigator.of(context).push(
+      CupertinoPageRoute(
+        builder: (_) => DetalheMesSobraPage(
+          mes: mes,
+          titulo: '${_meses[mes.mes]} ${mes.ano}',
+        ),
       ),
     );
   }
 
   Widget _cardMes(MesSobraProjecao mes) {
     final positiva = mes.sobra >= 0;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
         color: DinixColors.surfaceElevated,
         borderRadius: BorderRadius.circular(AppRadius.card),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => _abrirDetalheMes(mes),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: _conteudoCardMes(mes, positiva),
+          ),
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          appText(
-            '${_meses[mes.mes]} ${mes.ano}',
-            bold: true,
-            color: DinixColors.textPrimary,
-            fontSize: AppFontSizes.normal,
-          ),
-          appSizedBox(height: 12),
-          _linhaDetalhe(
-            'Receitas recorrentes',
-            mes.receitas,
-            _corReceita,
-            prefixo: '+ ',
-          ),
-          _linhaDetalhe(
-            'Gastos mensais',
-            mes.gastosMensais,
-            _corDespesa,
-            prefixo: '- ',
-          ),
-          _linhaDetalhe(
-            'Assinaturas',
-            mes.assinaturas,
-            _corDespesa,
-            prefixo: '- ',
-          ),
-          _linhaDetalhe(
-            'Faturas de cartão',
-            mes.faturasCartoes,
-            _corDespesa,
-            prefixo: '- ',
-          ),
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Divider(height: 1, color: AppColors.grey800),
-          ),
-          appSizedBox(height: 8),
-          _linhaDetalhe(
-            'Quanto sobra',
-            mes.sobra,
-            positiva ? DinixColors.primary : _corDespesa,
-          ),
-        ],
-      ),
+    );
+  }
+
+  Widget _conteudoCardMes(MesSobraProjecao mes, bool positiva) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: appText(
+                '${_meses[mes.mes]} ${mes.ano}',
+                bold: true,
+                color: DinixColors.textPrimary,
+                fontSize: AppFontSizes.normal,
+              ),
+            ),
+            Icon(Icons.chevron_right, color: DinixColors.textMuted, size: 20),
+          ],
+        ),
+        appSizedBox(height: 12),
+        _linhaDetalhe(
+          'Receitas recorrentes',
+          mes.receitas,
+          _corReceita,
+          prefixo: '+ ',
+        ),
+        _linhaDetalhe(
+          'Gastos mensais',
+          mes.gastosMensais,
+          _corDespesa,
+          prefixo: '- ',
+        ),
+        _linhaDetalhe(
+          'Assinaturas',
+          mes.assinaturas,
+          _corDespesa,
+          prefixo: '- ',
+        ),
+        _linhaDetalhe(
+          'Faturas de cartão',
+          mes.faturasCartoes,
+          _corDespesa,
+          prefixo: '- ',
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Divider(height: 1, color: AppColors.grey800),
+        ),
+        appSizedBox(height: 8),
+        _linhaDetalhe(
+          'Quanto sobra',
+          mes.sobra,
+          positiva ? DinixColors.primary : _corDespesa,
+        ),
+      ],
     );
   }
 
@@ -259,10 +284,8 @@ class _SobraMensalPageState extends State<SobraMensalPage> {
           ),
           appSizedBox(height: 10),
           ...resumo.meses.asMap().entries.map(
-            (entry) => FadeSlideIn(
-              index: entry.key + 1,
-              child: _cardMes(entry.value),
-            ),
+            (entry) =>
+                FadeSlideIn(index: entry.key + 1, child: _cardMes(entry.value)),
           ),
         ],
       ),
@@ -276,13 +299,12 @@ class _SobraMensalPageState extends State<SobraMensalPage> {
       body: _loading
           ? appLoadingDinix()
           : _erro != null
-              ? appErrorState(
-                  errorModel: _erro!,
-                  subtitle:
-                      _erro!.mensagem ?? 'Não foi possível calcular a sobra.',
-                  onRetry: () => _carregar(forceRefresh: true),
-                )
-              : _conteudo(_resumo!),
+          ? appErrorState(
+              errorModel: _erro!,
+              subtitle: _erro!.mensagem ?? 'Não foi possível calcular a sobra.',
+              onRetry: () => _carregar(forceRefresh: true),
+            )
+          : _conteudo(_resumo!),
     );
   }
 }

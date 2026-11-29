@@ -3,10 +3,13 @@ import 'package:app_dinix/cache/cache_keys.dart';
 import 'package:app_dinix/cache/list_bloc_helpers.dart';
 import 'package:app_dinix/function/service/api_error.dart';
 import 'package:app_dinix/function/service/session_expired.dart';
+import 'package:app_dinix/models/banco_resumo_model.dart';
 import 'package:app_dinix/models/conta_model.dart';
 import 'package:app_dinix/pages/carteiras/carteiras_event.dart';
+import 'package:app_dinix/pages/carteiras/carteiras_resumo.dart';
 import 'package:app_dinix/pages/carteiras/carteiras_service.dart';
 import 'package:app_dinix/pages/carteiras/carteiras_state.dart';
+import 'package:app_dinix/services/banco_service.dart';
 
 class CarteirasBloc extends Bloc<CarteirasEvent, CarteirasState> {
   CarteirasBloc() : super(CarteirasInitialState()) {
@@ -19,7 +22,12 @@ class CarteirasBloc extends Bloc<CarteirasEvent, CarteirasState> {
     CarteirasLoadEvent event,
     Emitter<CarteirasState> emit,
   ) async {
-    final temLista = state is CarteirasSuccessState;
+    final anterior = state;
+    final temLista = anterior is CarteirasSuccessState;
+    // Mantém os valores na tela enquanto os resumos recarregam.
+    final resumos = temLista
+        ? anterior.resumos
+        : const <String, BancoResumoModel>{};
 
     final cached = await ListBlocHelpers.readCachedPage(
       key: CacheKeys.contas,
@@ -30,11 +38,13 @@ class CarteirasBloc extends Bloc<CarteirasEvent, CarteirasState> {
       emit(
         CarteirasSuccessState(
           contas: cached.itens,
+          resumos: resumos,
           numPag: cached.numPag,
           maxPag: cached.maxPag,
           maxItens: cached.maxItens,
         ),
       );
+      await _carregarResumos(cached.itens, emit);
       return;
     }
 
@@ -50,14 +60,50 @@ class CarteirasBloc extends Bloc<CarteirasEvent, CarteirasState> {
       emit(
         CarteirasSuccessState(
           contas: pagina.itens,
+          resumos: resumos,
           numPag: pagina.numPag,
           maxPag: pagina.maxPag,
           maxItens: pagina.maxItens,
         ),
       );
+      await _carregarResumos(pagina.itens, emit);
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
       emit(CarteirasErrorState(errorModel: errorModelFromException(e)));
+    }
+  }
+
+  /// A lista aparece antes dos resumos, e a falha em um banco não afeta os
+  /// outros: ele só fica sem as informações extras.
+  Future<void> _carregarResumos(
+    List<ContaModel> contas,
+    Emitter<CarteirasState> emit,
+  ) async {
+    final resultados = await Future.wait(
+      contasPorBanco(contas).map(_resumoDoBanco),
+    );
+    final atual = state;
+    if (emit.isDone || atual is! CarteirasSuccessState) return;
+    emit(
+      atual.copyWith(
+        resumos: {
+          ...atual.resumos,
+          for (final resultado in resultados.nonNulls)
+            resultado.chave: resultado.resumo,
+        },
+      ),
+    );
+  }
+
+  Future<({String chave, BancoResumoModel resumo})?> _resumoDoBanco(
+    ContaModel conta,
+  ) async {
+    final id = conta.id;
+    if (id == null || id.isEmpty) return null;
+    try {
+      return (chave: chaveBanco(conta), resumo: await buscarResumoBanco(id));
+    } catch (_) {
+      return null;
     }
   }
 
@@ -84,6 +130,7 @@ class CarteirasBloc extends Bloc<CarteirasEvent, CarteirasState> {
           loadingMore: false,
         ),
       );
+      await _carregarResumos(pagina.itens, emit);
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
       emit(atual.copyWith(loadingMore: false));
@@ -106,6 +153,7 @@ class CarteirasBloc extends Bloc<CarteirasEvent, CarteirasState> {
           maxItens: pagina.maxItens,
         ),
       );
+      await _carregarResumos(pagina.itens, emit);
     } catch (e) {
       if (await tratarSessaoExpirada(e)) return;
       emit(CarteirasErrorState(errorModel: errorModelFromException(e)));

@@ -3,12 +3,14 @@ import 'package:app_dinix/app_config/bancos_catalogo.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/await_bloc_refresh.dart';
 import 'package:app_dinix/function/app_formatters.dart';
+import 'package:app_dinix/models/banco_resumo_model.dart';
 import 'package:app_dinix/models/conta_model.dart';
+import 'package:app_dinix/pages/carteiras/banco/detalhe_banco_page.dart';
 import 'package:app_dinix/pages/carteiras/cadastro_conta/cadastro_conta_page.dart';
 import 'package:app_dinix/pages/carteiras/carteiras_bloc.dart';
 import 'package:app_dinix/pages/carteiras/carteiras_event.dart';
+import 'package:app_dinix/pages/carteiras/carteiras_resumo.dart';
 import 'package:app_dinix/pages/carteiras/carteiras_state.dart';
-import 'package:app_dinix/pages/carteiras/cartoes/cartoes_page.dart';
 import 'package:app_dinix/widgets/app_error_state.dart';
 import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/banco_icon.dart';
@@ -56,10 +58,11 @@ class _CarteirasPageState extends State<CarteirasPage> {
     }
   }
 
-  void _abrirCartoes() {
-    Navigator.of(context).push(
-      CupertinoPageRoute(builder: (_) => const CartoesPage()),
-    );
+  Future<void> _abrirBanco(ContaModel conta) async {
+    await Navigator.of(
+      context,
+    ).push(CupertinoPageRoute(builder: (_) => DetalheBancoPage(conta: conta)));
+    if (mounted) bloc.add(CarteirasLoadEvent(forceRefresh: true));
   }
 
   double _totalSaldo(List<ContaModel> contas) {
@@ -69,28 +72,79 @@ class _CarteirasPageState extends State<CarteirasPage> {
     );
   }
 
-  Widget _resumoTotal(double total) {
+  /// Rótulo pequeno sobre um valor. Sem [valor], mostra um traço.
+  Widget _info(String rotulo, double? valor) {
+    // Reduz em vez de quebrar a linha quando o valor é grande.
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          appText(
+            rotulo,
+            color: DinixColors.textMuted,
+            fontSize: AppFontSizes.verySmall,
+          ),
+          appSizedBox(height: 2),
+          appText(
+            valor == null ? '—' : formataMoeda(valor),
+            bold: true,
+            color: DinixColors.textPrimary,
+            fontSize: AppFontSizes.small,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _linhaInfos(List<Widget> infos) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < infos.length; i++) ...[
+          if (i > 0) appSizedBox(width: AppSpacing.normal),
+          Expanded(child: infos[i]),
+        ],
+      ],
+    );
+  }
+
+  Widget _resumoTotal(CarteirasSuccessState state) {
+    final totais = totaisBancos(state.contas, state.resumos);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 18),
       child: Material(
         color: DinixColors.surfaceElevated,
         borderRadius: BorderRadius.circular(AppRadius.card),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          padding: const EdgeInsets.all(16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               appText(
                 'Total em contas',
                 color: DinixColors.textMuted,
                 fontSize: AppFontSizes.verySmall,
               ),
-              appSizedBox(height: 6),
+              appSizedBox(height: 4),
               appText(
-                formataMoeda(total),
+                formataMoeda(_totalSaldo(state.contas)),
                 bold: true,
                 color: DinixColors.textPrimary,
-                fontSize: 32,
+                fontSize: 28,
               ),
+              appSizedBox(height: 14),
+              _linhaInfos([
+                _info('Limite disponível', totais?.limiteDisponivel),
+                _info('Usado nos cartões', totais?.limiteUsado),
+              ]),
+              appSizedBox(height: 10),
+              _linhaInfos([
+                _info('Investimentos', totais?.investimentos),
+                _info('Empréstimos a pagar', totais?.emprestimos),
+              ]),
             ],
           ),
         ),
@@ -98,62 +152,88 @@ class _CarteirasPageState extends State<CarteirasPage> {
     );
   }
 
-  Widget _item(ContaModel conta) {
-    final cor = corFromHex(conta.cor) ??
+  /// Só o que existe no banco, para a linha não ficar cheia de zeros.
+  List<Widget> _infosBanco(BancoResumoModel? resumo) {
+    if (resumo == null) return const [];
+    return [
+      if (resumo.cartoes.isNotEmpty)
+        _info('Limite disponível', resumo.limiteDisponivel),
+      if (resumo.investimentos.isNotEmpty)
+        _info('Investido', resumo.valorInvestimentos),
+      if (resumo.emprestimos.isNotEmpty)
+        _info('Empréstimos', resumo.totalEmprestimos),
+    ];
+  }
+
+  Widget _item(ContaModel conta, BancoResumoModel? resumo) {
+    final cor =
+        corFromHex(conta.cor) ??
         BancosCatalogo.porNome(conta.nomeBanco)?.corColor ??
         DinixColors.primary;
+    final infos = _infosBanco(resumo);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: DinixColors.surfaceElevated,
         borderRadius: BorderRadius.circular(AppRadius.card),
         child: InkWell(
-          onTap: () => _abrirCadastro(conta: conta),
+          onTap: () => _abrirBanco(conta),
           borderRadius: BorderRadius.circular(AppRadius.card),
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 6,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: cor,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                appSizedBox(width: AppSpacing.normal),
-                bancoIcon(
-                  banco: conta.nomeBanco,
-                  fallback: conta.nome,
-                  size: 42,
-                  gradient: BancosCatalogo.porNome(conta.nomeBanco)?.gradiente,
-                ),
-                appSizedBox(width: AppSpacing.normal),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      appText(
-                        conta.nomeBanco ?? conta.nome ?? '',
-                        bold: true,
-                        color: DinixColors.textPrimary,
-                        fontSize: AppFontSizes.small,
+                Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        color: cor,
+                        borderRadius: BorderRadius.circular(8),
                       ),
-                      appText(
-                        TipoConta.rotulo(conta.tipoConta),
-                        color: DinixColors.textMuted,
-                        fontSize: AppFontSizes.verySmall,
+                    ),
+                    appSizedBox(width: AppSpacing.normal),
+                    bancoIcon(
+                      banco: conta.nomeBanco,
+                      fallback: conta.nome,
+                      size: 42,
+                      gradient: BancosCatalogo.porNome(
+                        conta.nomeBanco,
+                      )?.gradiente,
+                    ),
+                    appSizedBox(width: AppSpacing.normal),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          appText(
+                            conta.nomeBanco ?? conta.nome ?? '',
+                            bold: true,
+                            color: DinixColors.textPrimary,
+                            fontSize: AppFontSizes.small,
+                          ),
+                          appText(
+                            TipoConta.rotulo(conta.tipoConta),
+                            color: DinixColors.textMuted,
+                            fontSize: AppFontSizes.verySmall,
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    appText(
+                      formataMoeda(conta.saldoAtual ?? conta.saldoInicial),
+                      bold: true,
+                      color: DinixColors.textPrimary,
+                      fontSize: AppFontSizes.medium,
+                    ),
+                  ],
                 ),
-                appText(
-                  formataMoeda(conta.saldoAtual ?? conta.saldoInicial),
-                  bold: true,
-                  color: DinixColors.textPrimary,
-                  fontSize: AppFontSizes.medium,
-                ),
+                if (infos.isNotEmpty) ...[
+                  appSizedBox(height: 12),
+                  _linhaInfos(infos),
+                ],
               ],
             ),
           ),
@@ -188,7 +268,7 @@ class _CarteirasPageState extends State<CarteirasPage> {
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 88),
       itemCount: state.contas.length + 1 + (state.loadingMore ? 1 : 0),
       itemBuilder: (_, index) {
-        if (index == 0) return _resumoTotal(_totalSaldo(state.contas));
+        if (index == 0) return _resumoTotal(state);
         final contaIndex = index - 1;
         if (contaIndex >= state.contas.length) {
           return Padding(
@@ -196,7 +276,8 @@ class _CarteirasPageState extends State<CarteirasPage> {
             child: appLoadingDinix(size: 24),
           );
         }
-        return _item(state.contas[contaIndex]);
+        final conta = state.contas[contaIndex];
+        return _item(conta, state.resumos[chaveBanco(conta)]);
       },
     );
   }
@@ -229,13 +310,6 @@ class _CarteirasPageState extends State<CarteirasPage> {
       title: 'Carteiras',
       onAdd: _abrirCadastro,
       addTooltip: 'Nova conta',
-      actions: [
-        IconButton(
-          onPressed: _abrirCartoes,
-          icon: Icon(Phosphor.creditCard, color: DinixColors.appBarIcon),
-          tooltip: 'Cartões',
-        ),
-      ],
       body: _bodyBuilder(),
     );
   }

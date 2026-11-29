@@ -33,6 +33,9 @@ class FaturaCartaoModel {
   bool get isFechada => status == 'fechada';
   bool get isPaga => status == 'paga';
 
+  /// Posição absoluta do mês: meses consecutivos têm índices consecutivos.
+  int get indiceMes => (ano ?? 0) * 12 + (mes ?? 0);
+
   String get rotuloMes {
     const meses = [
       '',

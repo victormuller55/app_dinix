@@ -2,29 +2,37 @@ import 'package:app_dinix/app_config/app_enums.dart';
 import 'package:app_dinix/app_config/apple_intelligence_bridge.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
-import 'package:app_dinix/function/categoria_icone.dart';
-import 'package:app_dinix/function/form_validation.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
 import 'package:app_dinix/function/validators.dart';
-import 'package:app_dinix/models/cartao_credito_model.dart';
 import 'package:app_dinix/models/compra_model.dart';
-import 'package:app_dinix/models/conta_model.dart';
 import 'package:app_dinix/models/local_model.dart';
 import 'package:app_dinix/pages/compras/cadastro_compra/cadastro_compra_bloc.dart';
 import 'package:app_dinix/pages/compras/cadastro_compra/cadastro_compra_event.dart';
 import 'package:app_dinix/pages/compras/cadastro_compra/cadastro_compra_state.dart';
 import 'package:app_dinix/widgets/app_cadastro_style.dart';
 import 'package:app_dinix/widgets/app_confirm_dialog.dart';
-import 'package:app_dinix/widgets/app_elevated_button.dart';
+import 'package:app_dinix/widgets/app_error_state.dart';
 import 'package:app_dinix/widgets/app_form_field_dinix.dart';
-import 'package:app_dinix/widgets/app_loading.dart';
-import 'package:app_dinix/widgets/app_select_sheet.dart';
-import 'package:app_dinix/widgets/banco_icon.dart';
-import 'package:app_dinix/widgets/categoria_select_sheet.dart';
+import 'package:app_dinix/widgets/grade_categorias.dart';
+import 'package:app_dinix/widgets/fluxo_etapas.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_opcoes.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
+
+enum _Etapa {
+  valor,
+  descricao,
+  data,
+  pagamento,
+  destino,
+  parcelas,
+  categoria,
+  local,
+  observacoes,
+}
 
 class CadastroCompraPage extends StatefulWidget {
   final CompraModel? compra;
@@ -37,9 +45,8 @@ class CadastroCompraPage extends StatefulWidget {
 
 class _CadastroCompraPageState extends State<CadastroCompraPage> {
   final CadastroCompraBloc bloc = CadastroCompraBloc();
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FluxoEtapasState> _fluxo = GlobalKey();
   final TextEditingController _valorController = TextEditingController();
-  final FocusNode _valorFocus = FocusNode();
 
   late final AppFormField _descricaoForm;
   late final AppFormField _obsForm;
@@ -54,6 +61,8 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
   String? _idCartao;
   int _parcelas = 1;
 
+  bool get _credito => FormaPagamento.usaCartao(_formaPagamento);
+
   @override
   void initState() {
     super.initState();
@@ -67,7 +76,6 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
     _dataCompra = _parseDataInicial(widget.compra?.dataCompra);
     _criarCampos();
     _preencher();
-    _valorFocus.addListener(_aoFocarValor);
     bloc.add(CadastroCompraLoadEvent());
     final id = widget.compra?.id;
     if (id != null && id.isNotEmpty) {
@@ -77,11 +85,6 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
         title: widget.compra?.descricao,
       );
     }
-  }
-
-  void _aoFocarValor() {
-    if (_valorFocus.hasFocus) return;
-    normalizarValorCampo(_valorController);
   }
 
   DateTime _parseDataInicial(String? iso) {
@@ -94,17 +97,18 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
   }
 
   void _criarCampos() {
+    void atualizar(String _) => setState(() {});
     _descricaoForm = criarCampoDinix(
       context: context,
       hint: 'O que foi comprado',
       icon: Phosphor.shoppingBag,
-      validator: (v) => validateObrigatorio(v, campo: 'Descrição'),
     );
     _obsForm = criarCampoDinix(
       context: context,
       hint: 'Observações (opcional)',
       icon: Phosphor.note,
       maxLines: 3,
+      onChange: atualizar,
     );
   }
 
@@ -112,16 +116,15 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
     final compra = widget.compra;
     if (compra?.valorTotal != null) {
       _valorController.text = formataMoedaCampo(compra!.valorTotal);
-    } else if (!_isEdit) {
-      _valorController.text = formataMoedaCampo(kCadastroValorPadrao);
     }
     if (compra == null) return;
     _descricaoForm.controller.text = compra.descricao ?? '';
     _obsForm.controller.text = compra.observacoes ?? '';
   }
 
+  void _avancarAposEscolha() => _fluxo.currentState?.avancarAposEscolha();
+
   void _selecionarPagamento(String forma) {
-    if (_isEdit) return;
     setState(() {
       _formaPagamento = forma;
       if (FormaPagamento.usaCartao(forma)) {
@@ -131,128 +134,46 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
         _parcelas = 1;
       }
     });
+    _avancarAposEscolha();
   }
 
-  Future<void> _escolherConta() async {
-    final items = _lookups?.contas ?? [];
-    if (items.isEmpty) {
-      showToastWarning(message: 'Cadastre uma conta em Carteiras antes.');
+  void _escolherLocal(LocalModel local) {
+    // A etapa é opcional: tocar de novo no escolhido desfaz a escolha.
+    if (local.id == _idLocal) {
+      setState(() => _idLocal = null);
       return;
     }
-    final selecionada = await showAppSelectSheet<ContaModel>(
-      context: context,
-      title: 'Conta',
-      items: items,
-      labelOf: (c) => c.nome ?? 'Conta',
-      subtitleOf: (c) => TipoConta.rotulo(c.tipoConta),
-      selected: items.where((c) => c.id == _idConta).firstOrNull,
-      leadingOf: (c) => bancoIcon(banco: c.nomeBanco ?? c.nome, size: 32),
-    );
-    if (selecionada == null) return;
-    setState(() => _idConta = selecionada.id);
+    setState(() => _idLocal = local.id);
+    _avancarAposEscolha();
   }
 
-  Future<void> _escolherCartao() async {
-    final items = _lookups?.cartoes ?? [];
-    if (items.isEmpty) {
-      showToastWarning(message: 'Cadastre um cartão em Carteiras antes.');
-      return;
-    }
-    final selecionado = await showAppSelectSheet<CartaoCreditoModel>(
-      context: context,
-      title: 'Cartão',
-      items: items,
-      labelOf: (c) => c.nome ?? 'Cartão',
-      subtitleOf: (c) => c.banco,
-      selected: items.where((c) => c.id == _idCartao).firstOrNull,
-      leadingOf: (c) => bancoIcon(banco: c.banco ?? c.nome, size: 32),
-    );
-    if (selecionado == null) return;
-    setState(() => _idCartao = selecionado.id);
-  }
-
-  Future<void> _escolherCategoria() async {
-    final items = _lookups?.categorias ?? [];
-    if (items.isEmpty) {
-      showToastWarning(message: 'Nenhuma categoria disponível.');
-      return;
-    }
-    final selecionada = await showCategoriaSelectSheet(
-      context: context,
-      title: 'Categoria',
-      categorias: items,
-      selected: items.where((c) => c.id == _idCategoria).firstOrNull,
-    );
-    if (selecionada == null) return;
-    setState(() => _idCategoria = selecionada.id);
-  }
-
-  Future<void> _escolherLocal() async {
-    final items = _lookups?.locais ?? [];
-    final selecionado = await showAppSelectSheet<LocalModel>(
-      context: context,
-      title: 'Estabelecimento',
-      items: items,
-      labelOf: (c) => c.nome ?? '',
-      selected: items.where((c) => c.id == _idLocal).firstOrNull,
-      leadingOf: (_) => Icon(Phosphor.storefront, color: DinixColors.primary),
-      emptyTitle: 'Não há estabelecimentos cadastrados',
-      emptyIcon: Phosphor.storefront,
-    );
-    if (selecionado == null) return;
-    setState(() => _idLocal = selecionado.id);
-  }
-
-  Widget _campoDestino() {
-    final credito = FormaPagamento.usaCartao(_formaPagamento);
-    if (credito) {
-      final cartao = _lookups?.cartoes.where((c) => c.id == _idCartao).firstOrNull;
-      return cadastroSecao(
-        'Cartão',
-        cadastroBotaoSeletor(
-          tituloVazio: 'Selecionar cartão',
-          valor: cartao?.nome,
-          leading: cartao == null
-              ? Icon(Phosphor.creditCard, color: DinixColors.primary)
-              : bancoIcon(banco: cartao.banco ?? cartao.nome, size: 28),
-          onTap: _escolherCartao,
-        ),
+  Widget _conteudoLocal() {
+    final locais = _lookups?.locais ?? [];
+    if (locais.isEmpty) {
+      return appText(
+        'Não há estabelecimentos cadastrados.',
+        color: DinixColors.textMuted,
       );
     }
-
-    final conta = _lookups?.contas.where((c) => c.id == _idConta).firstOrNull;
-    return cadastroSecao(
-      'Conta',
-      cadastroBotaoSeletor(
-        tituloVazio: 'Selecionar conta',
-        valor: conta?.nome,
-        leading: conta == null
-            ? Icon(Phosphor.wallet, color: DinixColors.primary)
-            : bancoIcon(banco: conta.nomeBanco ?? conta.nome, size: 28),
-        onTap: _escolherConta,
-      ),
+    return ListaOpcoes(
+      opcoes: [
+        for (final local in locais)
+          OpcaoEtapa(
+            titulo: local.nome ?? '',
+            leading: Icon(
+              Phosphor.storefront,
+              size: 24,
+              color: DinixColors.primary,
+            ),
+            selecionada: local.id == _idLocal,
+            onTap: () => _escolherLocal(local),
+          ),
+      ],
     );
   }
 
   void _salvarCadastro() {
-    if (!validarFormularioComFeedback(_formKey)) return;
-    if (_idCategoria == null || _idCategoria!.isEmpty) {
-      showToastWarning(message: 'Selecione uma categoria');
-      return;
-    }
-    final credito = FormaPagamento.usaCartao(_formaPagamento);
-    if (!_isEdit) {
-      if (credito && (_idCartao == null || _idCartao!.isEmpty)) {
-        showToastWarning(message: 'Selecione um cartão');
-        return;
-      }
-      if (!credito && (_idConta == null || _idConta!.isEmpty)) {
-        showToastWarning(message: 'Selecione uma conta');
-        return;
-      }
-    }
-
-    final valor = (parseValor(_valorController.text) ?? kCadastroValorPadrao)
+    final valor = (parseValor(_valorController.text) ?? kCadastroValorMinimo)
         .clamp(kCadastroValorMinimo, kCadastroValorMaximo)
         .toDouble();
 
@@ -267,13 +188,13 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
           idCategoria: _idCategoria,
           idLocal: _idLocal,
           formaPagamento: _formaPagamento,
-          idConta: credito ? null : _idConta,
-          idCartaoCredito: credito ? _idCartao : null,
+          idConta: _credito ? null : _idConta,
+          idCartaoCredito: _credito ? _idCartao : null,
           observacoes:
               _obsForm.value.trim().isEmpty ? null : _obsForm.value.trim(),
-          qtdParcelas: credito ? _parcelas : 1,
+          qtdParcelas: _credito ? _parcelas : 1,
           dataPrimeiraParcela:
-              credito && _parcelas > 1 ? dateTimeParaIso(_dataCompra) : null,
+              _credito && _parcelas > 1 ? dateTimeParaIso(_dataCompra) : null,
         ),
       ),
     );
@@ -306,137 +227,203 @@ class _CadastroCompraPageState extends State<CadastroCompraPage> {
       showToastSuccess(message: 'Compra removida');
       Navigator.of(context).pop(true);
     }
-    if (state is CadastroCompraErrorState) {
+    // Sem as opções, o erro já ocupa a tela com o botão de tentar de novo.
+    if (state is CadastroCompraErrorState && _lookups != null) {
       showAppErrorSnackbar(state.errorModel);
     }
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final credito = FormaPagamento.usaCartao(_formaPagamento);
+  Widget _conteudoDestino() {
+    void escolher(void Function() marcar) {
+      setState(marcar);
+      _avancarAposEscolha();
+    }
+
+    if (_credito) {
+      return opcoesCartao(
+        cartoes: _lookups?.cartoes ?? [],
+        idSelecionado: _idCartao,
+        onEscolher: (id) => escolher(() => _idCartao = id),
+      );
+    }
+    return opcoesConta(
+      contas: _lookups?.contas ?? [],
+      idSelecionado: _idConta,
+      onEscolher: (id) => escolher(() => _idConta = id),
+    );
+  }
+
+  String? _validarDestino() {
+    if (_credito) {
+      return _idCartao == null || _idCartao!.isEmpty
+          ? 'Selecione um cartão'
+          : null;
+    }
+    return _idConta == null || _idConta!.isEmpty ? 'Selecione uma conta' : null;
+  }
+
+  List<EtapaFluxo> _etapas() {
     final categoria =
         _lookups?.categorias.where((c) => c.id == _idCategoria).firstOrNull;
     final local = _lookups?.locais.where((c) => c.id == _idLocal).firstOrNull;
+    final conta = _lookups?.contas.where((c) => c.id == _idConta).firstOrNull;
+    final cartao =
+        _lookups?.cartoes.where((c) => c.id == _idCartao).firstOrNull;
+    final observacoes = _obsForm.value.trim();
 
-    return scaffold(
-      title: _isEdit ? 'Editar compra' : 'Nova compra',
-      centerTitle: true,
-      background: DinixColors.background,
-      appBarColor: DinixColors.appBar,
-      titleColor: DinixColors.onAppBar,
-      drawerColor: DinixColors.onAppBar,
-      body: BlocConsumer<CadastroCompraBloc, CadastroCompraState>(
-        bloc: bloc,
-        listener: (_, state) => _onState(state),
-        builder: (context, state) {
-          if (state is CadastroCompraLoadingState ||
-              state is CadastroCompraInitialState) {
-            return appLoadingDinix();
-          }
-          return Form(
-            key: _formKey,
-            autovalidateMode: AutovalidateMode.onUserInteraction,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-              children: [
-                if (!_isEdit)
-                  cadastroCampoValor(
-                    titulo: 'Valor',
-                    controller: _valorController,
-                    focusNode: _valorFocus,
-                    validator: validateValor,
-                    onChanged: () => setState(() {}),
-                  ),
-                cadastroSecao(
-                  'O que foi comprado',
-                  _descricaoForm.formulario,
-                ),
-                cadastroCampoQuando(
-                  data: _dataCompra,
-                  onChanged: (d) => setState(() => _dataCompra = d),
-                ),
-                if (!_isEdit)
-                  cadastroSecao(
-                    'Pagamento',
-                    cadastroGradeChips(
-                      [
-                        for (final forma in FormaPagamento.valores)
-                          cadastroChip(
-                            label: FormaPagamento.rotulo(forma),
-                            selecionado: _formaPagamento == forma,
-                            onTap: () => _selecionarPagamento(forma),
-                          ),
-                      ],
-                      colunas: 2,
-                    ),
-                  ),
-                if (!_isEdit) _campoDestino(),
-                if (!_isEdit && credito)
-                  cadastroCampoInteiro(
-                    titulo: 'Parcelas',
-                    valor: _parcelas,
-                    min: 1,
-                    max: 48,
-                    onChanged: (v) => setState(() => _parcelas = v),
-                    rotulo: (v) => '${v}x',
-                  ),
-                cadastroSecao(
-                  'Categoria',
-                  cadastroBotaoSeletor(
-                    tituloVazio: 'Selecionar categoria',
-                    valor: categoria?.nome,
-                    leading: Icon(
-                      iconeDaCategoria(categoria),
-                      color: DinixColors.primary,
-                    ),
-                    onTap: _escolherCategoria,
-                  ),
-                ),
-                cadastroSecao(
-                  'Estabelecimento',
-                  cadastroBotaoSeletor(
-                    tituloVazio: 'Selecionar estabelecimento',
-                    valor: local?.nome,
-                    leading: Icon(
-                      Phosphor.storefront,
-                      color: DinixColors.primary,
-                    ),
-                    onTap: _escolherLocal,
-                    onClear: _idLocal == null
-                        ? null
-                        : () => setState(() => _idLocal = null),
-                  ),
-                ),
-                cadastroSecao('Observações', _obsForm.formulario),
-                appSizedBox(height: AppSpacing.medium),
-                appElevatedButtonDinix(
-                  title: _isEdit ? AppStrings.salvar : 'Lançar compra',
-                  onTap: _salvarCadastro,
-                  height: 52,
-                ),
-                if (_isEdit) ...[
-                  appSizedBox(height: AppSpacing.normal),
-                  appElevatedButtonDinix(
-                    title: 'Estornar',
-                    invertedStyle: true,
-                    onTap: _confirmarExclusao,
-                    height: 52,
-                  ),
-                ],
-              ],
-            ),
-          );
-        },
+    return [
+      // Valor e pagamento não mudam depois de lançados: quem edita não os vê.
+      if (!_isEdit)
+        EtapaFluxo(
+          chave: _Etapa.valor,
+          titulo: 'Quanto custou?',
+          explicacao: 'Digite o valor total, mesmo se foi parcelado.',
+          conteudo: () => ValorEtapa(
+            controller: _valorController,
+            onChanged: () => setState(() {}),
+          ),
+          revisao: {'Valor': formataMoeda(parseValor(_valorController.text))},
+          validar: () => validateValor(_valorController.text),
+        ),
+      EtapaFluxo(
+        chave: _Etapa.descricao,
+        titulo: 'O que foi comprado?',
+        explicacao: 'Uma descrição curta para achar a compra depois.',
+        conteudo: () => _descricaoForm.formulario,
+        revisao: {'Descrição': _descricaoForm.value.trim()},
+        validar: () =>
+            validateObrigatorio(_descricaoForm.value, campo: 'Descrição'),
       ),
+      EtapaFluxo(
+        chave: _Etapa.data,
+        titulo: 'Quando foi a compra?',
+        explicacao: 'Essa data define em qual mês ela aparece nos relatórios.',
+        conteudo: () => opcoesData(
+          data: _dataCompra,
+          onEscolher: (d) {
+            setState(() => _dataCompra = d);
+            _avancarAposEscolha();
+          },
+        ),
+        revisao: {'Data': isoParaBr(dateTimeParaIso(_dataCompra))},
+      ),
+      if (!_isEdit) ...[
+        EtapaFluxo(
+          chave: _Etapa.pagamento,
+          titulo: 'Como você pagou?',
+          explicacao: 'Define de onde o dinheiro saiu.',
+          conteudo: () => opcoesEtapa<String>(
+            valores: FormaPagamento.valores,
+            selecionado: _formaPagamento,
+            rotulo: FormaPagamento.rotulo,
+            onEscolher: _selecionarPagamento,
+          ),
+          revisao: {'Pagamento': FormaPagamento.rotulo(_formaPagamento)},
+        ),
+        EtapaFluxo(
+          chave: _Etapa.destino,
+          titulo: _credito ? 'Em qual cartão?' : 'De qual conta saiu?',
+          explicacao: _credito
+              ? 'A compra entra na fatura desse cartão.'
+              : 'O saldo dessa conta diminui com o valor da compra.',
+          conteudo: _conteudoDestino,
+          revisao: _credito
+              ? {'Cartão': cartao?.nome ?? 'Não informado'}
+              : {'Conta': conta?.nome ?? 'Não informada'},
+          validar: _validarDestino,
+        ),
+        if (_credito)
+          EtapaFluxo(
+            chave: _Etapa.parcelas,
+            titulo: 'Em quantas vezes?',
+            explicacao: 'Use 1x para uma compra à vista no cartão.',
+            conteudo: () => cadastroCampoInteiro(
+              valor: _parcelas,
+              min: 1,
+              max: 48,
+              onChanged: (v) => setState(() => _parcelas = v),
+              rotulo: (v) => '${v}x',
+            ),
+            revisao: {'Parcelas': '${_parcelas}x'},
+          ),
+      ],
+      EtapaFluxo(
+        chave: _Etapa.categoria,
+        titulo: 'Em qual categoria ela entra?',
+        explicacao: 'A categoria separa seus gastos nos relatórios.',
+        conteudo: () => GradeCategorias(
+          categorias: _lookups?.categorias ?? [],
+          idSelecionado: _idCategoria,
+          onEscolher: (item) {
+            setState(() => _idCategoria = item.id);
+            _avancarAposEscolha();
+          },
+        ),
+        revisao: {'Categoria': categoria?.nome ?? 'Não informada'},
+        validar: () => _idCategoria == null || _idCategoria!.isEmpty
+            ? 'Selecione uma categoria'
+            : null,
+      ),
+      EtapaFluxo(
+        chave: _Etapa.local,
+        titulo: 'Onde foi?',
+        explicacao: 'Esta etapa é opcional.',
+        conteudo: _conteudoLocal,
+        revisao: {'Estabelecimento': local?.nome ?? 'Não informado'},
+        pulavel: _idLocal == null,
+      ),
+      EtapaFluxo(
+        chave: _Etapa.observacoes,
+        titulo: 'Quer anotar algo?',
+        explicacao: 'Esta etapa é opcional.',
+        conteudo: () => _obsForm.formulario,
+        revisao: {
+          'Observações': observacoes.isNotEmpty ? observacoes : 'Nenhuma',
+        },
+        pulavel: observacoes.isEmpty,
+      ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<CadastroCompraBloc, CadastroCompraState>(
+      bloc: bloc,
+      listener: (_, state) => _onState(state),
+      builder: (context, state) {
+        final lookups =
+            state is CadastroCompraReadyState ? state.lookups : _lookups;
+        return FluxoEtapas(
+          key: _fluxo,
+          titulo: _isEdit ? 'Editar compra' : 'Nova compra',
+          etapas: _etapas,
+          edicao: _isEdit,
+          tituloRevisao: _isEdit ? 'Dados da compra' : 'Está tudo certo?',
+          tituloSalvar: _isEdit ? AppStrings.salvar : 'Lançar compra',
+          onSalvar: _salvarCadastro,
+          carregando: lookups == null,
+          salvando: state is CadastroCompraLoadingState ||
+              state is CadastroCompraSuccessState ||
+              state is CadastroCompraDeletedState,
+          erro: state is CadastroCompraErrorState && lookups == null
+              ? appErrorState(
+                  errorModel: state.errorModel,
+                  subtitle: state.errorModel.mensagem ??
+                      'Não foi possível carregar as opções.',
+                  onRetry: () => bloc.add(CadastroCompraLoadEvent()),
+                )
+              : null,
+          tituloExcluir: 'Estornar',
+          onExcluir: _isEdit ? _confirmarExclusao : null,
+        );
+      },
     );
   }
 
   @override
   void dispose() {
     clearAppleIntelligenceOnScreenEntity();
-    _valorFocus.removeListener(_aoFocarValor);
     _valorController.dispose();
-    _valorFocus.dispose();
     bloc.close();
     super.dispose();
   }

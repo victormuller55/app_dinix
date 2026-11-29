@@ -11,8 +11,6 @@ enum CadastroFluxoPasso {
 extension CadastroFluxoPassoExt on CadastroFluxoPasso {
   int get indice => CadastroFluxoPasso.values.indexOf(this);
 
-  double get progresso => (indice + 1) / CadastroFluxoPasso.values.length;
-
   String get titulo {
     switch (this) {
       case CadastroFluxoPasso.nome:

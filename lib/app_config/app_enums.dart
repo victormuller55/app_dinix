@@ -123,6 +123,20 @@ class TipoInvestimento {
   static const cripto = 'cripto';
   static const poupanca = 'poupanca';
   static const outro = 'outro';
+
+  static const todos = [rendaFixa, fundo, acao, etf, cripto, poupanca, outro];
+
+  static String rotulo(String? valor) {
+    return switch (valor) {
+      acao => 'Ações',
+      etf => 'ETF',
+      fundo => 'Fundo',
+      rendaFixa => 'Renda fixa',
+      cripto => 'Cripto',
+      poupanca => 'Poupança',
+      _ => 'Outro',
+    };
+  }
 }
 
 class TipoMovimentoInvestimento {

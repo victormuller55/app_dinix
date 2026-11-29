@@ -1,8 +1,6 @@
-import 'package:app_dinix/app_config/app_enums.dart';
 import 'package:app_dinix/app_config/bancos_catalogo.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
-import 'package:app_dinix/function/form_validation.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
 import 'package:app_dinix/function/validators.dart';
 import 'package:app_dinix/models/cartao_credito_model.dart';
@@ -13,17 +11,17 @@ import 'package:app_dinix/pages/carteiras/cartoes/cadastro_cartao/cadastro_carta
 import 'package:app_dinix/pages/carteiras/cartoes/detalhe_cartao/detalhe_cartao_page.dart';
 import 'package:app_dinix/widgets/app_cadastro_style.dart';
 import 'package:app_dinix/widgets/app_confirm_dialog.dart';
-import 'package:app_dinix/widgets/app_elevated_button.dart';
+import 'package:app_dinix/widgets/app_error_state.dart';
 import 'package:app_dinix/widgets/app_form_field_dinix.dart';
-import 'package:app_dinix/widgets/app_loading.dart';
-import 'package:app_dinix/widgets/app_select_sheet.dart';
-import 'package:app_dinix/widgets/banco_icon.dart';
-import 'package:app_dinix/widgets/banco_select_sheet.dart';
+import 'package:app_dinix/widgets/fluxo_etapas.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_opcoes.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_widgets.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:muller_package/muller_package.dart'
     hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
+
+enum _Etapa { limite, nome, banco, conta, dias }
 
 class CadastroCartaoPage extends StatefulWidget {
   final CartaoCreditoModel? cartao;
@@ -36,13 +34,13 @@ class CadastroCartaoPage extends StatefulWidget {
 
 class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
   final CadastroCartaoBloc bloc = CadastroCartaoBloc();
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final GlobalKey<FluxoEtapasState> _fluxo = GlobalKey();
   final TextEditingController _limiteController = TextEditingController();
-  final FocusNode _limiteFocus = FocusNode();
 
   late final AppFormField _nomeForm;
   late final bool _isEdit;
 
+  bool _contasCarregadas = false;
   List<ContaModel> _contas = [];
   String? _idConta;
   BancoOpcao? _banco;
@@ -63,7 +61,6 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
     if (_diaVencimento > 31) _diaVencimento = 31;
     _criarCampos();
     _preencher();
-    _limiteFocus.addListener(_aoFocarLimite);
     bloc.add(CadastroCartaoLoadEvent());
   }
 
@@ -74,17 +71,11 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
     return BancoOpcao(nome: nome.trim(), cor: '#FF9800');
   }
 
-  void _aoFocarLimite() {
-    if (_limiteFocus.hasFocus) return;
-    normalizarValorCampo(_limiteController);
-  }
-
   void _criarCampos() {
     _nomeForm = criarCampoDinix(
       context: context,
       hint: 'Nome do cartão',
       icon: Phosphor.creditCard,
-      validator: (v) => validateObrigatorio(v, campo: 'Nome'),
     );
   }
 
@@ -92,52 +83,15 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
     final cartao = widget.cartao;
     if (cartao?.limite != null) {
       _limiteController.text = formataMoedaCampo(cartao!.limite);
-    } else if (!_isEdit) {
-      _limiteController.text = formataMoedaCampo(kCadastroValorPadrao);
     }
     if (cartao == null) return;
     _nomeForm.controller.text = cartao.nome ?? '';
   }
 
-  Future<void> _escolherBanco() async {
-    final selecionado = await showBancoSelectSheet(
-      context: context,
-      selected: _banco,
-    );
-    if (selecionado == null) return;
-    setState(() => _banco = selecionado);
-  }
-
-  Future<void> _escolherConta() async {
-    if (_contas.isEmpty) {
-      showToastWarning(message: 'Cadastre uma conta antes de criar o cartão.');
-      return;
-    }
-    final selecionada = await showAppSelectSheet<ContaModel>(
-      context: context,
-      title: 'Conta de pagamento',
-      items: _contas,
-      labelOf: (c) => c.nome ?? '',
-      subtitleOf: (c) => TipoConta.rotulo(c.tipoConta),
-      selected: _contas.where((c) => c.id == _idConta).firstOrNull,
-      leadingOf: (c) => bancoIcon(banco: c.nomeBanco ?? c.nome, size: 32),
-    );
-    if (selecionada == null) return;
-    setState(() => _idConta = selecionada.id);
-  }
+  void _avancarAposEscolha() => _fluxo.currentState?.avancarAposEscolha();
 
   void _salvarCadastro() {
-    if (!validarFormularioComFeedback(_formKey)) return;
-    if (_banco == null) {
-      showToastWarning(message: 'Selecione o banco');
-      return;
-    }
-    if (_idConta == null || _idConta!.isEmpty) {
-      showToastWarning(message: 'Selecione a conta de pagamento da fatura.');
-      return;
-    }
-
-    final limite = (parseValor(_limiteController.text) ?? kCadastroValorPadrao)
+    final limite = parseValor(_limiteController.text)!
         .clamp(kCadastroValorMinimo, kCadastroValorMaximo)
         .toDouble();
 
@@ -171,7 +125,10 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
 
   void _onState(CadastroCartaoState state) {
     if (state is CadastroCartaoReadyState) {
-      setState(() => _contas = state.contas);
+      setState(() {
+        _contas = state.contas;
+        _contasCarregadas = true;
+      });
     }
     if (state is CadastroCartaoSuccessState) {
       showToastSuccess(
@@ -191,126 +148,137 @@ class _CadastroCartaoPageState extends State<CadastroCartaoPage> {
       showToastSuccess(message: 'Cartão removido');
       Navigator.of(context).pop(true);
     }
-    if (state is CadastroCartaoErrorState) {
+    // Sem as opções, o erro já ocupa a tela com o botão de tentar de novo.
+    if (state is CadastroCartaoErrorState && _contasCarregadas) {
       showAppErrorSnackbar(state.errorModel);
     }
   }
 
-  Widget _formulario() {
+  List<EtapaFluxo> _etapas() {
     final conta = _contas.where((c) => c.id == _idConta).firstOrNull;
 
-    return Form(
-      key: _formKey,
-      autovalidateMode: AutovalidateMode.onUserInteraction,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-        children: [
-          cadastroCampoValor(
-            titulo: 'Limite',
-            controller: _limiteController,
-            focusNode: _limiteFocus,
-            validator: validateValor,
-            onChanged: () => setState(() {}),
-          ),
-          cadastroSecao('Nome', _nomeForm.formulario),
-          cadastroSecao(
-            'Banco',
-            cadastroBotaoSeletor(
-              tituloVazio: 'Selecionar banco',
-              valor: _banco?.nome,
-              leading: _banco == null
-                  ? Icon(Phosphor.bank, color: DinixColors.primary)
-                  : bancoIcon(
-                      banco: _banco!.nome,
-                      size: 28,
-                      gradient: _banco!.gradiente,
-                    ),
-              onTap: _escolherBanco,
+    return [
+      EtapaFluxo(
+        chave: _Etapa.limite,
+        titulo: 'Qual é o limite do cartão?',
+        explicacao: 'Digite o valor ou use os botões para somar.',
+        conteudo: () => ValorEtapa(
+          controller: _limiteController,
+          onChanged: () => setState(() {}),
+        ),
+        revisao: {'Limite': formataMoeda(parseValor(_limiteController.text))},
+        validar: () => validateValor(_limiteController.text),
+      ),
+      EtapaFluxo(
+        chave: _Etapa.nome,
+        titulo: 'Como quer chamar o cartão?',
+        explicacao: 'Esse nome aparece em Carteiras e nas compras.',
+        conteudo: () => _nomeForm.formulario,
+        revisao: {'Nome': _nomeForm.value.trim()},
+        validar: () => validateObrigatorio(_nomeForm.value, campo: 'Nome'),
+      ),
+      EtapaFluxo(
+        chave: _Etapa.banco,
+        titulo: 'Qual é o banco?',
+        explicacao: 'O banco que emitiu o cartão.',
+        conteudo: () => opcoesBanco(
+          selecionado: _banco,
+          onEscolher: (banco) {
+            setState(() => _banco = banco);
+            _avancarAposEscolha();
+          },
+        ),
+        revisao: {'Banco': _banco?.nome ?? 'Não informado'},
+        validar: () => _banco == null ? 'Selecione o banco' : null,
+      ),
+      EtapaFluxo(
+        chave: _Etapa.conta,
+        titulo: 'De qual conta sai a fatura?',
+        explicacao: 'O pagamento da fatura sai do saldo dessa conta.',
+        conteudo: () => opcoesConta(
+          contas: _contas,
+          idSelecionado: _idConta,
+          textoVazio: 'Cadastre uma conta antes de criar o cartão.',
+          onEscolher: (id) {
+            setState(() => _idConta = id);
+            _avancarAposEscolha();
+          },
+        ),
+        revisao: {'Conta de pagamento': conta?.nome ?? 'Não informada'},
+        validar: () => _idConta == null || _idConta!.isEmpty
+            ? 'Selecione a conta de pagamento da fatura.'
+            : null,
+      ),
+      EtapaFluxo(
+        chave: _Etapa.dias,
+        titulo: 'Quando a fatura fecha e vence?',
+        explicacao: 'Esses dias definem em qual fatura cada compra entra.',
+        conteudo: () => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            cadastroCampoInteiro(
+              titulo: 'Dia de fechamento',
+              valor: _diaFechamento,
+              min: 1,
+              max: 31,
+              onChanged: (v) => setState(() => _diaFechamento = v),
+              rotulo: (v) => 'Dia $v',
             ),
-          ),
-          cadastroSecao(
-            'Conta de pagamento',
-            cadastroBotaoSeletor(
-              tituloVazio: 'Selecionar conta',
-              valor: conta?.nome,
-              leading: conta == null
-                  ? Icon(Phosphor.wallet, color: DinixColors.primary)
-                  : bancoIcon(banco: conta.nomeBanco ?? conta.nome, size: 28),
-              onTap: _escolherConta,
-            ),
-          ),
-          cadastroCampoInteiro(
-            titulo: 'Dia de fechamento',
-            valor: _diaFechamento,
-            min: 1,
-            max: 31,
-            onChanged: (v) => setState(() => _diaFechamento = v),
-            rotulo: (v) => 'Dia $v',
-          ),
-          cadastroCampoInteiro(
-            titulo: 'Dia de vencimento',
-            valor: _diaVencimento,
-            min: 1,
-            max: 31,
-            onChanged: (v) => setState(() => _diaVencimento = v),
-            rotulo: (v) => 'Dia $v',
-          ),
-          appSizedBox(height: AppSpacing.medium),
-          appElevatedButtonDinix(
-            title: _isEdit ? AppStrings.salvar : 'Cadastrar',
-            onTap: _salvarCadastro,
-            height: 52,
-          ),
-          if (_isEdit) ...[
-            appSizedBox(height: AppSpacing.normal),
-            appElevatedButtonDinix(
-              title: 'Remover',
-              invertedStyle: true,
-              onTap: _confirmarExclusao,
-              height: 52,
+            cadastroCampoInteiro(
+              titulo: 'Dia de vencimento',
+              valor: _diaVencimento,
+              min: 1,
+              max: 31,
+              onChanged: (v) => setState(() => _diaVencimento = v),
+              rotulo: (v) => 'Dia $v',
             ),
           ],
-        ],
+        ),
+        revisao: {
+          'Fechamento': 'Dia $_diaFechamento',
+          'Vencimento': 'Dia $_diaVencimento',
+        },
       ),
-    );
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
-    return scaffold(
-      title: _isEdit ? 'Editar cartão' : 'Novo cartão',
-      centerTitle: true,
-      background: DinixColors.background,
-      appBarColor: DinixColors.appBar,
-      titleColor: DinixColors.onAppBar,
-      drawerColor: DinixColors.onAppBar,
-      body: BlocConsumer<CadastroCartaoBloc, CadastroCartaoState>(
-        bloc: bloc,
-        listener: (_, state) => _onState(state),
-        builder: (context, state) {
-          if (state is CadastroCartaoLoadingState ||
-              state is CadastroCartaoInitialState) {
-            return appLoadingDinix();
-          }
-          if (state is CadastroCartaoErrorState && _contas.isEmpty) {
-            return Center(
-              child: appElevatedButtonDinix(
-                title: 'Tentar novamente',
-                onTap: () => bloc.add(CadastroCartaoLoadEvent()),
-              ),
-            );
-          }
-          return _formulario();
-        },
-      ),
+    return BlocConsumer<CadastroCartaoBloc, CadastroCartaoState>(
+      bloc: bloc,
+      listener: (_, state) => _onState(state),
+      builder: (context, state) {
+        final carregadas = _contasCarregadas || state is CadastroCartaoReadyState;
+        return FluxoEtapas(
+          key: _fluxo,
+          titulo: _isEdit ? 'Editar cartão' : 'Novo cartão',
+          etapas: _etapas,
+          edicao: _isEdit,
+          tituloRevisao: _isEdit ? 'Dados do cartão' : 'Está tudo certo?',
+          tituloSalvar: _isEdit ? AppStrings.salvar : 'Cadastrar',
+          onSalvar: _salvarCadastro,
+          carregando: !carregadas,
+          salvando: state is CadastroCartaoLoadingState ||
+              state is CadastroCartaoSuccessState ||
+              state is CadastroCartaoDeletedState,
+          erro: state is CadastroCartaoErrorState && !carregadas
+              ? appErrorState(
+                  errorModel: state.errorModel,
+                  subtitle: state.errorModel.mensagem ??
+                      'Não foi possível carregar as opções.',
+                  onRetry: () => bloc.add(CadastroCartaoLoadEvent()),
+                )
+              : null,
+          tituloExcluir: 'Remover',
+          onExcluir: _isEdit ? _confirmarExclusao : null,
+        );
+      },
     );
   }
 
   @override
   void dispose() {
-    _limiteFocus.removeListener(_aoFocarLimite);
     _limiteController.dispose();
-    _limiteFocus.dispose();
     bloc.close();
     super.dispose();
   }

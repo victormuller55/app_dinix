@@ -1,16 +1,30 @@
-import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/app_formatters.dart';
-import 'package:app_dinix/function/form_validation.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
 import 'package:app_dinix/function/validators.dart';
 import 'package:app_dinix/models/fatura_cartao_model.dart';
 import 'package:app_dinix/services/fatura_cartao_service.dart';
 import 'package:app_dinix/widgets/app_cadastro_style.dart';
-import 'package:app_dinix/widgets/app_elevated_button.dart';
-import 'package:app_dinix/widgets/app_loading.dart';
+import 'package:app_dinix/widgets/fluxo_etapas.dart';
+import 'package:app_dinix/widgets/fluxo_etapas_widgets.dart';
 import 'package:flutter/material.dart';
-import 'package:muller_package/muller_package.dart'
-    hide AppRadius, AppFontSizes, AppSpacing, AppFormFormatters;
+
+enum _Etapa { mes, valor }
+
+const _nomesMes = [
+  '',
+  'Janeiro',
+  'Fevereiro',
+  'Março',
+  'Abril',
+  'Maio',
+  'Junho',
+  'Julho',
+  'Agosto',
+  'Setembro',
+  'Outubro',
+  'Novembro',
+  'Dezembro',
+];
 
 class CadastroFaturaCartaoPage extends StatefulWidget {
   final String idCartao;
@@ -32,7 +46,6 @@ class CadastroFaturaCartaoPage extends StatefulWidget {
 }
 
 class _CadastroFaturaCartaoPageState extends State<CadastroFaturaCartaoPage> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final TextEditingController _valorController = TextEditingController();
   late int _ano;
   late int _mes;
@@ -50,12 +63,7 @@ class _CadastroFaturaCartaoPageState extends State<CadastroFaturaCartaoPage> {
   }
 
   Future<void> _salvar() async {
-    if (!validarFormularioComFeedback(_formKey)) return;
     final valor = parseValor(_valorController.text) ?? 0;
-    if (valor < 0) {
-      showToastWarning(message: 'Informe um valor válido');
-      return;
-    }
 
     setState(() => _carregando = true);
     try {
@@ -80,82 +88,63 @@ class _CadastroFaturaCartaoPageState extends State<CadastroFaturaCartaoPage> {
     }
   }
 
+  List<EtapaFluxo> _etapas() {
+    return [
+      // O mês de uma fatura salva não muda: ele vira o título da revisão.
+      if (!_isEdit)
+        EtapaFluxo(
+          chave: _Etapa.mes,
+          titulo: 'De qual mês é a fatura?',
+          explicacao: 'O mês em que essa fatura vence.',
+          conteudo: () => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              cadastroCampoInteiro(
+                titulo: 'Mês',
+                valor: _mes,
+                min: 1,
+                max: 12,
+                onChanged: (v) => setState(() => _mes = v),
+                rotulo: (v) => _nomesMes[v],
+              ),
+              cadastroCampoInteiro(
+                titulo: 'Ano',
+                valor: _ano,
+                min: 2020,
+                max: 2100,
+                onChanged: (v) => setState(() => _ano = v),
+              ),
+            ],
+          ),
+          revisao: {'Mês': '${_nomesMes[_mes]} de $_ano'},
+        ),
+      EtapaFluxo(
+        chave: _Etapa.valor,
+        titulo: 'Qual é o valor da fatura?',
+        explicacao: 'Digite o valor ou use os botões para somar.',
+        conteudo: () => ValorEtapa(
+          controller: _valorController,
+          onChanged: () => setState(() {}),
+        ),
+        revisao: {
+          'Valor da fatura': formataMoeda(parseValor(_valorController.text)),
+        },
+        validar: () => validateValorOpcional(_valorController.text),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    return scaffold(
-      title: _isEdit ? 'Editar fatura' : 'Nova fatura',
-      centerTitle: true,
-      background: DinixColors.background,
-      appBarColor: DinixColors.appBar,
-      titleColor: DinixColors.onAppBar,
-      drawerColor: DinixColors.onAppBar,
-      body: _carregando
-          ? appLoadingDinix()
-          : Form(
-              key: _formKey,
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-                children: [
-                  if (!_isEdit) ...[
-                    cadastroCampoInteiro(
-                      titulo: 'Mês',
-                      valor: _mes,
-                      min: 1,
-                      max: 12,
-                      onChanged: (v) => setState(() => _mes = v),
-                      rotulo: (v) {
-                        const nomes = [
-                          '',
-                          'Janeiro',
-                          'Fevereiro',
-                          'Março',
-                          'Abril',
-                          'Maio',
-                          'Junho',
-                          'Julho',
-                          'Agosto',
-                          'Setembro',
-                          'Outubro',
-                          'Novembro',
-                          'Dezembro',
-                        ];
-                        return nomes[v];
-                      },
-                    ),
-                    cadastroCampoInteiro(
-                      titulo: 'Ano',
-                      valor: _ano,
-                      min: 2020,
-                      max: 2100,
-                      onChanged: (v) => setState(() => _ano = v),
-                    ),
-                  ] else
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: appText(
-                        widget.fatura?.rotuloMes ?? '',
-                        bold: true,
-                        color: DinixColors.textPrimary,
-                        fontSize: AppFontSizes.medium,
-                      ),
-                    ),
-                  cadastroCampoValor(
-                    titulo: 'Valor da fatura',
-                    controller: _valorController,
-                    min: 0,
-                    padrao: 0,
-                    validator: validateValorOpcional,
-                  ),
-                  appSizedBox(height: AppSpacing.medium),
-                  appElevatedButtonDinix(
-                    title: _isEdit ? 'Salvar' : 'Adicionar fatura',
-                    onTap: _salvar,
-                    height: 52,
-                  ),
-                ],
-              ),
-            ),
+    return FluxoEtapas(
+      titulo: _isEdit ? 'Editar fatura' : 'Nova fatura',
+      etapas: _etapas,
+      edicao: _isEdit,
+      tituloRevisao:
+          _isEdit ? widget.fatura?.rotuloMes ?? '' : 'Está tudo certo?',
+      tituloSalvar: _isEdit ? 'Salvar' : 'Adicionar fatura',
+      onSalvar: _salvar,
+      salvando: _carregando,
     );
   }
 

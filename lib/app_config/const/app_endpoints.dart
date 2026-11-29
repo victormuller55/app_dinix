@@ -1,9 +1,10 @@
 /// Emulador Android → máquina host: use `10.0.2.2` (não use localhost).
 /// iOS Simulator → `localhost` ou `127.0.0.1`.
 /// Celular físico na mesma rede → IP do notebook (ex.: 192.168.0.105).
-const String server = 'https://dinix.api.convertix.net.br';
+library;
 
-// const String server = 'http://10.0.2.2:8080';
+const String server = 'https://dinix.api.convertix.net.br';
+// const String server = 'http://192.168.0.204:8080';
  
 String get api => '$server/api/v1';
 
@@ -33,6 +34,8 @@ class AppEndpoints {
   static String endpointContas = '$api/contas';
 
   static String endpointContasPorId(String id) => '$api/contas/$id';
+
+  static String endpointContasBanco(String id) => '$api/contas/$id/banco';
 
   // Cartões
   static String endpointCartoes = '$api/cartoes-de-credito';
@@ -116,6 +119,11 @@ class AppEndpoints {
   static String endpointInvestimentosPorId(String id) => '$api/investimentos/$id';
 
   static String endpointInvestimentosTransacoes(String id) => '$api/investimentos/$id/transacoes';
+
+  // Empréstimos
+  static String endpointEmprestimos = '$api/emprestimos';
+
+  static String endpointEmprestimosPorId(String id) => '$api/emprestimos/$id';
 
   // Transações / anexos / etiquetas
   static String endpointTransacoesBusca = '$api/transacoes/busca';
