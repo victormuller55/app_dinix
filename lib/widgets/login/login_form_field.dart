@@ -136,7 +136,7 @@ class _LoginFormFieldWidgetState extends State<_LoginFormFieldWidget> {
     );
   }
 
-  /// Campo claro: rótulo acima da caixa branca, sem ícone.
+  /// Campo claro: rótulo acima da caixa branca, ícone à esquerda.
   Widget _campoClaro() {
     final border = _border(_borderColor, width: _focused ? 1.5 : 1);
     return Column(
@@ -178,6 +178,11 @@ class _LoginFormFieldWidgetState extends State<_LoginFormFieldWidget> {
             filled: true,
             fillColor: CoresFormClaro.campo,
             isDense: true,
+            prefixIcon: Padding(
+              padding: const EdgeInsets.only(left: 14, right: 10),
+              child: Icon(widget.icon, size: 20, color: _iconColor),
+            ),
+            prefixIconConstraints: const BoxConstraints(minWidth: 0),
             suffixIcon: widget.obscureText
                 ? IconButton(
                     onPressed: () => setState(() => _obscure = !_obscure),

@@ -7,10 +7,12 @@ import 'package:app_dinix/pages/login_page/entrar_bloc.dart';
 import 'package:app_dinix/pages/login_page/entrar_event.dart';
 import 'package:app_dinix/pages/login_page/entrar_state.dart';
 import 'package:app_dinix/pages/login_page/esqueci_senha/esqueci_senha_page.dart';
+import 'package:app_dinix/pages/login_page/login_social_service.dart';
 import 'package:app_dinix/function/show_snackbar.dart';
 import 'package:app_dinix/widgets/app_loading.dart';
 import 'package:app_dinix/widgets/app_logo.dart';
 import 'package:app_dinix/widgets/login/auth_layout.dart';
+import 'package:app_dinix/widgets/login/botoes_login_social.dart';
 import 'package:app_dinix/widgets/login/login_form_field.dart';
 import 'package:app_dinix/widgets/politica_privacidade_aceite.dart';
 import 'package:flutter/material.dart';
@@ -71,6 +73,16 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     bloc.add(EntrarLoginEvent(_loginForm.value.trim(), _passwordForm.value));
+  }
+
+  void _entrarCom(ProvedorSocial provedor) {
+    if (!_aceitouPolitica) {
+      showToastWarning(
+        message: 'Aceite a Política de Privacidade para continuar',
+      );
+      return;
+    }
+    bloc.add(EntrarSocialEvent(provedor));
   }
 
   void _abrirCadastro() {
@@ -155,6 +167,14 @@ class _LoginPageState extends State<LoginPage> {
           ),
           appSizedBox(height: 12),
           AuthBotaoDegrade(titulo: AppStrings.entrar, onTap: _salvarLogin),
+          appSizedBox(height: 20),
+          const DivisorOu(),
+          appSizedBox(height: 20),
+          if (appleLoginDisponivel) ...[
+            BotaoApple(onTap: () => _entrarCom(ProvedorSocial.apple)),
+            appSizedBox(height: 12),
+          ],
+          BotaoGoogle(onTap: () => _entrarCom(ProvedorSocial.google)),
           appSizedBox(height: 20),
           PoliticaPrivacidadeAceite(
             aceito: _aceitouPolitica,

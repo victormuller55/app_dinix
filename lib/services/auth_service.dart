@@ -57,3 +57,19 @@ Future<AppResponse> postAuthEsqueciSenhaRedefinir({
     body: {'email': email, 'codigo': codigo, 'senha': senha},
   );
 }
+
+/// Entra (ou cria a conta) com o ID token do Google ou da Apple.
+/// [provedor] é `google` ou `apple`.
+Future<AppResponse> postAuthSocial({
+  required String provedor,
+  required String idToken,
+  String? nome,
+}) {
+  return postJson(
+    endpoint: '$api/autenticacao/$provedor',
+    body: {
+      'id_token': idToken,
+      if (nome != null && nome.trim().isNotEmpty) 'nome': nome.trim(),
+    },
+  );
+}

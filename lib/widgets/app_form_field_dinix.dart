@@ -33,6 +33,7 @@ AppFormField criarCampoDinix({
   return _CampoFormDinix(
     context: context,
     hint: hint,
+    icon: icon,
     textInputType: textInputType,
     textInputFormatter: textInputFormatter,
     validator: validator,
@@ -53,6 +54,7 @@ class _CampoFormDinix extends AppFormField {
   _CampoFormDinix({
     required super.context,
     required String hint,
+    required IconData icon,
     TextInputType? textInputType,
     TextInputFormatter? textInputFormatter,
     String? Function(String?)? validator,
@@ -69,6 +71,7 @@ class _CampoFormDinix extends AppFormField {
       controller: controller,
       focusNode: foco,
       hint: hint,
+      icon: icon,
       textInputType: textInputType,
       textInputFormatter: textInputFormatter,
       validator: validator,
@@ -105,6 +108,10 @@ InputDecoration decoracaoCampoDinix({
     fillColor: DinixColors.surfaceElevated,
     isDense: true,
     prefixIcon: prefixIcon,
+    // Só o ícone dos campos comuns fica justo; prefixos de valor mantêm o tamanho padrão.
+    prefixIconConstraints: prefixIcon is _IconeCampo
+        ? const BoxConstraints(minWidth: 0, minHeight: 0)
+        : null,
     suffixIcon: suffixIcon,
     border: normal,
     enabledBorder: normal,
@@ -130,6 +137,7 @@ class CampoTextoDinix extends StatefulWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final String hint;
+  final IconData? icon;
   final TextInputType? textInputType;
   final TextInputFormatter? textInputFormatter;
   final String? Function(String?)? validator;
@@ -144,6 +152,7 @@ class CampoTextoDinix extends StatefulWidget {
     required this.controller,
     required this.focusNode,
     required this.hint,
+    this.icon,
     this.textInputType,
     this.textInputFormatter,
     this.validator,
@@ -188,6 +197,9 @@ class _CampoTextoDinixState extends State<CampoTextoDinix> {
         ),
         decoration: decoracaoCampoDinix(
           hint: widget.hint,
+          prefixIcon: widget.icon == null
+              ? null
+              : _IconeCampo(widget.icon!, foco: widget.focusNode),
           suffixIcon: widget.senha
               ? IconButton(
                   onPressed: () => setState(() => _oculto = !_oculto),
@@ -301,6 +313,29 @@ class _CampoPrefixoWidgetState extends State<CampoPrefixoDinix> {
           hint: widget.hint,
           prefixIcon: widget.prefixIcon,
           suffixIcon: widget.suffixIcon,
+        ),
+      ),
+    );
+  }
+}
+
+/// Ícone à esquerda do campo: cinza em repouso e laranja com o campo em foco.
+class _IconeCampo extends StatelessWidget {
+  final IconData icone;
+  final FocusNode foco;
+
+  const _IconeCampo(this.icone, {required this.foco});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 14, right: 10),
+      child: ListenableBuilder(
+        listenable: foco,
+        builder: (context, _) => Icon(
+          icone,
+          size: 20,
+          color: foco.hasFocus ? DinixColors.primary : DinixColors.textMuted,
         ),
       ),
     );

@@ -11,6 +11,9 @@ class UsuarioModel {
   String? criadoEm;
   String? atualizadoEm;
 
+  /// Entrou com Google ou Apple: a conta não tem senha própria.
+  bool loginSocial = false;
+
   UsuarioModel({
     this.id,
     this.nome,
@@ -55,6 +58,7 @@ class UsuarioModel {
     expiraEm = json['expira_em']?.toString();
     criadoEm = json['criado_em']?.toString();
     atualizadoEm = json['atualizado_em']?.toString();
+    loginSocial = json['login_social'] == true;
   }
 
   Map<String, dynamic> toJsonCadastro() {
@@ -77,6 +81,7 @@ class UsuarioModel {
       'expira_em': expiraEm,
       'criado_em': criadoEm,
       'atualizado_em': atualizadoEm,
+      'login_social': loginSocial,
     };
   }
 }

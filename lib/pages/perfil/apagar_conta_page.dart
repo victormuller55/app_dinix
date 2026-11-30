@@ -1,3 +1,4 @@
+import 'package:app_dinix/app_config/app_auth.dart';
 import 'package:app_dinix/widgets/dinix_scaffold.dart';
 import 'package:app_dinix/app_config/const/app_consts.dart';
 import 'package:app_dinix/function/form_validation.dart';
@@ -27,6 +28,9 @@ class _ApagarContaPageState extends State<ApagarContaPage> {
   late final AppFormField _senhaForm;
   bool _carregando = false;
 
+  /// Conta do Google/Apple não tem senha própria: só confirma no diálogo.
+  bool _semSenha = false;
+
   @override
   void initState() {
     super.initState();
@@ -37,10 +41,15 @@ class _ApagarContaPageState extends State<ApagarContaPage> {
       showContent: false,
       validator: validateSenhaLogin,
     );
+    getUsuarioLogado().then((usuario) {
+      if (mounted && (usuario?.loginSocial ?? false)) {
+        setState(() => _semSenha = true);
+      }
+    });
   }
 
   Future<void> _apagar() async {
-    if (!validarFormularioComFeedback(_formKey)) return;
+    if (!_semSenha && !validarFormularioComFeedback(_formKey)) return;
     final confirmar = await showAppConfirmDialog(
       context,
       title: 'Apagar conta',
@@ -54,7 +63,7 @@ class _ApagarContaPageState extends State<ApagarContaPage> {
 
     setState(() => _carregando = true);
     try {
-      await apagarContaPerfil(senha: _senhaForm.value);
+      await apagarContaPerfil(senha: _semSenha ? '' : _senhaForm.value);
       if (!mounted) return;
       showToastSuccess(message: 'Conta encerrada');
       open(screen: const LoginPage(), closePrevious: true);
@@ -89,14 +98,16 @@ class _ApagarContaPageState extends State<ApagarContaPage> {
                     message:
                         'Sua conta será encerrada. Compras, ganhos e carteiras deixam de ficar acessíveis neste login.',
                   ),
-                  appSizedBox(height: AppSpacing.medium),
-                  appText(
-                    'Confirme com a senha atual para continuar.',
-                    color: DinixColors.textMuted,
-                    fontSize: AppFontSizes.verySmall,
-                  ),
-                  appSizedBox(height: AppSpacing.normal),
-                  _senhaForm.formulario,
+                  if (!_semSenha) ...[
+                    appSizedBox(height: AppSpacing.medium),
+                    appText(
+                      'Confirme com a senha atual para continuar.',
+                      color: DinixColors.textMuted,
+                      fontSize: AppFontSizes.verySmall,
+                    ),
+                    appSizedBox(height: AppSpacing.normal),
+                    _senhaForm.formulario,
+                  ],
                   appSizedBox(height: AppSpacing.medium),
                   appElevatedButtonDinix(
                     title: 'Apagar conta',
